@@ -648,6 +648,63 @@ function createCoursePage() {
   return appShell(content, "/new", [{ label: "Workspace", href: "/dashboard" }, { label: "Course Studio", href: "/new" }]);
 }
 
+function weekTrackerMarkup(stats) {
+  const days = ["M", "T", "W", "T", "F", "S", "S"];
+  const now = new Date();
+  const currentDayIndex = (now.getDay() + 6) % 7; // 0=Mon ... 6=Sun
+  const activeToday = Boolean(stats?.activeToday);
+  const streak = Number(stats?.streakDays) || 0;
+
+  return '<div class="week-tracker" role="group" aria-label="7-day study activity">' +
+    days.map((dayLabel, index) => {
+      const isPast = index < currentDayIndex;
+      const isToday = index === currentDayIndex;
+      let statusClass = "is-upcoming";
+      let statusAria = "Upcoming";
+
+      if (isToday) {
+        if (activeToday) {
+          statusClass = "is-completed is-today";
+          statusAria = "Completed today";
+        } else {
+          statusClass = "is-pending is-today";
+          statusAria = "Pending today";
+        }
+      } else if (isPast) {
+        const daysAgo = currentDayIndex - index;
+        if (streak > daysAgo) {
+          statusClass = "is-completed";
+          statusAria = "Completed";
+        } else {
+          statusClass = "is-missed";
+          statusAria = "Missed";
+        }
+      }
+
+      return '<div class="week-day-col ' + statusClass + '" title="' + dayLabel + ': ' + statusAria + '">' +
+        '<span class="week-day-label">' + dayLabel + '</span>' +
+        '<span class="week-day-dot" aria-label="' + statusAria + '">' +
+          (statusClass.includes("is-completed") ? '<svg width="8" height="8" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 3.5 3.5 6.5-7"/></svg>' : '') +
+        '</span>' +
+      '</div>';
+    }).join("") +
+  '</div>';
+}
+
+function dashboardMetricCard(iconSvg, kicker, value, caption, badge = "") {
+  return '<article class="dashboard-metric-card ticket-card">' +
+    '<div class="metric-card-top">' +
+      '<span class="metric-kicker ticket-kicker">' + kicker + '</span>' +
+      '<div class="metric-icon-wrap" aria-hidden="true">' + iconSvg + '</div>' +
+    '</div>' +
+    '<div class="metric-card-value-wrap">' +
+      '<strong class="metric-value">' + value + '</strong>' +
+      (badge ? '<span class="metric-badge">' + badge + '</span>' : '') +
+    '</div>' +
+    '<p class="metric-caption"><small>' + caption + '</small></p>' +
+  '</article>';
+}
+
 function dashboardPage() {
   const data = state.dashboard;
   const shelf = dashboardCourses();
@@ -669,10 +726,41 @@ function dashboardPage() {
   const uniqueCourses = [...new Map(localAndEnrolled.map(course => [course.slug, course])).values()];
   const firstName = state.session?.displayName?.trim().split(/\s+/)[0];
   const greeting = firstName && firstName.toLowerCase() !== "local" ? firstName : "today";
-  const content = '<main id="main" class="workspace-page dashboard-page"><section class="dashboard-hero"><div class="dashboard-glass"><span class="welcome-pill">Welcome to CourseIt</span><h1>What should we learn, <em>' + escapeHTML(greeting) + '?</em></h1><p>Start with a video or a playlist. We’ll shape the path around your day.</p>' + buildCourseForm() + '</div></section>' +
-    '<section class="popular-section"><div class="popular-heading"><h2>No link handy? <em>Start with one of these.</em></h2><p>Starter courses <span>·</span> Ready now</p></div><div class="course-grid">' + featured.map(courseCard).join("") + '</div><div class="catalog-more"><a href="/community">Browse public courses →</a></div></section>' +
+  const dateFormatted = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric" }).format(new Date()).toUpperCase();
+
+  const content = '<main id="main" class="workspace-page dashboard-page dashboard-fresh-page">' +
+    '<header class="dashboard-greeting-header">' +
+      '<div class="greeting-left">' +
+        '<span class="dashboard-date-kicker">' + dateFormatted + '</span>' +
+        '<h1 class="dashboard-heading">What should we learn, <em>' + escapeHTML(greeting) + '?</em></h1>' +
+        '<p class="dashboard-subheading">Paste a YouTube lecture or playlist. We’ll build a structured daily syllabus tailored to your pace.</p>' +
+      '</div>' +
+    '</header>' +
+
+    '<section class="dashboard-next-course dashboard-fresh-builder">' +
+      '<div class="builder-card-header">' +
+        '<div class="builder-kicker">COURSE STUDIO</div>' +
+        '<h2>Create your first course</h2>' +
+        '<p class="builder-desc">Enter any public video or playlist URL below to get started in seconds.</p>' +
+      '</div>' +
+      buildCourseForm(false) +
+    '</section>' +
+
+    '<section class="popular-section">' +
+      '<div class="popular-heading">' +
+        '<div class="shelf-title-wrap">' +
+          '<h2>No link handy? <em>Start with one of these.</em></h2>' +
+          '<span class="shelf-count-pill">Ready now</span>' +
+        '</div>' +
+        '<p>Hand-curated starter courses ready for immediate study.</p>' +
+      '</div>' +
+      '<div class="course-grid">' + featured.map(courseCard).join("") + '</div>' +
+      '<div class="catalog-more"><a class="button button-quiet" href="/community">Browse community courses & roadmaps →</a></div>' +
+    '</section>' +
+
     (uniqueCourses.length ? '<section class="workspace-lower-section"><div class="section-head"><p class="eyebrow">Your learning</p><h2>Pick up where you left off.</h2></div><div class="course-grid">' + uniqueCourses.map(courseCard).join("") + '</div></section>' : '') +
-    '</main>';
+  '</main>';
+
   return appShell(content, "/dashboard");
 }
 
@@ -701,7 +789,7 @@ function activeLearningDashboard(course, shelf) {
   const firstName = state.dashboard?.account?.displayName?.trim().split(/\s+/)[0] || (state.session?.displayName?.trim().split(/\s+/)[0] || "Learner");
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-  const date = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric" }).format(new Date()).toUpperCase();
+  const dateFormatted = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric" }).format(new Date()).toUpperCase();
   const streak = Number(stats.streakDays) || 1;
   const streakCaption = streak === 0 ? "Complete a lesson to start your streak." : (stats.activeToday
     ? "Today counts! You're on track."
@@ -712,29 +800,132 @@ function activeLearningDashboard(course, shelf) {
   const courseCards = recentCourses.map(item => courseCard(item, true)).join("");
   const title = calculateDashboardSubtitle(course, completion);
   const nextLessonNumber = completion.completed < completion.total ? completion.completed + 1 : 1;
+
+  const allLessons = course.lessons || Object.values(course.lessonsByDay || {}).flat();
+  const currentLesson = allLessons.find(l => l.number === nextLessonNumber) || allLessons[0];
+  const lessonTitle = currentLesson?.title ? currentLesson.title : "Lesson " + nextLessonNumber;
+  const currentDay = currentLesson?.dayNumber || 1;
+  const totalDays = course.dayCount || Object.keys(course.lessonsByDay || {}).length || 1;
+  const percentComplete = completion.total ? Math.round((completion.completed / completion.total) * 100) : 0;
+  const dailyMins = currentDailyMinutes();
+
+  const streakIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
+  const clockIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+  const bookIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="m9 10 2 2 4-4"/></svg>';
+  const targetIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>';
+
   const content = '<main id="main" class="workspace-page dashboard-page dashboard-active-page">' +
-    '<section class="dashboard-active-hero">' +
-      '<div class="dashboard-banner-art" aria-hidden="true">' + dashboardLandscapeSvg() + '</div>' +
-      '<div class="dashboard-active-glass">' +
-        '<p class="dashboard-active-date">' + date + '</p>' +
-        '<h1>' + greeting + ', ' + escapeHTML(firstName) + '.</h1>' +
-        '<p class="dashboard-active-subtitle">' + title + '</p>' +
-        '<p class="dashboard-active-course-title" title="' + escapeHTML(course.title) + '">' + escapeHTML(course.title) + '</p>' +
-        '<div class="dashboard-active-actions">' +
-          '<a class="button button-primary" href="/courses/' + encodeURIComponent(course.slug) + '/' + nextLessonNumber + '"><span aria-hidden="true">▶</span> Continue lesson ' + nextLessonNumber + '</a>' +
-          '<a class="button button-quiet" href="/courses/' + encodeURIComponent(course.slug) + '#plan-section">See the plan</a>' +
+    '<header class="dashboard-greeting-header">' +
+      '<div class="greeting-left">' +
+        '<span class="dashboard-date-kicker">' + dateFormatted + '</span>' +
+        '<h1 class="dashboard-heading">' + greeting + ', ' + escapeHTML(firstName) + '.</h1>' +
+        '<p class="dashboard-subheading">' + escapeHTML(title) + '</p>' +
+      '</div>' +
+      '<div class="greeting-badge-wrap">' +
+        '<div class="pace-status-pill">' +
+          '<span class="pulse-beacon-dot" aria-hidden="true"></span>' +
+          '<span>Daily pace: <strong>' + dailyMins + ' min/day</strong></span>' +
         '</div>' +
       '</div>' +
+    '</header>' +
+
+    '<section class="dashboard-bento-hero" aria-label="Active learning focus">' +
+      '<article class="dashboard-focus-card">' +
+        '<div class="focus-card-header">' +
+          '<div class="focus-eyebrow-row">' +
+            '<span class="focus-kicker">CURRENT FOCUS · DAY ' + currentDay + ' OF ' + totalDays + '</span>' +
+            '<span class="focus-status-badge">' + (completion.done ? 'Completed' : 'In Progress') + '</span>' +
+          '</div>' +
+          '<h2 class="focus-course-title" title="' + escapeHTML(course.title) + '">' + escapeHTML(course.title) + '</h2>' +
+          (course.creator ? '<p class="focus-course-creator">By ' + escapeHTML(course.creator) + '</p>' : '') +
+        '</div>' +
+
+        '<div class="focus-target-module">' +
+          '<div class="focus-target-info">' +
+            '<div class="focus-play-circle" aria-hidden="true">' +
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>' +
+            '</div>' +
+            '<div class="focus-target-text">' +
+              '<span class="target-sublabel">Next up · Lesson ' + nextLessonNumber + '</span>' +
+              '<strong class="target-name">' + escapeHTML(lessonTitle) + '</strong>' +
+            '</div>' +
+          '</div>' +
+          '<div class="focus-progress-block">' +
+            '<div class="focus-progress-labels">' +
+              '<span>' + (completion.done ? 'All lessons completed' : completion.completed + ' of ' + completion.total + ' lessons finished') + '</span>' +
+              '<strong>' + percentComplete + '%</strong>' +
+            '</div>' +
+            '<div class="focus-progress-track" role="progressbar" aria-valuenow="' + percentComplete + '" aria-valuemin="0" aria-valuemax="100">' +
+              '<span class="focus-progress-fill" style="width: ' + percentComplete + '%;"></span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="focus-actions-row">' +
+          '<a class="button button-primary focus-primary-cta" href="/courses/' + encodeURIComponent(course.slug) + '/' + nextLessonNumber + '">' +
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>' +
+            '<span>Continue lesson ' + nextLessonNumber + '</span>' +
+          '</a>' +
+          '<a class="button button-quiet" href="/courses/' + encodeURIComponent(course.slug) + '#plan-section">' +
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10M6 10h10"/></svg>' +
+            '<span>See the plan</span>' +
+          '</a>' +
+          '<a class="button button-quiet" href="/notes">' +
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>' +
+            '<span>Notes</span>' +
+          '</a>' +
+        '</div>' +
+      '</article>' +
+
+      '<article class="dashboard-cadence-card">' +
+        '<div class="cadence-card-top">' +
+          '<span class="cadence-kicker">MOMENTUM & STREAK</span>' +
+          '<span class="streak-mini-pill">⚡ ' + streak + ' ' + (streak === 1 ? 'day' : 'days') + '</span>' +
+        '</div>' +
+        '<div class="cadence-value-row">' +
+          '<strong class="cadence-big-mins">' + dailyMins + '<span class="cadence-unit">m</span></strong>' +
+          '<span class="cadence-unit-label">daily study target</span>' +
+        '</div>' +
+        '<div class="cadence-week-block">' +
+          weekTrackerMarkup(stats) +
+        '</div>' +
+        '<div class="cadence-status-pill ' + (stats.activeToday ? 'is-complete' : 'is-pending') + '">' +
+          (stats.activeToday ? '✓ Today counts! Goal achieved' : '⚡ Study 1 lesson today to keep your streak!') +
+        '</div>' +
+        '<div class="cadence-card-footer">' +
+          '<a class="cadence-settings-link" href="/settings">Adjust daily pace in Settings →</a>' +
+        '</div>' +
+      '</article>' +
     '</section>' +
-    '<section class="dashboard-stats ticket-stat-strip" aria-label="Your learning activity">' +
-      '<article class="dashboard-stat-card ticket-card ticket-card-streak"><span class="ticket-kicker">⚡ STREAK</span><strong>' + streak + ' ' + (streak === 1 ? 'day' : 'days') + '</strong><small>' + escapeHTML(streakCaption) + '</small></article>' +
-      '<article class="dashboard-stat-card ticket-card"><span class="ticket-kicker">LESSONS THIS WEEK</span><strong>' + lessonsThisWeek + '</strong><small>Lessons completed in the last 7 days.</small></article>' +
-      '<article class="dashboard-stat-card ticket-card"><span class="ticket-kicker">QUIZ SCORE</span><strong>' + escapeHTML(quizScore) + '</strong><small>' + (Number(stats.quizAttempts) ? stats.quizAttempts + ' quiz attempts' : 'Complete a quiz to see your score.') + '</small></article>' +
-      '<article class="dashboard-stat-card ticket-card"><span class="ticket-kicker">WATCHED THIS WEEK</span><strong>' + formatWatchedTime(stats.watchedSecondsThisWeek) + '</strong><small>Video time in the last 7 days.</small></article>' +
+
+    '<section class="dashboard-metric-strip ticket-stat-strip" aria-label="Learning momentum and metrics">' +
+      dashboardMetricCard(streakIcon, "⚡ STREAK", streak + ' ' + (streak === 1 ? 'day' : 'days'), escapeHTML(streakCaption)) +
+      dashboardMetricCard(clockIcon, "WATCHED THIS WEEK", formatWatchedTime(stats.watchedSecondsThisWeek), "Video time in the last 7 days.") +
+      dashboardMetricCard(bookIcon, "LESSONS THIS WEEK", String(lessonsThisWeek), "Lessons completed in the last 7 days.") +
+      dashboardMetricCard(targetIcon, "QUIZ SCORE", escapeHTML(quizScore), Number(stats.quizAttempts) ? stats.quizAttempts + ' quiz attempts' : 'Complete a quiz to see your score.') +
     '</section>' +
-    '<section class="dashboard-next-course"><h2>What do you want to learn next?</h2>' + buildCourseForm(true) + '</section>' +
-    '<section class="dashboard-shelf"><div class="dashboard-shelf-heading"><h2>My <em>courses.</em></h2><a href="/my-courses">View all</a></div><div class="course-grid">' + courseCards + '</div></section>' +
-    '</main>';
+
+    '<section class="dashboard-next-course">' +
+      '<div class="builder-card-header">' +
+        '<div class="builder-kicker">COURSE STUDIO</div>' +
+        '<h2>What do you want to learn next?</h2>' +
+        '<p class="builder-desc">Paste any YouTube lecture or playlist URL. We’ll transcribe audio, structure daily modules, and generate practice quizzes.</p>' +
+      '</div>' +
+      buildCourseForm(true) +
+    '</section>' +
+
+    '<section class="dashboard-shelf">' +
+      '<div class="dashboard-shelf-heading">' +
+        '<div class="shelf-title-wrap">' +
+          '<h2>My <em>courses.</em></h2>' +
+          '<span class="shelf-count-pill">' + recentCourses.length + ' ' + (recentCourses.length === 1 ? 'course' : 'courses') + '</span>' +
+        '</div>' +
+        '<a class="shelf-view-all" href="/my-courses">View all</a>' +
+      '</div>' +
+      '<div class="course-grid">' + courseCards + '</div>' +
+    '</section>' +
+  '</main>';
+
   return appShell(content, "/dashboard");
 }
 
