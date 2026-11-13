@@ -442,14 +442,22 @@ function appSidebar(active) {
   const recent = recentSlugs.map(slug => coursesForShelf.find(course => course.slug === slug) || bySlug(slug))
     .filter((course, index, rows) => course && rows.findIndex(row => row?.slug === course.slug) === index)
     .filter(course => (course.isOwner || course.isEnrolled) && !courseCompletion(course).done).slice(0, 3);
+
   const recentMarkup = recent.length
     ? recent.map(course => {
       const completion = courseCompletion(course);
       const percent = completion.total ? Math.round(completion.completed / completion.total * 100) : 0;
-      const thumb = course.videoId ? '<img src="https://i.ytimg.com/vi/' + encodeURIComponent(course.videoId) + '/default.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span>' + escapeHTML((course.title || "C").slice(0, 1).toUpperCase()) + '</span>';
-      return '<a class="sidebar-recent-row" data-sidebar-recent="' + escapeHTML(course.slug) + '" href="/courses/' + encodeURIComponent(course.slug) + '"><span class="sidebar-recent-thumb">' + thumb + '</span><span class="sidebar-recent-title">' + escapeHTML(course.title) + '</span><small>' + percent + '%</small></a>';
+      const thumb = course.videoId
+        ? '<img src="https://i.ytimg.com/vi/' + encodeURIComponent(course.videoId) + '/default.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">'
+        : '<span>' + escapeHTML((course.title || "C").slice(0, 1).toUpperCase()) + '</span>';
+      return '<a class="sidebar-recent-row" data-sidebar-recent="' + escapeHTML(course.slug) + '" href="/courses/' + encodeURIComponent(course.slug) + '" title="' + escapeHTML(course.title) + '">' +
+        '<span class="sidebar-recent-thumb">' + thumb + '</span>' +
+        '<span class="sidebar-recent-title">' + escapeHTML(course.title) + '</span>' +
+        '<span class="sidebar-recent-stat">' + percent + '%</span>' +
+      '</a>';
     }).join("")
-    : '<p>Courses you start will show up here.</p>';
+    : "";
+
   const name = state.dashboard?.account?.displayName || "Local Learner";
   const planName = "Free plan";
 
@@ -463,30 +471,46 @@ function appSidebar(active) {
   const usageClass = hoursPct > 90 ? " is-danger" : hoursPct > 70 ? " is-warning" : "";
 
   return '<aside class="app-sidebar">' +
-    '<div class="sidebar-brand-row">' +
-      '<a class="sidebar-brand" href="/dashboard"><span class="sidebar-brand-mark">' + iconCap + '</span><span class="sidebar-wordmark">CourseIt</span></a>' +
+    '<div class="sidebar-header">' +
+      '<a class="sidebar-brand" href="/dashboard" aria-label="CourseIt workspace">' +
+        '<span class="sidebar-brand-tile">' +
+          '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>' +
+        '</span>' +
+        '<span class="sidebar-wordmark">CourseIt</span>' +
+      '</a>' +
       '<button class="sidebar-collapse" type="button" data-sidebar-toggle aria-label="Toggle sidebar (Ctrl+B)" title="Toggle sidebar (Ctrl+B)">' +
-        '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M8 3v14"/></svg>' +
+        '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M8 3v14"/></svg>' +
       '</button>' +
     '</div>' +
-    '<a class="new-course-button" href="/new"><span class="new-course-plus">+</span><span class="sidebar-link-label">New course</span></a>' +
-    '<div class="sidebar-section-label">Daily Learning</div>' +
-    '<nav class="sidebar-nav" aria-label="Learning navigation">' +
-      sidebarLink("Today", "/dashboard", "today", active) +
-      sidebarLink("My courses", "/my-courses", "courses", active, coursesForShelf.length || "") +
-      sidebarLink("Roadmaps", "/roadmaps", "roadmap", active) +
-    '</nav>' +
-    '<div class="sidebar-section-label">Study Tools</div>' +
-    '<nav class="sidebar-nav" aria-label="Study tools navigation">' +
-      sidebarLink("Notes", "/notes", "notes", active) +
-      sidebarLink("Inbox", "/inbox", "inbox", active) +
-    '</nav>' +
-    '<div class="sidebar-section-label">Explore</div>' +
-    '<nav class="sidebar-nav" aria-label="Explore navigation">' +
-      sidebarLink("Community", "/community", "community", active) +
-    '</nav>' +
-    (recentMarkup ? '<div class="sidebar-section-label">Recents</div><div class="sidebar-recents">' + recentMarkup + '</div>' : '') +
-    '<div class="sidebar-spacer"></div>' +
+    '<div class="sidebar-action-wrap">' +
+      '<a class="new-course-button" href="/new" title="Create a new course">' +
+        '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>' +
+        '<span class="sidebar-link-label">New course</span>' +
+        '<kbd class="sidebar-kbd">C</kbd>' +
+      '</a>' +
+    '</div>' +
+    '<div class="sidebar-nav-container">' +
+      '<div class="sidebar-section">' +
+        '<div class="sidebar-section-label">Learning</div>' +
+        '<nav class="sidebar-nav" aria-label="Learning navigation">' +
+          sidebarLink("Today", "/dashboard", "today", active) +
+          sidebarLink("My courses", "/my-courses", "courses", active, coursesForShelf.length || "") +
+          sidebarLink("Roadmaps", "/roadmaps", "roadmap", active) +
+        '</nav>' +
+      '</div>' +
+      '<div class="sidebar-section">' +
+        '<div class="sidebar-section-label">Study Tools</div>' +
+        '<nav class="sidebar-nav" aria-label="Study tools navigation">' +
+          sidebarLink("Notes", "/notes", "notes", active) +
+          sidebarLink("Inbox", "/inbox", "inbox", active) +
+          sidebarLink("Community", "/community", "community", active) +
+        '</nav>' +
+      '</div>' +
+      (recentMarkup ? '<div class="sidebar-section">' +
+        '<div class="sidebar-section-label">Recents</div>' +
+        '<div class="sidebar-recents">' + recentMarkup + '</div>' +
+      '</div>' : '') +
+    '</div>' +
     '<div class="sidebar-footer-group">' +
       '<div class="sidebar-usage-card" role="region" aria-label="Account usage">' +
         '<div class="usage-card-header">' +
@@ -501,14 +525,18 @@ function appSidebar(active) {
         '</div>' +
       '</div>' +
       '<div class="sidebar-profile-wrap">' +
-        '<button class="sidebar-profile" type="button" data-profile-toggle aria-expanded="false">' +
+        '<button class="sidebar-profile" type="button" data-profile-toggle aria-expanded="false" title="Account settings">' +
           '<span class="profile-avatar">' + escapeHTML(name.slice(0, 1).toUpperCase()) + '</span>' +
-          '<span class="profile-text"><strong>' + escapeHTML(name) + '</strong><small>' + escapeHTML(planName) + '</small></span>' +
-          '<span class="profile-chevron">⌄</span>' +
+          '<span class="profile-text">' +
+            '<strong>' + escapeHTML(name) + '</strong>' +
+            '<small>' + escapeHTML(planName) + '</small>' +
+          '</span>' +
+          '<svg class="profile-chevron-svg" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>' +
         '</button>' +
         '<div class="sidebar-profile-menu" hidden>' +
-          '<a href="/settings">Settings</a>' +
-          '<button type="button" data-logout>Sign out</button>' +
+          '<a class="profile-menu-link" href="/settings">Settings & Pace</a>' +
+          '<div class="profile-menu-divider"></div>' +
+          '<button class="profile-menu-link is-danger" type="button" data-logout>Sign out</button>' +
         '</div>' +
       '</div>' +
     '</div>' +
