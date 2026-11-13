@@ -2287,13 +2287,18 @@ function bindInteractions() {
       try { localStorage.setItem("courseit-local-sidebar-collapsed", String(state.sidebarCollapsed)); } catch {}
     };
   });
-  document.querySelector("[data-mobile-sidebar-toggle]")?.addEventListener("click", () => {
-    document.getElementById("workspace-shell")?.classList.toggle("mobile-drawer-open");
+  document.querySelectorAll("[data-mobile-sidebar-toggle]").forEach(button => {
+    button.onclick = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      document.getElementById("workspace-shell")?.classList.toggle("mobile-drawer-open");
+    };
   });
   document.querySelectorAll("[data-close-drawer]").forEach(el => {
-    el.addEventListener("click", () => {
+    el.onclick = (event) => {
+      event.preventDefault();
       document.getElementById("workspace-shell")?.classList.remove("mobile-drawer-open");
-    });
+    };
   });
   document.querySelector("[data-profile-toggle]")?.addEventListener("click", event => {
     const menu = document.querySelector(".sidebar-profile-menu");

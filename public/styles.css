@@ -264,14 +264,14 @@ h1 em, h2 em, h3 em { font-style: normal; color: inherit; }
 }
 
 /* Sidebar Expand Toggle (Desktop Collapsed) & Mobile Drawer Toggle */
-.sidebar-expand-toggle {
-  display: none;
+.header-icon-button.sidebar-expand-toggle {
+  display: none !important;
 }
-.workspace-shell.is-collapsed .sidebar-expand-toggle {
-  display: inline-grid;
+.workspace-shell.is-collapsed .header-icon-button.sidebar-expand-toggle {
+  display: inline-grid !important;
 }
-.mobile-menu-toggle {
-  display: none;
+.header-icon-button.mobile-menu-toggle {
+  display: none !important;
 }
 
 /* Breadcrumbs */
@@ -2713,9 +2713,12 @@ html[data-theme="dark"] .theme-icon-light {
   .workspace-shell.mobile-drawer-open .app-sidebar {
     transform: translateX(0);
   }
-  .mobile-menu-toggle {
-    display: inline-grid;
+  .header-icon-button.mobile-menu-toggle {
+    display: inline-grid !important;
     place-items: center;
+  }
+  .header-icon-button.sidebar-expand-toggle {
+    display: none !important;
   }
   .mobile-bottom-nav {
     position: fixed;
