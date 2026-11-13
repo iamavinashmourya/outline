@@ -538,7 +538,6 @@ function appShell(content, active, breadcrumbs = []) {
   '</nav>';
 
   return '<div class="workspace-shell' + (isCollapsed ? ' is-collapsed' : '') + '" id="workspace-shell">' +
-    '<div class="workspace-drawer-backdrop" data-close-drawer></div>' +
     appSidebar(active) +
     '<div class="workspace-main" id="workspace-main">' +
       workspaceTopHeader(breadcrumbs, active) +
@@ -547,6 +546,7 @@ function appShell(content, active, breadcrumbs = []) {
       '</div>' +
       mobileNav +
     '</div>' +
+    '<div class="workspace-drawer-backdrop" data-close-drawer></div>' +
   '</div>';
 }
 
