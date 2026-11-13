@@ -955,8 +955,8 @@ html[data-theme="dark"] .theme-icon-light {
   width: 100%;
   margin-bottom: 10px;
 }
+.workspace-shell.is-collapsed .sidebar-brand,
 .workspace-shell.is-collapsed .sidebar-wordmark,
-.workspace-shell.is-collapsed .sidebar-collapse,
 .workspace-shell.is-collapsed .sidebar-link-label,
 .workspace-shell.is-collapsed .sidebar-kbd,
 .workspace-shell.is-collapsed .sidebar-section-label,
@@ -969,6 +969,14 @@ html[data-theme="dark"] .theme-icon-light {
 .workspace-shell.is-collapsed .profile-chevron,
 .workspace-shell.is-collapsed .profile-chevron-svg {
   display: none !important;
+}
+.workspace-shell.is-collapsed .sidebar-collapse {
+  display: grid !important;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  margin: 0 auto;
 }
 .workspace-shell.is-collapsed .new-course-button {
   width: 30px;

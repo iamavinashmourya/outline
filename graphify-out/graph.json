@@ -9,7 +9,7 @@
       "source_file": "bootstrap.mjs",
       "source_location": "L1",
       "id": "bootstrap_mjs",
-      "community": 17,
+      "community": 19,
       "norm_label": "bootstrap.mjs"
     },
     {
@@ -18,7 +18,7 @@
       "source_file": "server.mjs",
       "source_location": "L1",
       "id": "server_mjs",
-      "community": 1,
+      "community": 6,
       "norm_label": "server.mjs"
     },
     {
@@ -27,7 +27,7 @@
       "source_file": "server.mjs",
       "source_location": "L41",
       "id": "server_allowrequest",
-      "community": 1,
+      "community": 6,
       "norm_label": "allowrequest()"
     },
     {
@@ -36,7 +36,7 @@
       "source_file": "server.mjs",
       "source_location": "L49",
       "id": "server_sendjson",
-      "community": 1,
+      "community": 6,
       "norm_label": "sendjson()"
     },
     {
@@ -45,7 +45,7 @@
       "source_file": "server.mjs",
       "source_location": "L54",
       "id": "server_readjson",
-      "community": 1,
+      "community": 6,
       "norm_label": "readjson()"
     },
     {
@@ -54,7 +54,7 @@
       "source_file": "server.mjs",
       "source_location": "L75",
       "id": "server_hash",
-      "community": 1,
+      "community": 6,
       "norm_label": "hash()"
     },
     {
@@ -63,7 +63,7 @@
       "source_file": "server.mjs",
       "source_location": "L76",
       "id": "server_clientaddress",
-      "community": 1,
+      "community": 6,
       "norm_label": "clientaddress()"
     },
     {
@@ -72,7 +72,7 @@
       "source_file": "server.mjs",
       "source_location": "L78",
       "id": "server_authrequired",
-      "community": 1,
+      "community": 6,
       "norm_label": "authrequired()"
     },
     {
@@ -81,7 +81,7 @@
       "source_file": "server.mjs",
       "source_location": "L79",
       "id": "server_validname",
-      "community": 1,
+      "community": 6,
       "norm_label": "validname()"
     },
     {
@@ -90,7 +90,7 @@
       "source_file": "server.mjs",
       "source_location": "L80",
       "id": "server_intinrange",
-      "community": 1,
+      "community": 6,
       "norm_label": "intinrange()"
     },
     {
@@ -99,7 +99,7 @@
       "source_file": "server.mjs",
       "source_location": "L82",
       "id": "server_handleapi",
-      "community": 1,
+      "community": 6,
       "norm_label": "handleapi()"
     },
     {
@@ -108,7 +108,7 @@
       "source_file": "server.mjs",
       "source_location": "L448",
       "id": "server_isprotectedroute",
-      "community": 1,
+      "community": 6,
       "norm_label": "isprotectedroute()"
     },
     {
@@ -117,7 +117,7 @@
       "source_file": "server.mjs",
       "source_location": "L455",
       "id": "server_routeexists",
-      "community": 1,
+      "community": 6,
       "norm_label": "routeexists()"
     },
     {
@@ -126,7 +126,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1",
       "id": "public_app_js",
-      "community": 4,
+      "community": 3,
       "norm_label": "app.js"
     },
     {
@@ -135,7 +135,7 @@
       "source_file": "public\\app.js",
       "source_location": "L16",
       "id": "app_formatrelativetime",
-      "community": 4,
+      "community": 3,
       "norm_label": "formatrelativetime()"
     },
     {
@@ -144,7 +144,7 @@
       "source_file": "public\\app.js",
       "source_location": "L27",
       "id": "app_calculateprogress",
-      "community": 4,
+      "community": 3,
       "norm_label": "calculateprogress()"
     },
     {
@@ -153,7 +153,7 @@
       "source_file": "public\\app.js",
       "source_location": "L35",
       "id": "app_matchesfilter",
-      "community": 4,
+      "community": 3,
       "norm_label": "matchesfilter()"
     },
     {
@@ -162,7 +162,7 @@
       "source_file": "public\\app.js",
       "source_location": "L43",
       "id": "app_escapehtml",
-      "community": 7,
+      "community": 2,
       "norm_label": "escapehtml()"
     },
     {
@@ -171,7 +171,7 @@
       "source_file": "public\\app.js",
       "source_location": "L50",
       "id": "app_tickiconsvg",
-      "community": 9,
+      "community": 2,
       "norm_label": "tickiconsvg()"
     },
     {
@@ -180,7 +180,7 @@
       "source_file": "public\\app.js",
       "source_location": "L53",
       "id": "app_playiconsvg",
-      "community": 11,
+      "community": 2,
       "norm_label": "playiconsvg()"
     },
     {
@@ -189,7 +189,7 @@
       "source_file": "public\\app.js",
       "source_location": "L56",
       "id": "app_lockiconsvg",
-      "community": 4,
+      "community": 3,
       "norm_label": "lockiconsvg()"
     },
     {
@@ -198,7 +198,7 @@
       "source_file": "public\\app.js",
       "source_location": "L59",
       "id": "app_editiconsvg",
-      "community": 4,
+      "community": 3,
       "norm_label": "editiconsvg()"
     },
     {
@@ -207,7 +207,7 @@
       "source_file": "public\\app.js",
       "source_location": "L62",
       "id": "app_trashiconsvg",
-      "community": 4,
+      "community": 3,
       "norm_label": "trashiconsvg()"
     },
     {
@@ -216,7 +216,7 @@
       "source_file": "public\\app.js",
       "source_location": "L65",
       "id": "app_herolandscapesvg",
-      "community": 13,
+      "community": 12,
       "norm_label": "herolandscapesvg()"
     },
     {
@@ -225,7 +225,7 @@
       "source_file": "public\\app.js",
       "source_location": "L115",
       "id": "app_dashboardlandscapesvg",
-      "community": 12,
+      "community": 7,
       "norm_label": "dashboardlandscapesvg()"
     },
     {
@@ -234,7 +234,7 @@
       "source_file": "public\\app.js",
       "source_location": "L147",
       "id": "app_byslug",
-      "community": 9,
+      "community": 7,
       "norm_label": "byslug()"
     },
     {
@@ -243,7 +243,7 @@
       "source_file": "public\\app.js",
       "source_location": "L148",
       "id": "app_policyhref",
-      "community": 13,
+      "community": 12,
       "norm_label": "policyhref()"
     },
     {
@@ -252,7 +252,7 @@
       "source_file": "public\\app.js",
       "source_location": "L149",
       "id": "app_api",
-      "community": 5,
+      "community": 4,
       "norm_label": "api()"
     },
     {
@@ -261,7 +261,7 @@
       "source_file": "public\\app.js",
       "source_location": "L155",
       "id": "app_jsonbody",
-      "community": 5,
+      "community": 4,
       "norm_label": "jsonbody()"
     },
     {
@@ -270,7 +270,7 @@
       "source_file": "public\\app.js",
       "source_location": "L156",
       "id": "app_currentdailyminutes",
-      "community": 7,
+      "community": 11,
       "norm_label": "currentdailyminutes()"
     },
     {
@@ -279,7 +279,7 @@
       "source_file": "public\\app.js",
       "source_location": "L160",
       "id": "app_paceselectoptions",
-      "community": 7,
+      "community": 11,
       "norm_label": "paceselectoptions()"
     },
     {
@@ -288,7 +288,7 @@
       "source_file": "public\\app.js",
       "source_location": "L166",
       "id": "app_rememberrecent",
-      "community": 9,
+      "community": 7,
       "norm_label": "rememberrecent()"
     },
     {
@@ -297,7 +297,7 @@
       "source_file": "public\\app.js",
       "source_location": "L172",
       "id": "app_brand",
-      "community": 13,
+      "community": 12,
       "norm_label": "brand()"
     },
     {
@@ -306,7 +306,7 @@
       "source_file": "public\\app.js",
       "source_location": "L174",
       "id": "app_header",
-      "community": 13,
+      "community": 12,
       "norm_label": "header()"
     },
     {
@@ -315,7 +315,7 @@
       "source_file": "public\\app.js",
       "source_location": "L187",
       "id": "app_footer",
-      "community": 13,
+      "community": 12,
       "norm_label": "footer()"
     },
     {
@@ -324,7 +324,7 @@
       "source_file": "public\\app.js",
       "source_location": "L199",
       "id": "app_coursecard",
-      "community": 11,
+      "community": 2,
       "norm_label": "coursecard()"
     },
     {
@@ -333,7 +333,7 @@
       "source_file": "public\\app.js",
       "source_location": "L213",
       "id": "app_homepage",
-      "community": 13,
+      "community": 12,
       "norm_label": "homepage()"
     },
     {
@@ -342,7 +342,7 @@
       "source_file": "public\\app.js",
       "source_location": "L289",
       "id": "app_pricingpage",
-      "community": 13,
+      "community": 12,
       "norm_label": "pricingpage()"
     },
     {
@@ -351,7 +351,7 @@
       "source_file": "public\\app.js",
       "source_location": "L305",
       "id": "app_authpage",
-      "community": 13,
+      "community": 12,
       "norm_label": "authpage()"
     },
     {
@@ -360,7 +360,7 @@
       "source_file": "public\\app.js",
       "source_location": "L335",
       "id": "app_dashboardcourses",
-      "community": 7,
+      "community": 11,
       "norm_label": "dashboardcourses()"
     },
     {
@@ -369,7 +369,7 @@
       "source_file": "public\\app.js",
       "source_location": "L340",
       "id": "app_sidebarlink",
-      "community": 7,
+      "community": 11,
       "norm_label": "sidebarlink()"
     },
     {
@@ -378,7 +378,7 @@
       "source_file": "public\\app.js",
       "source_location": "L344",
       "id": "app_defaultbreadcrumbsforroute",
-      "community": 4,
+      "community": 3,
       "norm_label": "defaultbreadcrumbsforroute()"
     },
     {
@@ -387,7 +387,7 @@
       "source_file": "public\\app.js",
       "source_location": "L380",
       "id": "app_workspacetopheader",
-      "community": 4,
+      "community": 3,
       "norm_label": "workspacetopheader()"
     },
     {
@@ -396,7 +396,7 @@
       "source_file": "public\\app.js",
       "source_location": "L442",
       "id": "app_appsidebar",
-      "community": 7,
+      "community": 11,
       "norm_label": "appsidebar()"
     },
     {
@@ -405,7 +405,7 @@
       "source_file": "public\\app.js",
       "source_location": "L550",
       "id": "app_appshell",
-      "community": 12,
+      "community": 7,
       "norm_label": "appshell()"
     },
     {
@@ -414,7 +414,7 @@
       "source_file": "public\\app.js",
       "source_location": "L588",
       "id": "app_buildcourseform",
-      "community": 7,
+      "community": 11,
       "norm_label": "buildcourseform()"
     },
     {
@@ -423,7 +423,7 @@
       "source_file": "public\\app.js",
       "source_location": "L595",
       "id": "app_apppageintro",
-      "community": 12,
+      "community": 7,
       "norm_label": "apppageintro()"
     },
     {
@@ -432,7 +432,7 @@
       "source_file": "public\\app.js",
       "source_location": "L599",
       "id": "app_createcoursepage",
-      "community": 12,
+      "community": 7,
       "norm_label": "createcoursepage()"
     },
     {
@@ -441,7 +441,7 @@
       "source_file": "public\\app.js",
       "source_location": "L651",
       "id": "app_dashboardpage",
-      "community": 7,
+      "community": 11,
       "norm_label": "dashboardpage()"
     },
     {
@@ -450,7 +450,7 @@
       "source_file": "public\\app.js",
       "source_location": "L679",
       "id": "app_formatwatchedtime",
-      "community": 7,
+      "community": 11,
       "norm_label": "formatwatchedtime()"
     },
     {
@@ -459,7 +459,7 @@
       "source_file": "public\\app.js",
       "source_location": "L686",
       "id": "app_calculatedashboardsubtitle",
-      "community": 7,
+      "community": 11,
       "norm_label": "calculatedashboardsubtitle()"
     },
     {
@@ -468,7 +468,7 @@
       "source_file": "public\\app.js",
       "source_location": "L698",
       "id": "app_activelearningdashboard",
-      "community": 7,
+      "community": 11,
       "norm_label": "activelearningdashboard()"
     },
     {
@@ -477,7 +477,7 @@
       "source_file": "public\\app.js",
       "source_location": "L741",
       "id": "app_mycoursespage",
-      "community": 12,
+      "community": 7,
       "norm_label": "mycoursespage()"
     },
     {
@@ -486,7 +486,7 @@
       "source_file": "public\\app.js",
       "source_location": "L749",
       "id": "app_roadmapspage",
-      "community": 12,
+      "community": 7,
       "norm_label": "roadmapspage()"
     },
     {
@@ -495,7 +495,7 @@
       "source_file": "public\\app.js",
       "source_location": "L763",
       "id": "app_roadmapstagepayload",
-      "community": 5,
+      "community": 4,
       "norm_label": "roadmapstagepayload()"
     },
     {
@@ -504,7 +504,7 @@
       "source_file": "public\\app.js",
       "source_location": "L770",
       "id": "app_roadmapcourserow",
-      "community": 7,
+      "community": 2,
       "norm_label": "roadmapcourserow()"
     },
     {
@@ -513,7 +513,7 @@
       "source_file": "public\\app.js",
       "source_location": "L780",
       "id": "app_communitycoursecard",
-      "community": 7,
+      "community": 2,
       "norm_label": "communitycoursecard()"
     },
     {
@@ -522,7 +522,7 @@
       "source_file": "public\\app.js",
       "source_location": "L814",
       "id": "app_communityroadmapcard",
-      "community": 7,
+      "community": 2,
       "norm_label": "communityroadmapcard()"
     },
     {
@@ -531,7 +531,7 @@
       "source_file": "public\\app.js",
       "source_location": "L848",
       "id": "app_roadmapdetailpage",
-      "community": 9,
+      "community": 2,
       "norm_label": "roadmapdetailpage()"
     },
     {
@@ -540,7 +540,7 @@
       "source_file": "public\\app.js",
       "source_location": "L942",
       "id": "app_notespage",
-      "community": 12,
+      "community": 7,
       "norm_label": "notespage()"
     },
     {
@@ -549,7 +549,7 @@
       "source_file": "public\\app.js",
       "source_location": "L949",
       "id": "app_inboxcard",
-      "community": 4,
+      "community": 3,
       "norm_label": "inboxcard()"
     },
     {
@@ -558,7 +558,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1032",
       "id": "app_inboxemptystate",
-      "community": 12,
+      "community": 7,
       "norm_label": "inboxemptystate()"
     },
     {
@@ -567,7 +567,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1045",
       "id": "app_inboxpage",
-      "community": 12,
+      "community": 7,
       "norm_label": "inboxpage()"
     },
     {
@@ -576,7 +576,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1086",
       "id": "app_settingspage",
-      "community": 12,
+      "community": 7,
       "norm_label": "settingspage()"
     },
     {
@@ -585,7 +585,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1108",
       "id": "app_communitypage",
-      "community": 12,
+      "community": 7,
       "norm_label": "communitypage()"
     },
     {
@@ -594,7 +594,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1173",
       "id": "app_courseprogressrows",
-      "community": 4,
+      "community": 3,
       "norm_label": "courseprogressrows()"
     },
     {
@@ -603,7 +603,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1177",
       "id": "app_lessoniscomplete",
-      "community": 4,
+      "community": 3,
       "norm_label": "lessoniscomplete()"
     },
     {
@@ -612,7 +612,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1182",
       "id": "app_daycompletion",
-      "community": 11,
+      "community": 2,
       "norm_label": "daycompletion()"
     },
     {
@@ -621,7 +621,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1188",
       "id": "app_coursecompletion",
-      "community": 11,
+      "community": 2,
       "norm_label": "coursecompletion()"
     },
     {
@@ -630,7 +630,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1194",
       "id": "app_setprogressstate",
-      "community": 11,
+      "community": 2,
       "norm_label": "setprogressstate()"
     },
     {
@@ -639,7 +639,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1272",
       "id": "app_lessonpage",
-      "community": 9,
+      "community": 2,
       "norm_label": "lessonpage()"
     },
     {
@@ -648,7 +648,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1415",
       "id": "app_lessonoutlinerows",
-      "community": 11,
+      "community": 2,
       "norm_label": "lessonoutlinerows()"
     },
     {
@@ -657,7 +657,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1430",
       "id": "app_rendermarkdown",
-      "community": 7,
+      "community": 2,
       "norm_label": "rendermarkdown()"
     },
     {
@@ -666,7 +666,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1474",
       "id": "app_placementtime",
-      "community": 9,
+      "community": 18,
       "norm_label": "placementtime()"
     },
     {
@@ -675,7 +675,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1481",
       "id": "app_placementdayplan",
-      "community": 9,
+      "community": 18,
       "norm_label": "placementdayplan()"
     },
     {
@@ -684,7 +684,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1498",
       "id": "app_placementpage",
-      "community": 9,
+      "community": 18,
       "norm_label": "placementpage()"
     },
     {
@@ -693,7 +693,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1642",
       "id": "app_legalpage",
-      "community": 13,
+      "community": 12,
       "norm_label": "legalpage()"
     },
     {
@@ -702,7 +702,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1653",
       "id": "app_lessonrows",
-      "community": 11,
+      "community": 2,
       "norm_label": "lessonrows()"
     },
     {
@@ -711,7 +711,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1671",
       "id": "app_placementbanner",
-      "community": 11,
+      "community": 2,
       "norm_label": "placementbanner()"
     },
     {
@@ -720,7 +720,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1687",
       "id": "app_roadmappickerdialog",
-      "community": 11,
+      "community": 2,
       "norm_label": "roadmappickerdialog()"
     },
     {
@@ -729,7 +729,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1694",
       "id": "app_coursesharedialog",
-      "community": 11,
+      "community": 2,
       "norm_label": "coursesharedialog()"
     },
     {
@@ -738,7 +738,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1747",
       "id": "app_coursepage",
-      "community": 11,
+      "community": 2,
       "norm_label": "coursepage()"
     },
     {
@@ -747,7 +747,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1847",
       "id": "app_courseaccesspage",
-      "community": 13,
+      "community": 12,
       "norm_label": "courseaccesspage()"
     },
     {
@@ -756,7 +756,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1853",
       "id": "app_buildcompletionpage",
-      "community": 9,
+      "community": 18,
       "norm_label": "buildcompletionpage()"
     },
     {
@@ -765,7 +765,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1871",
       "id": "app_notfoundpage",
-      "community": 9,
+      "community": 18,
       "norm_label": "notfoundpage()"
     },
     {
@@ -774,7 +774,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1875",
       "id": "app_applytheme",
-      "community": 9,
+      "community": 7,
       "norm_label": "applytheme()"
     },
     {
@@ -783,7 +783,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1883",
       "id": "app_showtoast",
-      "community": 2,
+      "community": 1,
       "norm_label": "showtoast()"
     },
     {
@@ -792,7 +792,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1898",
       "id": "app_updatepagemetaandfocus",
-      "community": 2,
+      "community": 1,
       "norm_label": "updatepagemetaandfocus()"
     },
     {
@@ -801,7 +801,7 @@
       "source_file": "public\\app.js",
       "source_location": "L1977",
       "id": "app_render",
-      "community": 9,
+      "community": 7,
       "norm_label": "render()"
     },
     {
@@ -810,7 +810,7 @@
       "source_file": "public\\app.js",
       "source_location": "L2030",
       "id": "app_updatecourseinstate",
-      "community": 4,
+      "community": 3,
       "norm_label": "updatecourseinstate()"
     },
     {
@@ -819,7 +819,7 @@
       "source_file": "public\\app.js",
       "source_location": "L2037",
       "id": "app_updateroadmapinstate",
-      "community": 5,
+      "community": 4,
       "norm_label": "updateroadmapinstate()"
     },
     {
@@ -828,7 +828,7 @@
       "source_file": "public\\app.js",
       "source_location": "L2047",
       "id": "app_refreshlearnercollections",
-      "community": 5,
+      "community": 4,
       "norm_label": "refreshlearnercollections()"
     },
     {
@@ -837,7 +837,7 @@
       "source_file": "public\\app.js",
       "source_location": "L2054",
       "id": "app_saveroadmapstages",
-      "community": 5,
+      "community": 4,
       "norm_label": "saveroadmapstages()"
     },
     {
@@ -846,7 +846,7 @@
       "source_file": "public\\app.js",
       "source_location": "L2062",
       "id": "app_addcoursetoroadmap",
-      "community": 5,
+      "community": 4,
       "norm_label": "addcoursetoroadmap()"
     },
     {
@@ -855,7 +855,7 @@
       "source_file": "public\\app.js",
       "source_location": "L2076",
       "id": "app_copylink",
-      "community": 2,
+      "community": 1,
       "norm_label": "copylink()"
     },
     {
@@ -864,7 +864,7 @@
       "source_file": "public\\app.js",
       "source_location": "L2085",
       "id": "app_loadplacementroute",
-      "community": 5,
+      "community": 4,
       "norm_label": "loadplacementroute()"
     },
     {
@@ -873,7 +873,7 @@
       "source_file": "public\\app.js",
       "source_location": "L2114",
       "id": "app_refreshplacementsummary",
-      "community": 5,
+      "community": 4,
       "norm_label": "refreshplacementsummary()"
     },
     {
@@ -882,7 +882,7 @@
       "source_file": "public\\app.js",
       "source_location": "L2120",
       "id": "app_loadroadmaproute",
-      "community": 5,
+      "community": 4,
       "norm_label": "loadroadmaproute()"
     },
     {
@@ -891,7 +891,7 @@
       "source_file": "public\\app.js",
       "source_location": "L2137",
       "id": "app_loadyoutubeapi",
-      "community": 4,
+      "community": 3,
       "norm_label": "loadyoutubeapi()"
     },
     {
@@ -900,7 +900,7 @@
       "source_file": "public\\app.js",
       "source_location": "L2157",
       "id": "app_savevideowatchactivity",
-      "community": 5,
+      "community": 4,
       "norm_label": "savevideowatchactivity()"
     },
     {
@@ -909,7 +909,7 @@
       "source_file": "public\\app.js",
       "source_location": "L2203",
       "id": "app_recordwatchedvideo",
-      "community": 5,
+      "community": 4,
       "norm_label": "recordwatchedvideo()"
     },
     {
@@ -918,7 +918,7 @@
       "source_file": "public\\app.js",
       "source_location": "L2207",
       "id": "app_recordwatchedtime",
-      "community": 5,
+      "community": 4,
       "norm_label": "recordwatchedtime()"
     },
     {
@@ -927,7 +927,7 @@
       "source_file": "public\\app.js",
       "source_location": "L2211",
       "id": "app_initializeyoutubeplayer",
-      "community": 4,
+      "community": 3,
       "norm_label": "initializeyoutubeplayer()"
     },
     {
@@ -936,7 +936,7 @@
       "source_file": "public\\app.js",
       "source_location": "L2259",
       "id": "app_seekyoutube",
-      "community": 4,
+      "community": 3,
       "norm_label": "seekyoutube()"
     },
     {
@@ -945,34 +945,34 @@
       "source_file": "public\\app.js",
       "source_location": "L2273",
       "id": "app_bindinteractions",
-      "community": 2,
+      "community": 1,
       "norm_label": "bindinteractions()"
     },
     {
       "label": "loadCurrentRoute()",
       "file_type": "code",
       "source_file": "public\\app.js",
-      "source_location": "L3316",
+      "source_location": "L3323",
       "id": "app_loadcurrentroute",
-      "community": 5,
+      "community": 4,
       "norm_label": "loadcurrentroute()"
     },
     {
       "label": "navigateTo()",
       "file_type": "code",
       "source_file": "public\\app.js",
-      "source_location": "L3358",
+      "source_location": "L3365",
       "id": "app_navigateto",
-      "community": 5,
+      "community": 4,
       "norm_label": "navigateto()"
     },
     {
       "label": "startApp()",
       "file_type": "code",
       "source_file": "public\\app.js",
-      "source_location": "L3368",
+      "source_location": "L3375",
       "id": "app_startapp",
-      "community": 5,
+      "community": 4,
       "norm_label": "startapp()"
     },
     {
@@ -981,7 +981,7 @@
       "source_file": "scripts\\export_html.py",
       "source_location": "L1",
       "id": "scripts_export_html_py",
-      "community": 18,
+      "community": 20,
       "norm_label": "export_html.py"
     },
     {
@@ -990,7 +990,7 @@
       "source_file": "scripts\\test_live_server.mjs",
       "source_location": "L1",
       "id": "scripts_test_live_server_mjs",
-      "community": 6,
+      "community": 8,
       "norm_label": "test_live_server.mjs"
     },
     {
@@ -999,7 +999,7 @@
       "source_file": "scripts\\test_live_server.mjs",
       "source_location": "L37",
       "id": "test_live_server_wait",
-      "community": 6,
+      "community": 8,
       "norm_label": "wait()"
     },
     {
@@ -1008,7 +1008,7 @@
       "source_file": "scripts\\test_live_server.mjs",
       "source_location": "L41",
       "id": "test_live_server_request",
-      "community": 6,
+      "community": 8,
       "norm_label": "request()"
     },
     {
@@ -1017,7 +1017,7 @@
       "source_file": "scripts\\test_live_server.mjs",
       "source_location": "L76",
       "id": "test_live_server_run",
-      "community": 6,
+      "community": 8,
       "norm_label": "run()"
     },
     {
@@ -1026,7 +1026,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L1",
       "id": "scripts_test_runner_mjs",
-      "community": 2,
+      "community": 1,
       "norm_label": "test_runner.mjs"
     },
     {
@@ -1035,7 +1035,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L13",
       "id": "test_runner_report",
-      "community": 2,
+      "community": 1,
       "norm_label": "report()"
     },
     {
@@ -1044,7 +1044,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L63",
       "id": "test_runner_mockelement",
-      "community": 2,
+      "community": 1,
       "norm_label": "mockelement"
     },
     {
@@ -1053,7 +1053,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L64",
       "id": "test_runner_mockelement_constructor",
-      "community": 2,
+      "community": 1,
       "norm_label": ".constructor()"
     },
     {
@@ -1062,7 +1062,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L91",
       "id": "test_runner_mockelement_setattribute",
-      "community": 2,
+      "community": 1,
       "norm_label": ".setattribute()"
     },
     {
@@ -1071,7 +1071,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L92",
       "id": "test_runner_mockelement_getattribute",
-      "community": 2,
+      "community": 1,
       "norm_label": ".getattribute()"
     },
     {
@@ -1080,7 +1080,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L93",
       "id": "test_runner_mockelement_hasattribute",
-      "community": 2,
+      "community": 1,
       "norm_label": ".hasattribute()"
     },
     {
@@ -1089,7 +1089,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L94",
       "id": "test_runner_mockelement_removeattribute",
-      "community": 2,
+      "community": 1,
       "norm_label": ".removeattribute()"
     },
     {
@@ -1098,7 +1098,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L95",
       "id": "test_runner_mockelement_focus",
-      "community": 2,
+      "community": 1,
       "norm_label": ".focus()"
     },
     {
@@ -1107,7 +1107,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L96",
       "id": "test_runner_mockelement_blur",
-      "community": 2,
+      "community": 1,
       "norm_label": ".blur()"
     },
     {
@@ -1116,7 +1116,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L97",
       "id": "test_runner_mockelement_click",
-      "community": 2,
+      "community": 1,
       "norm_label": ".click()"
     },
     {
@@ -1125,7 +1125,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L98",
       "id": "test_runner_mockelement_close",
-      "community": 2,
+      "community": 1,
       "norm_label": ".close()"
     },
     {
@@ -1134,7 +1134,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L99",
       "id": "test_runner_mockelement_showmodal",
-      "community": 2,
+      "community": 1,
       "norm_label": ".showmodal()"
     },
     {
@@ -1143,7 +1143,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L100",
       "id": "test_runner_mockelement_addeventlistener",
-      "community": 2,
+      "community": 1,
       "norm_label": ".addeventlistener()"
     },
     {
@@ -1152,7 +1152,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L105",
       "id": "test_runner_mockelement_removeeventlistener",
-      "community": 2,
+      "community": 1,
       "norm_label": ".removeeventlistener()"
     },
     {
@@ -1161,7 +1161,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L110",
       "id": "test_runner_mockelement_queryselector",
-      "community": 2,
+      "community": 1,
       "norm_label": ".queryselector()"
     },
     {
@@ -1170,7 +1170,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L111",
       "id": "test_runner_mockelement_queryselectorall",
-      "community": 2,
+      "community": 1,
       "norm_label": ".queryselectorall()"
     },
     {
@@ -1179,7 +1179,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L112",
       "id": "test_runner_mockelement_appendchild",
-      "community": 2,
+      "community": 1,
       "norm_label": ".appendchild()"
     },
     {
@@ -1197,7 +1197,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L184",
       "id": "test_runner_option",
-      "community": 2,
+      "community": 1,
       "norm_label": "option"
     },
     {
@@ -1206,7 +1206,7 @@
       "source_file": "scripts\\test_runner.mjs",
       "source_location": "L185",
       "id": "test_runner_option_constructor",
-      "community": 2,
+      "community": 1,
       "norm_label": ".constructor()"
     },
     {
@@ -1215,7 +1215,7 @@
       "source_file": "scripts\\verify_qa.mjs",
       "source_location": "L1",
       "id": "scripts_verify_qa_mjs",
-      "community": 1,
+      "community": 6,
       "norm_label": "verify_qa.mjs"
     },
     {
@@ -1224,7 +1224,7 @@
       "source_file": "scripts\\verify_qa.mjs",
       "source_location": "L10",
       "id": "verify_qa_test",
-      "community": 1,
+      "community": 6,
       "norm_label": "test()"
     },
     {
@@ -1260,7 +1260,7 @@
       "source_file": "src\\auth.mjs",
       "source_location": "L23",
       "id": "auth_startdemosession",
-      "community": 10,
+      "community": 13,
       "norm_label": "startdemosession()"
     },
     {
@@ -1359,7 +1359,7 @@
       "source_file": "src\\config.mjs",
       "source_location": "L99",
       "id": "config_assertproductionconfig",
-      "community": 1,
+      "community": 6,
       "norm_label": "assertproductionconfig()"
     },
     {
@@ -1476,7 +1476,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1",
       "id": "src_db_mjs",
-      "community": 3,
+      "community": 5,
       "norm_label": "db.mjs"
     },
     {
@@ -1485,7 +1485,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L233",
       "id": "db_ensurecolumn",
-      "community": 3,
+      "community": 5,
       "norm_label": "ensurecolumn()"
     },
     {
@@ -1494,7 +1494,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L280",
       "id": "db_now",
-      "community": 10,
+      "community": 13,
       "norm_label": "now()"
     },
     {
@@ -1521,7 +1521,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L289",
       "id": "db_durationseconds",
-      "community": 3,
+      "community": 5,
       "norm_label": "durationseconds()"
     },
     {
@@ -1530,7 +1530,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L295",
       "id": "db_seedcapturedcourses",
-      "community": 3,
+      "community": 5,
       "norm_label": "seedcapturedcourses()"
     },
     {
@@ -1539,7 +1539,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L341",
       "id": "db_createdemosession",
-      "community": 10,
+      "community": 13,
       "norm_label": "createdemosession()"
     },
     {
@@ -1548,7 +1548,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L350",
       "id": "db_getaccount",
-      "community": 3,
+      "community": 9,
       "norm_label": "getaccount()"
     },
     {
@@ -1557,7 +1557,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L356",
       "id": "db_createsession",
-      "community": 10,
+      "community": 13,
       "norm_label": "createsession()"
     },
     {
@@ -1566,7 +1566,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L365",
       "id": "db_findorcreateoauthaccount",
-      "community": 10,
+      "community": 13,
       "norm_label": "findorcreateoauthaccount()"
     },
     {
@@ -1575,7 +1575,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L403",
       "id": "db_saveoauthtransaction",
-      "community": 8,
+      "community": 10,
       "norm_label": "saveoauthtransaction()"
     },
     {
@@ -1584,7 +1584,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L410",
       "id": "db_consumeoauthtransaction",
-      "community": 8,
+      "community": 10,
       "norm_label": "consumeoauthtransaction()"
     },
     {
@@ -1593,7 +1593,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L417",
       "id": "db_setpendingemail",
-      "community": 6,
+      "community": 8,
       "norm_label": "setpendingemail()"
     },
     {
@@ -1602,7 +1602,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L426",
       "id": "db_saveemailverification",
-      "community": 6,
+      "community": 13,
       "norm_label": "saveemailverification()"
     },
     {
@@ -1611,7 +1611,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L431",
       "id": "db_consumeemailverification",
-      "community": 3,
+      "community": 9,
       "norm_label": "consumeemailverification()"
     },
     {
@@ -1620,7 +1620,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L442",
       "id": "db_accountbyid",
-      "community": 3,
+      "community": 9,
       "norm_label": "accountbyid()"
     },
     {
@@ -1629,7 +1629,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L446",
       "id": "db_updateaccountpreferences",
-      "community": 3,
+      "community": 9,
       "norm_label": "updateaccountpreferences()"
     },
     {
@@ -1638,7 +1638,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L456",
       "id": "db_deleteaccount",
-      "community": 6,
+      "community": 13,
       "norm_label": "deleteaccount()"
     },
     {
@@ -1674,7 +1674,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L487",
       "id": "db_lessonrows",
-      "community": 3,
+      "community": 5,
       "norm_label": "lessonrows()"
     },
     {
@@ -1683,7 +1683,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L493",
       "id": "db_lessondurationseconds",
-      "community": 3,
+      "community": 5,
       "norm_label": "lessondurationseconds()"
     },
     {
@@ -1692,7 +1692,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L497",
       "id": "db_tocourse",
-      "community": 3,
+      "community": 5,
       "norm_label": "tocourse()"
     },
     {
@@ -1701,7 +1701,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L564",
       "id": "db_listcourses",
-      "community": 1,
+      "community": 9,
       "norm_label": "listcourses()"
     },
     {
@@ -1710,7 +1710,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L570",
       "id": "db_getcourse",
-      "community": 6,
+      "community": 8,
       "norm_label": "getcourse()"
     },
     {
@@ -1728,7 +1728,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L604",
       "id": "db_shortduration",
-      "community": 6,
+      "community": 8,
       "norm_label": "shortduration()"
     },
     {
@@ -1737,7 +1737,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L611",
       "id": "db_creategeneratedcourse",
-      "community": 6,
+      "community": 8,
       "norm_label": "creategeneratedcourse()"
     },
     {
@@ -1746,7 +1746,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L674",
       "id": "db_createlocalcourse",
-      "community": 6,
+      "community": 8,
       "norm_label": "createlocalcourse()"
     },
     {
@@ -1773,7 +1773,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L738",
       "id": "db_getbuildusage",
-      "community": 10,
+      "community": 13,
       "norm_label": "getbuildusage()"
     },
     {
@@ -1782,7 +1782,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L750",
       "id": "db_exportaccountdata",
-      "community": 1,
+      "community": 9,
       "norm_label": "exportaccountdata()"
     },
     {
@@ -1800,7 +1800,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L800",
       "id": "db_getjob",
-      "community": 3,
+      "community": 5,
       "norm_label": "getjob()"
     },
     {
@@ -1827,7 +1827,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L823",
       "id": "db_listjobs",
-      "community": 1,
+      "community": 9,
       "norm_label": "listjobs()"
     },
     {
@@ -1836,7 +1836,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L839",
       "id": "db_getcoursebyid",
-      "community": 3,
+      "community": 5,
       "norm_label": "getcoursebyid()"
     },
     {
@@ -1845,7 +1845,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L843",
       "id": "db_saveplan",
-      "community": 3,
+      "community": 13,
       "norm_label": "saveplan()"
     },
     {
@@ -1854,7 +1854,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L869",
       "id": "db_formatdurationlocal",
-      "community": 3,
+      "community": 5,
       "norm_label": "formatdurationlocal()"
     },
     {
@@ -1863,7 +1863,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L876",
       "id": "db_placementcourse",
-      "community": 3,
+      "community": 17,
       "norm_label": "placementcourse()"
     },
     {
@@ -1872,7 +1872,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L898",
       "id": "db_getplacementsource",
-      "community": 3,
+      "community": 17,
       "norm_label": "getplacementsource()"
     },
     {
@@ -1881,7 +1881,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L902",
       "id": "db_createplacementattempt",
-      "community": 3,
+      "community": 17,
       "norm_label": "createplacementattempt()"
     },
     {
@@ -1890,7 +1890,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L926",
       "id": "db_getplacementattempt",
-      "community": 3,
+      "community": 17,
       "norm_label": "getplacementattempt()"
     },
     {
@@ -1899,7 +1899,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L982",
       "id": "db_getlatestplacementattempt",
-      "community": 3,
+      "community": 17,
       "norm_label": "getlatestplacementattempt()"
     },
     {
@@ -1908,7 +1908,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L989",
       "id": "db_saveplacementanswer",
-      "community": 3,
+      "community": 17,
       "norm_label": "saveplacementanswer()"
     },
     {
@@ -1917,7 +1917,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1004",
       "id": "db_applyplacementattempt",
-      "community": 3,
+      "community": 13,
       "norm_label": "applyplacementattempt()"
     },
     {
@@ -1944,7 +1944,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1088",
       "id": "db_getprogress",
-      "community": 16,
+      "community": 9,
       "norm_label": "getprogress()"
     },
     {
@@ -1971,7 +1971,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1137",
       "id": "db_listallnotes",
-      "community": 1,
+      "community": 9,
       "norm_label": "listallnotes()"
     },
     {
@@ -1980,7 +1980,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1147",
       "id": "db_deletenote",
-      "community": 6,
+      "community": 8,
       "norm_label": "deletenote()"
     },
     {
@@ -1989,7 +1989,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1152",
       "id": "db_enroll",
-      "community": 6,
+      "community": 8,
       "norm_label": "enroll()"
     },
     {
@@ -1998,7 +1998,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1162",
       "id": "db_setcoursevisibility",
-      "community": 6,
+      "community": 8,
       "norm_label": "setcoursevisibility()"
     },
     {
@@ -2007,7 +2007,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1175",
       "id": "db_setcoursecommunity",
-      "community": 6,
+      "community": 8,
       "norm_label": "setcoursecommunity()"
     },
     {
@@ -2016,7 +2016,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1184",
       "id": "db_roadmapstages",
-      "community": 10,
+      "community": 5,
       "norm_label": "roadmapstages()"
     },
     {
@@ -2025,7 +2025,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1194",
       "id": "db_getroadmap",
-      "community": 10,
+      "community": 5,
       "norm_label": "getroadmap()"
     },
     {
@@ -2034,7 +2034,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1231",
       "id": "db_listroadmaps",
-      "community": 1,
+      "community": 9,
       "norm_label": "listroadmaps()"
     },
     {
@@ -2043,7 +2043,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1236",
       "id": "db_listcommunityroadmaps",
-      "community": 1,
+      "community": 6,
       "norm_label": "listcommunityroadmaps()"
     },
     {
@@ -2052,7 +2052,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1241",
       "id": "db_listenrolledroadmaps",
-      "community": 1,
+      "community": 9,
       "norm_label": "listenrolledroadmaps()"
     },
     {
@@ -2061,7 +2061,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1247",
       "id": "db_enrollroadmap",
-      "community": 10,
+      "community": 5,
       "norm_label": "enrollroadmap()"
     },
     {
@@ -2070,7 +2070,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1269",
       "id": "db_createroadmap",
-      "community": 10,
+      "community": 5,
       "norm_label": "createroadmap()"
     },
     {
@@ -2079,7 +2079,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1278",
       "id": "db_setroadmapstages",
-      "community": 10,
+      "community": 5,
       "norm_label": "setroadmapstages()"
     },
     {
@@ -2088,7 +2088,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1326",
       "id": "db_setroadmapvisibility",
-      "community": 10,
+      "community": 5,
       "norm_label": "setroadmapvisibility()"
     },
     {
@@ -2097,7 +2097,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1333",
       "id": "db_deleteroadmap",
-      "community": 6,
+      "community": 8,
       "norm_label": "deleteroadmap()"
     },
     {
@@ -2115,7 +2115,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1373",
       "id": "db_dashboardlearningstats",
-      "community": 1,
+      "community": 9,
       "norm_label": "dashboardlearningstats()"
     },
     {
@@ -2124,7 +2124,7 @@
       "source_file": "src\\db.mjs",
       "source_location": "L1405",
       "id": "db_dashboard",
-      "community": 1,
+      "community": 9,
       "norm_label": "dashboard()"
     },
     {
@@ -2133,7 +2133,7 @@
       "source_file": "src\\oauth.mjs",
       "source_location": "L1",
       "id": "src_oauth_mjs",
-      "community": 8,
+      "community": 10,
       "norm_label": "oauth.mjs"
     },
     {
@@ -2142,7 +2142,7 @@
       "source_file": "src\\oauth.mjs",
       "source_location": "L5",
       "id": "oauth_sha256",
-      "community": 8,
+      "community": 10,
       "norm_label": "sha256()"
     },
     {
@@ -2151,7 +2151,7 @@
       "source_file": "src\\oauth.mjs",
       "source_location": "L6",
       "id": "oauth_codechallenge",
-      "community": 8,
+      "community": 10,
       "norm_label": "codechallenge()"
     },
     {
@@ -2160,7 +2160,7 @@
       "source_file": "src\\oauth.mjs",
       "source_location": "L8",
       "id": "oauth_safereturnto",
-      "community": 8,
+      "community": 10,
       "norm_label": "safereturnto()"
     },
     {
@@ -2169,7 +2169,7 @@
       "source_file": "src\\oauth.mjs",
       "source_location": "L16",
       "id": "oauth_oauthsettings",
-      "community": 8,
+      "community": 10,
       "norm_label": "oauthsettings()"
     },
     {
@@ -2178,7 +2178,7 @@
       "source_file": "src\\oauth.mjs",
       "source_location": "L26",
       "id": "oauth_callbackurl",
-      "community": 8,
+      "community": 10,
       "norm_label": "callbackurl()"
     },
     {
@@ -2187,7 +2187,7 @@
       "source_file": "src\\oauth.mjs",
       "source_location": "L30",
       "id": "oauth_startoauth",
-      "community": 8,
+      "community": 10,
       "norm_label": "startoauth()"
     },
     {
@@ -2196,7 +2196,7 @@
       "source_file": "src\\oauth.mjs",
       "source_location": "L58",
       "id": "oauth_providerfetch",
-      "community": 8,
+      "community": 10,
       "norm_label": "providerfetch()"
     },
     {
@@ -2205,7 +2205,7 @@
       "source_file": "src\\oauth.mjs",
       "source_location": "L71",
       "id": "oauth_exchangecode",
-      "community": 8,
+      "community": 10,
       "norm_label": "exchangecode()"
     },
     {
@@ -2214,7 +2214,7 @@
       "source_file": "src\\oauth.mjs",
       "source_location": "L87",
       "id": "oauth_loadidentity",
-      "community": 8,
+      "community": 10,
       "norm_label": "loadidentity()"
     },
     {
@@ -2223,7 +2223,7 @@
       "source_file": "src\\oauth.mjs",
       "source_location": "L110",
       "id": "oauth_finishoauth",
-      "community": 8,
+      "community": 10,
       "norm_label": "finishoauth()"
     },
     {
@@ -4422,7 +4422,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "public\\app.js",
-      "source_location": "L3316",
+      "source_location": "L3323",
       "weight": 1.0,
       "_src": "public_app_js",
       "_tgt": "app_loadcurrentroute",
@@ -4434,7 +4434,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "public\\app.js",
-      "source_location": "L3358",
+      "source_location": "L3365",
       "weight": 1.0,
       "_src": "public_app_js",
       "_tgt": "app_navigateto",
@@ -4446,7 +4446,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "public\\app.js",
-      "source_location": "L3368",
+      "source_location": "L3375",
       "weight": 1.0,
       "_src": "public_app_js",
       "_tgt": "app_startapp",
@@ -4494,7 +4494,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "public\\app.js",
-      "source_location": "L2365",
+      "source_location": "L2372",
       "weight": 1.0,
       "_src": "app_bindinteractions",
       "_tgt": "app_calculateprogress",
@@ -4818,7 +4818,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "public\\app.js",
-      "source_location": "L2367",
+      "source_location": "L2374",
       "weight": 1.0,
       "_src": "app_bindinteractions",
       "_tgt": "app_escapehtml",
@@ -5022,7 +5022,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "public\\app.js",
-      "source_location": "L3349",
+      "source_location": "L3356",
       "weight": 1.0,
       "_src": "app_loadcurrentroute",
       "_tgt": "app_byslug",
@@ -5142,7 +5142,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "public\\app.js",
-      "source_location": "L3259",
+      "source_location": "L3266",
       "weight": 1.0,
       "_src": "app_bindinteractions",
       "_tgt": "app_api",
@@ -5154,7 +5154,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "public\\app.js",
-      "source_location": "L3324",
+      "source_location": "L3331",
       "weight": 1.0,
       "_src": "app_loadcurrentroute",
       "_tgt": "app_api",
@@ -5166,7 +5166,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "public\\app.js",
-      "source_location": "L3372",
+      "source_location": "L3379",
       "weight": 1.0,
       "_src": "app_startapp",
       "_tgt": "app_api",
@@ -6594,7 +6594,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "public\\app.js",
-      "source_location": "L3354",
+      "source_location": "L3361",
       "weight": 1.0,
       "_src": "app_loadcurrentroute",
       "_tgt": "app_render",
@@ -6666,7 +6666,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "public\\app.js",
-      "source_location": "L3350",
+      "source_location": "L3357",
       "weight": 1.0,
       "_src": "app_loadcurrentroute",
       "_tgt": "app_loadplacementroute",
@@ -6678,7 +6678,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "public\\app.js",
-      "source_location": "L3320",
+      "source_location": "L3327",
       "weight": 1.0,
       "_src": "app_loadcurrentroute",
       "_tgt": "app_refreshplacementsummary",
@@ -6690,7 +6690,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "public\\app.js",
-      "source_location": "L3352",
+      "source_location": "L3359",
       "weight": 1.0,
       "_src": "app_loadcurrentroute",
       "_tgt": "app_loadroadmaproute",
@@ -6787,18 +6787,6 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "public\\app.js",
-      "source_location": "L2243",
-      "weight": 1.0,
-      "_src": "app_bindinteractions",
-      "_tgt": "test_runner_mockelement_addeventlistener",
-      "source": "app_bindinteractions",
-      "target": "test_runner_mockelement_addeventlistener"
-    },
-    {
-      "relation": "calls",
-      "confidence": "INFERRED",
-      "confidence_score": 0.8,
-      "source_file": "public\\app.js",
       "source_location": "L2251",
       "weight": 1.0,
       "_src": "app_bindinteractions",
@@ -6808,9 +6796,21 @@
     },
     {
       "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "public\\app.js",
+      "source_location": "L2243",
+      "weight": 1.0,
+      "_src": "app_bindinteractions",
+      "_tgt": "test_runner_mockelement_addeventlistener",
+      "source": "app_bindinteractions",
+      "target": "test_runner_mockelement_addeventlistener"
+    },
+    {
+      "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "public\\app.js",
-      "source_location": "L3365",
+      "source_location": "L3372",
       "weight": 1.0,
       "_src": "app_navigateto",
       "_tgt": "app_loadcurrentroute",
@@ -6822,7 +6822,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "public\\app.js",
-      "source_location": "L3428",
+      "source_location": "L3435",
       "weight": 1.0,
       "_src": "app_startapp",
       "_tgt": "app_loadcurrentroute",

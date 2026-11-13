@@ -2275,10 +2275,17 @@ function bindInteractions() {
   if (placementPace && ![...placementPace.options].some(option => Number(option.value) === Number(state.placementPace))) {
     placementPace.add(new Option(Number(state.placementPace) + " min a day · your setting", String(state.placementPace), true, true));
   }
-  document.querySelector("[data-sidebar-toggle]")?.addEventListener("click", () => {
-    state.sidebarCollapsed = !state.sidebarCollapsed;
-    document.getElementById("workspace-shell")?.classList.toggle("is-collapsed", state.sidebarCollapsed);
-    try { localStorage.setItem("courseit-local-sidebar-collapsed", String(state.sidebarCollapsed)); } catch {}
+  document.querySelectorAll("[data-sidebar-toggle]").forEach(button => {
+    button.onclick = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      state.sidebarCollapsed = !state.sidebarCollapsed;
+      const shell = document.getElementById("workspace-shell");
+      if (shell) {
+        shell.classList.toggle("is-collapsed", state.sidebarCollapsed);
+      }
+      try { localStorage.setItem("courseit-local-sidebar-collapsed", String(state.sidebarCollapsed)); } catch {}
+    };
   });
   document.querySelector("[data-mobile-sidebar-toggle]")?.addEventListener("click", () => {
     document.getElementById("workspace-shell")?.classList.toggle("mobile-drawer-open");
