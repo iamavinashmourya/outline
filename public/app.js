@@ -199,14 +199,20 @@ function footer() {
 function courseCard(course, showProgress = false) {
   const src = course.videoId ? 'https://i.ytimg.com/vi/' + encodeURIComponent(course.videoId) + '/hqdefault.jpg' : "";
   const completion = showProgress ? courseCompletion(course) : null;
+  const badgeText = course.isLocalPreview ? "Local sample" : (course.isGenerated ? (course.visibility === "public" ? "Public course" : "Private course") : "");
   return '<a class="course-card" href="/courses/' + escapeHTML(course.slug) + '">' +
-    '<div class="course-card-image">' + (src ? '<img src="' + src + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : "") + '</div>' +
+    '<div class="course-card-image">' +
+      (src ? '<img src="' + src + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : "") +
+      (course.duration ? '<span class="card-duration-badge">' + escapeHTML(course.duration) + '</span>' : '') +
+    '</div>' +
     '<div class="course-card-body">' +
-      (course.isLocalPreview ? '<span class="local-badge">Local sample</span>' : course.isGenerated ? '<span class="local-badge">' + (course.visibility === "public" ? "Public course" : "Private course") + '</span>' : '') +
-      '<div class="course-meta"><span>' + escapeHTML(course.duration) + '</span><span>' + escapeHTML(course.lessonCount) + ' lessons</span></div>' +
-      '<h3>' + escapeHTML(course.title) + '</h3>' +
+      '<div class="course-card-topmeta">' +
+        (badgeText ? '<span class="local-badge">' + escapeHTML(badgeText) + '</span>' : '<span></span>') +
+        (course.lessonCount ? '<span class="course-lesson-count">' + escapeHTML(course.lessonCount) + ' lessons</span>' : '') +
+      '</div>' +
+      '<h3 class="course-card-title">' + escapeHTML(course.title) + '</h3>' +
+      (course.creator ? '<div class="course-creator"><span>' + escapeHTML(course.creator) + '</span></div>' : '') +
       (completion ? '<div class="course-card-completion' + (completion.done ? ' is-complete' : '') + '"><div class="course-card-progress-label"><span>' + (completion.done ? tickIconSvg(12, 2.2) + ' Course completed' : completion.completed + ' of ' + completion.total + ' lessons completed') + '</span><strong>' + (completion.total ? Math.round(completion.completed / completion.total * 100) : 0) + '%</strong></div><span class="course-card-progress-track"><span style="width:' + (completion.total ? Math.round(completion.completed / completion.total * 100) : 0) + '%"></span></span></div>' : '') +
-      '<div class="course-creator"><span>' + escapeHTML(course.creator) + '</span></div>' +
     '</div></a>';
 }
 
@@ -589,7 +595,7 @@ function buildCourseForm(compact = false) {
   const dailyMinutes = currentDailyMinutes();
   const prefillUrl = typeof location !== "undefined" ? (new URLSearchParams(location.search).get("url") || "") : "";
   return '<form class="dashboard-build-form' + (compact ? ' build-form-compact' : '') + '" id="build-course-form"><div class="build-input-wrap"><label class="visually-hidden" for="build-url">YouTube video or playlist URL</label><input id="build-url" name="url" type="url" placeholder="youtube.com/playlist?list=..." value="' + escapeHTML(prefillUrl) + '" required maxlength="2048"><button class="button button-primary" type="submit">Build my course</button></div><p class="course-build-caption">All courses are private by default. Share with Community whenever you choose.</p><details class="build-details"' + (prefillUrl ? ' open' : '') + '><summary>Optional course setup</summary><div class="build-detail-fields"><input id="build-title" name="title" type="text" maxlength="160" placeholder="Course title"><input id="build-creator" name="creator" type="text" maxlength="100" placeholder="Creator name"><label class="build-select-field" for="build-pace">Daily study time<select id="build-pace" name="minutesPerDay"><option value="inherit" selected>Use Settings · ' + dailyMinutes + ' min/day</option>' + paceSelectOptions(null) + '</select></label><label class="build-select-field" for="build-placement">Placement test<select id="build-placement" name="takePlacementTest"><option value="no" selected>Not now · start the course</option><option value="yes">Take it after the course is ready</option></select></label></div><p class="build-details-hint">New courses follow your Settings pace unless you choose a different pace here.</p></details></form>' +
-    '<section class="build-status" id="build-status" aria-live="polite" hidden><h2>Build steps</h2><ol id="build-steps" class="build-steps"></ol><p id="build-error" class="notice" hidden></p></section>';
+    '<section class="build-status" id="build-status" aria-live="polite" hidden><div class="build-status-header"><div class="build-status-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div><h2>Build steps</h2></div><ol id="build-steps" class="build-steps"></ol><p id="build-error" class="notice" hidden></p></section>';
 }
 
 function appPageIntro(eyebrow, title, description = "") {
@@ -799,7 +805,8 @@ function activeLearningDashboard(course, shelf) {
   const recentCourses = [course, ...shelf.filter(item => item.slug !== course.slug)];
   const courseCards = recentCourses.map(item => courseCard(item, true)).join("");
   const title = calculateDashboardSubtitle(course, completion);
-  const nextLessonNumber = completion.completed < completion.total ? completion.completed + 1 : 1;
+  const isDone = Boolean(completion.done);
+  const nextLessonNumber = !isDone && completion.completed < completion.total ? completion.completed + 1 : 1;
 
   const allLessons = course.lessons || Object.values(course.lessonsByDay || {}).flat();
   const currentLesson = allLessons.find(l => l.number === nextLessonNumber) || allLessons[0];
@@ -843,16 +850,21 @@ function activeLearningDashboard(course, shelf) {
         '<div class="focus-target-module">' +
           '<div class="focus-target-info">' +
             '<div class="focus-play-circle" aria-hidden="true">' +
-              '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>' +
+              (isDone
+                ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+                : '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>') +
             '</div>' +
             '<div class="focus-target-text">' +
-              '<span class="target-sublabel">Next up · Lesson ' + nextLessonNumber + '</span>' +
-              '<strong class="target-name">' + escapeHTML(lessonTitle) + '</strong>' +
+              (isDone
+                ? '<span class="target-sublabel" style="color: var(--color-accent); font-weight: 600;">Course syllabus 100% completed</span>' +
+                  '<strong class="target-name">All ' + completion.total + ' lessons completed · review anytime or revisit notes</strong>'
+                : '<span class="target-sublabel">Next up · Lesson ' + nextLessonNumber + '</span>' +
+                  '<strong class="target-name">' + escapeHTML(lessonTitle) + '</strong>') +
             '</div>' +
           '</div>' +
           '<div class="focus-progress-block">' +
             '<div class="focus-progress-labels">' +
-              '<span>' + (completion.done ? 'All lessons completed' : completion.completed + ' of ' + completion.total + ' lessons finished') + '</span>' +
+              '<span>' + (isDone ? 'All lessons completed' : completion.completed + ' of ' + completion.total + ' lessons finished') + '</span>' +
               '<strong>' + percentComplete + '%</strong>' +
             '</div>' +
             '<div class="focus-progress-track" role="progressbar" aria-valuenow="' + percentComplete + '" aria-valuemin="0" aria-valuemax="100">' +
@@ -862,10 +874,15 @@ function activeLearningDashboard(course, shelf) {
         '</div>' +
 
         '<div class="focus-actions-row">' +
-          '<a class="button button-primary focus-primary-cta" href="/courses/' + encodeURIComponent(course.slug) + '/' + nextLessonNumber + '">' +
-            '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>' +
-            '<span>Continue lesson ' + nextLessonNumber + '</span>' +
-          '</a>' +
+          (isDone
+            ? '<a class="button button-primary focus-primary-cta" href="/courses/' + encodeURIComponent(course.slug) + '/1">' +
+                '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>' +
+                '<span>Review course</span>' +
+              '</a>'
+            : '<a class="button button-primary focus-primary-cta" href="/courses/' + encodeURIComponent(course.slug) + '/' + nextLessonNumber + '">' +
+                '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>' +
+                '<span>Continue lesson ' + nextLessonNumber + '</span>' +
+              '</a>') +
           '<a class="button button-quiet" href="/courses/' + encodeURIComponent(course.slug) + '#plan-section">' +
             '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10M6 10h10"/></svg>' +
             '<span>See the plan</span>' +
