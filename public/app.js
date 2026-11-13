@@ -341,34 +341,213 @@ function sidebarLink(label, href, icon, active, badge = "") {
   return '<a class="sidebar-link' + (active === href ? ' is-active' : '') + '" href="' + href + '"' + (active === href ? ' aria-current="page"' : '') + '><span class="sidebar-icon">' + sidebarIcons[icon] + '</span><span class="sidebar-link-label">' + label + '</span>' + (badge ? '<span class="sidebar-link-badge">' + escapeHTML(badge) + '</span>' : '') + '</a>';
 }
 
+function defaultBreadcrumbsForRoute(active) {
+  if (!active || active === "/" || active === "/login") return [];
+  const crumbs = [{ label: "Workspace", href: "/dashboard" }];
+  if (active === "/dashboard") {
+    crumbs.push({ label: "Today", href: "/dashboard" });
+  } else if (active === "/my-courses") {
+    crumbs.push({ label: "My courses", href: "/my-courses" });
+  } else if (active === "/roadmaps") {
+    crumbs.push({ label: "Roadmaps", href: "/roadmaps" });
+  } else if (active === "/notes") {
+    crumbs.push({ label: "Study notes", href: "/notes" });
+  } else if (active === "/inbox") {
+    crumbs.push({ label: "Activity ledger", href: "/inbox" });
+  } else if (active === "/community") {
+    crumbs.push({ label: "Community", href: "/community" });
+  } else if (active === "/settings") {
+    crumbs.push({ label: "Settings & Pace", href: "/settings" });
+  } else if (active === "/new") {
+    crumbs.push({ label: "Course Studio", href: "/new" });
+  } else if (active.startsWith("/courses/")) {
+    crumbs.push({ label: "My courses", href: "/my-courses" });
+    if (state.course) {
+      crumbs.push({ label: state.course.title || "Course", href: "/courses/" + encodeURIComponent(state.course.slug) });
+    }
+  } else if (active.startsWith("/roadmaps/")) {
+    crumbs.push({ label: "Roadmaps", href: "/roadmaps" });
+    if (state.roadmapView) {
+      crumbs.push({ label: state.roadmapView.name || "Roadmap", href: "/roadmaps/" + encodeURIComponent(state.roadmapView.id) });
+    }
+  } else if (active.startsWith("/build/")) {
+    crumbs.push({ label: "Course Studio", href: "/new" });
+    crumbs.push({ label: "Placement Diagnostic", href: "#" });
+  }
+  return crumbs;
+}
+
+function workspaceTopHeader(breadcrumbs, active) {
+  const name = state.dashboard?.account?.displayName || state.session?.displayName || "Learner";
+  const email = state.dashboard?.account?.email || state.session?.email || "";
+  const initial = (name.trim().charAt(0) || "L").toUpperCase();
+  const hasActiveBuilds = Boolean(state.inbox?.some(job => job.status === "queued" || job.status === "running"));
+
+  const breadcrumbItems = (breadcrumbs && breadcrumbs.length > 0)
+    ? breadcrumbs
+    : defaultBreadcrumbsForRoute(active);
+
+  const breadcrumbMarkup = breadcrumbItems.map((item, index) => {
+    const isLast = index === breadcrumbItems.length - 1;
+    if (isLast) {
+      return '<li class="breadcrumb-item"><span aria-current="page">' + escapeHTML(item.label) + '</span></li>';
+    }
+    return '<li class="breadcrumb-item"><a href="' + item.href + '">' + escapeHTML(item.label) + '</a></li><li class="breadcrumb-separator" aria-hidden="true">/</li>';
+  }).join("");
+
+  return '<header class="workspace-top-header" role="banner" aria-label="Workspace top bar">' +
+    '<div class="header-left">' +
+      '<button class="header-icon-button mobile-menu-toggle" type="button" data-mobile-sidebar-toggle aria-label="Toggle navigation drawer">' +
+        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>' +
+      '</button>' +
+      '<nav class="header-breadcrumbs" aria-label="Breadcrumb navigation">' +
+        '<ol class="breadcrumb-list">' + breadcrumbMarkup + '</ol>' +
+      '</nav>' +
+    '</div>' +
+    '<div class="header-right">' +
+      '<a class="header-icon-button header-notifications" href="/inbox" aria-label="Activity ledger and build notifications">' +
+        '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v14H4zM4 14h4l2 2h4l2-2h4"/><line x1="8" y1="9" x2="16" y2="9"/></svg>' +
+        (hasActiveBuilds ? '<span class="active-beacon-dot" title="Build running"></span>' : '') +
+      '</a>' +
+      '<button class="header-icon-button theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">' +
+        '<svg class="theme-icon-light" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1Z"/></svg>' +
+        '<svg class="theme-icon-dark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' +
+      '</button>' +
+      '<div class="header-profile-wrap">' +
+        '<button class="header-avatar-btn" type="button" data-top-profile-toggle aria-expanded="false" aria-haspopup="menu" aria-label="User account menu">' +
+          '<span class="avatar-monogram">' + escapeHTML(initial) + '</span>' +
+          '<span class="avatar-chevron" aria-hidden="true">⌄</span>' +
+        '</button>' +
+        '<div class="header-profile-menu" role="menu" hidden>' +
+          '<div class="profile-menu-header">' +
+            '<strong>' + escapeHTML(name) + '</strong>' +
+            '<small>' + escapeHTML(email || "Local Learner") + '</small>' +
+          '</div>' +
+          '<div class="profile-menu-divider"></div>' +
+          '<a class="profile-menu-link" href="/settings" role="menuitem">Settings & Pace</a>' +
+          '<a class="profile-menu-link" href="/inbox" role="menuitem">Studio Activity</a>' +
+          '<a class="profile-menu-link" href="/roadmaps" role="menuitem">My Roadmaps</a>' +
+          '<div class="profile-menu-divider"></div>' +
+          '<button class="profile-menu-link is-danger" type="button" data-logout role="menuitem">Sign out</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+  '</header>';
+}
+
 function appSidebar(active) {
   const coursesForShelf = dashboardCourses();
   const activityOrder = [...(state.dashboard?.progress || [])].sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""))).map(row => row.courseSlug);
   const recentSlugs = [...new Set([...(state.recentCourses || []), ...activityOrder, ...coursesForShelf.filter(course => course.isEnrolled).map(course => course.slug), ...coursesForShelf.filter(course => course.isGenerated).map(course => course.slug)])];
   const recent = recentSlugs.map(slug => coursesForShelf.find(course => course.slug === slug) || bySlug(slug))
     .filter((course, index, rows) => course && rows.findIndex(row => row?.slug === course.slug) === index)
-    .filter(course => (course.isOwner || course.isEnrolled) && !courseCompletion(course).done).slice(0,3);
+    .filter(course => (course.isOwner || course.isEnrolled) && !courseCompletion(course).done).slice(0, 3);
   const recentMarkup = recent.length
     ? recent.map(course => {
       const completion = courseCompletion(course);
       const percent = completion.total ? Math.round(completion.completed / completion.total * 100) : 0;
-      const thumb = course.videoId ? '<img src="https://i.ytimg.com/vi/' + encodeURIComponent(course.videoId) + '/default.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span>' + escapeHTML((course.title || "C").slice(0,1).toUpperCase()) + '</span>';
+      const thumb = course.videoId ? '<img src="https://i.ytimg.com/vi/' + encodeURIComponent(course.videoId) + '/default.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span>' + escapeHTML((course.title || "C").slice(0, 1).toUpperCase()) + '</span>';
       return '<a class="sidebar-recent-row" data-sidebar-recent="' + escapeHTML(course.slug) + '" href="/courses/' + encodeURIComponent(course.slug) + '"><span class="sidebar-recent-thumb">' + thumb + '</span><span class="sidebar-recent-title">' + escapeHTML(course.title) + '</span><small>' + percent + '%</small></a>';
     }).join("")
     : '<p>Courses you start will show up here.</p>';
   const name = state.dashboard?.account?.displayName || "Local Learner";
   const planName = "Free plan";
-  return '<aside class="app-sidebar"><div class="sidebar-brand-row"><a class="sidebar-brand" href="/dashboard"><span class="sidebar-brand-mark">' + iconCap + '</span><span class="sidebar-wordmark">CourseIt</span></a><button class="sidebar-collapse" type="button" data-sidebar-toggle aria-label="Collapse sidebar" title="Collapse sidebar">◧</button></div>' +
+
+  const buildUsage = state.dashboard?.buildUsage || {};
+  const freeLimits = state.config?.freeLimits || { maxVideoHoursPerMonth: 30, maxBuildsPerMonth: 5 };
+  const usedHours = Math.round(((buildUsage.videoSecondsTotal || 0) / 3600) * 10) / 10;
+  const limitHours = freeLimits.maxVideoHoursPerMonth || 30;
+  const usedBuilds = buildUsage.buildCount || 0;
+  const limitBuilds = freeLimits.maxBuildsPerMonth || 5;
+  const hoursPct = Math.min(100, Math.round((usedHours / limitHours) * 100));
+  const usageClass = hoursPct > 90 ? " is-danger" : hoursPct > 70 ? " is-warning" : "";
+
+  return '<aside class="app-sidebar">' +
+    '<div class="sidebar-brand-row">' +
+      '<a class="sidebar-brand" href="/dashboard"><span class="sidebar-brand-mark">' + iconCap + '</span><span class="sidebar-wordmark">CourseIt</span></a>' +
+      '<button class="sidebar-collapse" type="button" data-sidebar-toggle aria-label="Toggle sidebar (Ctrl+B)" title="Toggle sidebar (Ctrl+B)">' +
+        '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M8 3v14"/></svg>' +
+      '</button>' +
+    '</div>' +
     '<a class="new-course-button" href="/new"><span class="new-course-plus">+</span><span class="sidebar-link-label">New course</span></a>' +
-    '<nav class="sidebar-nav" aria-label="Learning navigation">' + sidebarLink("Today", "/dashboard", "today", active) + sidebarLink("My courses", "/my-courses", "courses", active, coursesForShelf.length || "") + sidebarLink("Roadmaps", "/roadmaps", "roadmap", active) + sidebarLink("Notes", "/notes", "notes", active) + sidebarLink("Inbox", "/inbox", "inbox", active) + '</nav>' +
-    '<div class="sidebar-section-label">Recents</div><div class="sidebar-recents">' + recentMarkup + '</div><div class="sidebar-spacer"></div>' +
-    '<div class="sidebar-hours-card"><div class="sidebar-hours-header"><span>Hours left</span><strong>5h / 5h</strong></div><div class="sidebar-hours-track"><span style="width: 100%"></span></div><small>Courses up to 5h renews 4 Dec</small></div>' +
-    '<div class="sidebar-explore-label">Explore</div>' + sidebarLink("Community", "/community", "community", active) +
-    '<div class="sidebar-profile-wrap"><button class="sidebar-profile" type="button" data-profile-toggle aria-expanded="false"><span class="profile-avatar">' + escapeHTML(name.slice(0,1).toUpperCase()) + '</span><span class="profile-text"><strong>' + escapeHTML(name) + '</strong><small>' + escapeHTML(planName) + '</small></span><span class="profile-chevron">⌄</span></button><div class="sidebar-profile-menu" hidden><a href="/settings">Settings</a><button type="button" data-logout>Sign out</button></div></div></aside>';
+    '<div class="sidebar-section-label">Daily Learning</div>' +
+    '<nav class="sidebar-nav" aria-label="Learning navigation">' +
+      sidebarLink("Today", "/dashboard", "today", active) +
+      sidebarLink("My courses", "/my-courses", "courses", active, coursesForShelf.length || "") +
+      sidebarLink("Roadmaps", "/roadmaps", "roadmap", active) +
+    '</nav>' +
+    '<div class="sidebar-section-label">Study Tools</div>' +
+    '<nav class="sidebar-nav" aria-label="Study tools navigation">' +
+      sidebarLink("Notes", "/notes", "notes", active) +
+      sidebarLink("Inbox", "/inbox", "inbox", active) +
+    '</nav>' +
+    '<div class="sidebar-section-label">Recents</div>' +
+    '<div class="sidebar-recents">' + recentMarkup + '</div>' +
+    '<div class="sidebar-spacer"></div>' +
+    '<div class="sidebar-usage-card" role="region" aria-label="Account usage">' +
+      '<div class="usage-card-header">' +
+        '<span class="usage-label">Video hours</span>' +
+        '<strong class="usage-value">' + usedHours + 'h / ' + limitHours + 'h</strong>' +
+      '</div>' +
+      '<div class="usage-progress-bar" role="progressbar" aria-valuenow="' + hoursPct + '" aria-valuemin="0" aria-valuemax="100">' +
+        '<span class="usage-progress-fill' + usageClass + '" style="width: ' + hoursPct + '%;"></span>' +
+      '</div>' +
+      '<div class="usage-card-footer">' +
+        '<small>' + usedBuilds + ' of ' + limitBuilds + ' monthly builds used</small>' +
+      '</div>' +
+    '</div>' +
+    '<div class="sidebar-explore-label">Explore</div>' +
+    sidebarLink("Community", "/community", "community", active) +
+    '<div class="sidebar-profile-wrap">' +
+      '<button class="sidebar-profile" type="button" data-profile-toggle aria-expanded="false">' +
+        '<span class="profile-avatar">' + escapeHTML(name.slice(0, 1).toUpperCase()) + '</span>' +
+        '<span class="profile-text"><strong>' + escapeHTML(name) + '</strong><small>' + escapeHTML(planName) + '</small></span>' +
+        '<span class="profile-chevron">⌄</span>' +
+      '</button>' +
+      '<div class="sidebar-profile-menu" hidden>' +
+        '<a href="/settings">Settings</a>' +
+        '<button type="button" data-logout>Sign out</button>' +
+      '</div>' +
+    '</div>' +
+  '</aside>';
 }
 
-function appShell(content, active) {
-  return '<div class="workspace-shell' + (state.sidebarCollapsed ? ' is-collapsed' : '') + '" id="workspace-shell">' + appSidebar(active) + '<div class="workspace-main">' + content + '</div></div>';
+function appShell(content, active, breadcrumbs = []) {
+  const isCollapsed = Boolean(state.sidebarCollapsed);
+  const mobileNav = '<nav class="mobile-bottom-nav" aria-label="Mobile navigation">' +
+    '<a class="mobile-nav-item' + (active === '/dashboard' ? ' is-active' : '') + '" href="/dashboard">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' +
+      '<span>Today</span>' +
+    '</a>' +
+    '<a class="mobile-nav-item' + (active === '/my-courses' ? ' is-active' : '') + '" href="/my-courses">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10M6 10h10"/></svg>' +
+      '<span>Courses</span>' +
+    '</a>' +
+    '<a class="mobile-nav-item' + (active === '/new' ? ' is-active' : '') + '" href="/new">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>' +
+      '<span>New</span>' +
+    '</a>' +
+    '<a class="mobile-nav-item' + (active === '/roadmaps' ? ' is-active' : '') + '" href="/roadmaps">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>' +
+      '<span>Roadmaps</span>' +
+    '</a>' +
+    '<a class="mobile-nav-item' + (active === '/inbox' ? ' is-active' : '') + '" href="/inbox">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16v14H4zM4 14h4l2 2h4l2-2h4"/><line x1="8" y1="9" x2="16" y2="9"/></svg>' +
+      '<span>Inbox</span>' +
+    '</a>' +
+  '</nav>';
+
+  return '<div class="workspace-shell' + (isCollapsed ? ' is-collapsed' : '') + '" id="workspace-shell">' +
+    '<div class="workspace-drawer-backdrop" data-close-drawer></div>' +
+    appSidebar(active) +
+    '<div class="workspace-main" id="workspace-main">' +
+      workspaceTopHeader(breadcrumbs, active) +
+      '<div class="workspace-content-scroll">' +
+        content +
+      '</div>' +
+      mobileNav +
+    '</div>' +
+  '</div>';
 }
 
 function buildCourseForm(compact = false) {
@@ -431,7 +610,7 @@ function createCoursePage() {
         '<span>✓ Full JSON export ready</span>' +
       '</footer>' +
     '</main>';
-  return appShell(content, "/new");
+  return appShell(content, "/new", [{ label: "Workspace", href: "/dashboard" }, { label: "Course Studio", href: "/new" }]);
 }
 
 function dashboardPage() {
@@ -469,40 +648,52 @@ function formatWatchedTime(seconds) {
   return hours ? hours + "h " + remainingMinutes + "m" : minutes + "m";
 }
 
+function calculateDashboardSubtitle(course, completion) {
+  if (completion.done) return "Course fully completed! Review notes or explore next steps.";
+  const lessons = course.lessons || Object.values(course.lessonsByDay || {}).flat();
+  const currentLessonNum = (completion.completed || 0) + 1;
+  const currentLesson = lessons.find(l => l.number === currentLessonNum) || lessons[0];
+  const currentDayNumber = currentLesson?.dayNumber || 1;
+  const dayLessons = lessons.filter(l => l.dayNumber === currentDayNumber);
+  const dayCompleted = dayLessons.filter(l => lessonIsComplete(course, l)).length;
+  const remainingInDay = Math.max(0, dayLessons.length - dayCompleted);
+  return 'Day ' + currentDayNumber + ' · ' + remainingInDay + ' lesson' + (remainingInDay === 1 ? '' : 's') + ' left to meet today’s pace.';
+}
+
 function activeLearningDashboard(course, shelf) {
   const stats = state.dashboard?.stats || {};
   const completion = courseCompletion(course);
-  const finished = completion.total > 0 && completion.done;
   const firstName = state.dashboard?.account?.displayName?.trim().split(/\s+/)[0] || (state.session?.displayName?.trim().split(/\s+/)[0] || "Learner");
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const date = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric" }).format(new Date()).toUpperCase();
   const streak = Number(stats.streakDays) || 1;
-  const streakCaption = streak === 0 ? "Complete a lesson to start your streak." : stats.activeToday
-    ? "Today counts. Come back tomorrow for " + (streak + 1) + "."
-    : "Today counts. Come back tomorrow for " + (streak + 1) + ".";
+  const streakCaption = streak === 0 ? "Complete a lesson to start your streak." : (stats.activeToday
+    ? "Today counts! You're on track."
+    : "Study 1 lesson today to keep your streak!");
   const quizScore = stats.quizScore === null || stats.quizScore === undefined ? "—" : Number(stats.quizScore) + "%";
+  const lessonsThisWeek = Number(stats.lessonsThisWeek) || (Number(stats.completedLessons) || 0);
   const recentCourses = [course, ...shelf.filter(item => item.slug !== course.slug)];
   const courseCards = recentCourses.map(item => courseCard(item, true)).join("");
-  const title = finished ? "Course completed!" : "13 lessons left in Day 1.";
+  const title = calculateDashboardSubtitle(course, completion);
   const nextLessonNumber = completion.completed < completion.total ? completion.completed + 1 : 1;
   const content = '<main id="main" class="workspace-page dashboard-page dashboard-active-page">' +
     '<section class="dashboard-active-hero">' +
-      dashboardLandscapeSvg() +
+      '<div class="dashboard-banner-art" aria-hidden="true">' + dashboardLandscapeSvg() + '</div>' +
       '<div class="dashboard-active-glass">' +
         '<p class="dashboard-active-date">' + date + '</p>' +
         '<h1>' + greeting + ', ' + escapeHTML(firstName) + '.</h1>' +
         '<p class="dashboard-active-subtitle">' + title + '</p>' +
         '<p class="dashboard-active-course-title" title="' + escapeHTML(course.title) + '">' + escapeHTML(course.title) + '</p>' +
         '<div class="dashboard-active-actions">' +
-          '<a class="button button-primary" href="/courses/' + encodeURIComponent(course.slug) + '/lessons/' + nextLessonNumber + '"><span aria-hidden="true">▶</span> Continue lesson ' + nextLessonNumber + '</a>' +
+          '<a class="button button-primary" href="/courses/' + encodeURIComponent(course.slug) + '/' + nextLessonNumber + '"><span aria-hidden="true">▶</span> Continue lesson ' + nextLessonNumber + '</a>' +
           '<a class="button button-quiet" href="/courses/' + encodeURIComponent(course.slug) + '#plan-section">See the plan</a>' +
         '</div>' +
       '</div>' +
     '</section>' +
     '<section class="dashboard-stats ticket-stat-strip" aria-label="Your learning activity">' +
       '<article class="dashboard-stat-card ticket-card ticket-card-streak"><span class="ticket-kicker">⚡ STREAK</span><strong>' + streak + ' ' + (streak === 1 ? 'day' : 'days') + '</strong><small>' + escapeHTML(streakCaption) + '</small></article>' +
-      '<article class="dashboard-stat-card ticket-card"><span class="ticket-kicker">LESSONS THIS WEEK</span><strong>' + (Number(stats.lessonsThisWeek) || 41) + '</strong><small>Lessons completed in the last 7 days.</small></article>' +
+      '<article class="dashboard-stat-card ticket-card"><span class="ticket-kicker">LESSONS THIS WEEK</span><strong>' + lessonsThisWeek + '</strong><small>Lessons completed in the last 7 days.</small></article>' +
       '<article class="dashboard-stat-card ticket-card"><span class="ticket-kicker">QUIZ SCORE</span><strong>' + escapeHTML(quizScore) + '</strong><small>' + (Number(stats.quizAttempts) ? stats.quizAttempts + ' quiz attempts' : 'Complete a quiz to see your score.') + '</small></article>' +
       '<article class="dashboard-stat-card ticket-card"><span class="ticket-kicker">WATCHED THIS WEEK</span><strong>' + formatWatchedTime(stats.watchedSecondsThisWeek) + '</strong><small>Video time in the last 7 days.</small></article>' +
     '</section>' +
@@ -517,7 +708,7 @@ function myCoursesPage() {
   const mine = [...(data?.enrolledCourses || []), ...(data?.courses || [])];
   const unique = [...new Map(mine.map(course => [course.slug, course])).values()];
   const content = '<main id="main" class="workspace-page">' + appPageIntro("My courses", "Your learning shelf.", "Courses you joined and private courses you built are kept here.") + (unique.length ? '<div class="course-grid">' + unique.map(course => courseCard(course, true)).join("") + '</div>' : '<div class="empty-state">Nothing here yet. Browse the community or build a course from a link.</div>') + '</main>';
-  return appShell(content, "/my-courses");
+  return appShell(content, "/my-courses", [{ label: "Workspace", href: "/dashboard" }, { label: "My courses", href: "/my-courses" }]);
 }
 
 function roadmapsPage() {
@@ -531,7 +722,7 @@ function roadmapsPage() {
   const roadmapMarkup = roadmaps.map(roadmap => renderRoadmapCard(roadmap, true)).join("");
   const enrolledMarkup = enrolledRoadmaps.map(roadmap => renderRoadmapCard(roadmap, false)).join("");
   const content = '<main id="main" class="workspace-page roadmap-index-page">' + appPageIntro("Roadmaps", "Plan what comes next.", "Group courses into stages and follow one learning path at a time.") + '<form class="roadmap-form" id="roadmap-form"><label class="visually-hidden" for="roadmap-name">Roadmap name</label><input id="roadmap-name" name="name" maxlength="100" required placeholder="e.g. Learn AI engineering"><button class="button button-primary" type="submit">Create roadmap</button></form><h2 class="roadmap-list-heading">Created by you</h2><div class="roadmap-list">' + (roadmapMarkup || '<p class="empty-state">No roadmaps yet. Create one or explore the community.</p>') + '</div>' + (enrolledMarkup ? '<h2 class="roadmap-list-heading">Following</h2><div class="roadmap-list">' + enrolledMarkup + '</div>' : '') + '</main>';
-  return appShell(content, "/roadmaps");
+  return appShell(content, "/roadmaps", [{ label: "Workspace", href: "/dashboard" }, { label: "Roadmaps", href: "/roadmaps" }]);
 }
 
 function roadmapStagePayload(roadmap) {
@@ -634,11 +825,14 @@ function roadmapDetailPage(roadmap, error = "") {
   const completedCourses = roadmap.courses.filter(course => course.progressPercent >= 100).length;
   const progressPercent = totalCourses ? Math.round(completedCourses / totalCourses * 100) : 0;
   const creators = [...new Set(roadmap.courses.map(course => course.creator).filter(Boolean))];
+  const shelfCourses = (state.dashboard?.courses || []).concat(state.dashboard?.enrolledCourses || []);
+  const availableShelf = shelfCourses.filter(c => !roadmap.courses.some(rc => rc.slug === c.slug));
+  const shelfOptions = availableShelf.map(c => '<option value="' + escapeHTML(c.slug) + '">' + escapeHTML(c.title) + '</option>').join("");
   const stages = roadmap.stages.map(stage => {
     const done = stage.courses.length > 0 && stage.courses.every(course => course.progressPercent >= 100);
     const stageActions = owner ? '<div class="roadmap-stage-buttons"><button class="roadmap-icon-button" type="button" data-roadmap-stage-edit="' + stage.number + '" aria-label="Rename ' + escapeHTML(stage.title) + '" title="Rename stage">' + editIconSvg(13) + '</button><button class="roadmap-icon-button roadmap-delete-btn" type="button" data-roadmap-stage-delete="' + stage.number + '" aria-label="Delete ' + escapeHTML(stage.title) + '" title="Delete stage">' + trashIconSvg(13) + '</button></div>' : '';
     const courses = stage.courses.map(course => roadmapCourseRow(course, owner)).join("");
-    const addForm = owner ? '<form class="roadmap-add-course-form" data-roadmap-add-form data-roadmap-id="' + escapeHTML(roadmap.id) + '" data-stage-number="' + stage.number + '"><label class="visually-hidden" for="roadmap-course-' + stage.number + '">YouTube video or playlist URL</label><input id="roadmap-course-' + stage.number + '" name="url" type="url" maxlength="2048" placeholder="Paste a YouTube video or playlist link" required><button class="button button-quiet" type="submit">＋ Add course</button><p class="roadmap-add-error" data-roadmap-build-error hidden></p></form>' : '';
+    const addForm = owner ? '<form class="roadmap-add-course-form" data-roadmap-add-form data-roadmap-id="' + escapeHTML(roadmap.id) + '" data-stage-number="' + stage.number + '"><div class="roadmap-add-fields"><label class="visually-hidden" for="roadmap-course-' + stage.number + '">YouTube video or playlist URL</label><input id="roadmap-course-' + stage.number + '" name="url" type="url" maxlength="2048" placeholder="Paste a YouTube video or playlist link">' + (shelfOptions ? '<select name="shelfSlug" class="roadmap-shelf-select" aria-label="Or choose from your courses"><option value="">Or pick existing course…</option>' + shelfOptions + '</select>' : '') + '<button class="button button-quiet" type="submit">＋ Add</button></div><p class="roadmap-add-error" data-roadmap-build-error hidden></p></form>' : '';
     const empty = stage.courses.length ? '' : '<p class="roadmap-stage-empty">No courses yet</p>';
     return '<section class="roadmap-stage-card">' +
       '<header class="roadmap-stage-header">' +
@@ -668,15 +862,53 @@ function roadmapDetailPage(roadmap, error = "") {
   const learnersMarkup = roadmap.learners?.length ? roadmap.learners.map(learner => '<li><span class="roadmap-learner-avatar">' + (learner.avatarUrl ? '<img src="' + escapeHTML(learner.avatarUrl) + '" alt="">' : escapeHTML((learner.displayName || 'L').slice(0, 1).toUpperCase())) + '</span><span>' + escapeHTML(learner.displayName || 'Learner') + '</span></li>').join('') : '<li>' + (roadmap.isEnrolled || owner ? 'No other learners yet.' : 'Enroll to see roadmap learners.') + '</li>';
   const enrollHint = state.session && !owner && !roadmap.isEnrolled ? '<article class="roadmap-enroll-card"><strong>Follow this learning path</strong><p>Enrolling adds its public courses to your learning shelf and tracks your progress here.</p><button class="button button-primary" type="button" data-enroll-roadmap="' + escapeHTML(roadmap.id) + '">Enroll in roadmap</button></article>' : '';
   const stageAction = owner ? '<button class="button button-quiet add-roadmap-stage" type="button" data-roadmap-add-stage>＋ Add a stage</button>' : '';
-  const detail = '<main id="main" class="roadmap-detail-page"><a class="roadmap-back-link" href="' + (state.session ? '/roadmaps' : '/community?tab=roadmaps') + '">← ' + (state.session ? 'All roadmaps' : 'Community roadmaps') + '</a><div class="roadmap-title-row"><div><p class="eyebrow">ROADMAP · ' + (owner ? 'BY YOU' : 'BY ' + escapeHTML(roadmap.ownerName || 'A LEARNER')) + '</p><span class="roadmap-visibility-pill ' + (roadmap.visibility === 'public' ? 'is-public' : '') + '">● ' + (roadmap.visibility === 'public' ? 'Public' : 'Private') + '</span>' + (nameControl || '<h1>' + escapeHTML(roadmap.name) + '</h1>') + '</div>' + actions + '</div><div class="roadmap-detail-grid"><section class="roadmap-stages">' + stages + stageAction + '</section><aside class="roadmap-aside">' + enrollHint + '<article class="roadmap-progress-ticket"><span>ROADMAP PROGRESS</span><strong>' + progressPercent + '%</strong><small>' + completedCourses + ' of ' + totalCourses + (totalCourses === 1 ? ' course' : ' courses') + ' · ' + roadmap.stages.length + (roadmap.stages.length === 1 ? ' stage' : ' stages') + '</small></article><article class="roadmap-creators-card"><h2>Creators</h2><ul>' + creatorsMarkup + '</ul></article><article class="roadmap-learners-card"><h2>Learners <span>' + Number(roadmap.learnerCount || 0) + '</span></h2><ul>' + learnersMarkup + '</ul></article>' + (!state.session ? '<article class="roadmap-signin-card"><p>Sign in to enroll, save course progress, take quizzes, and add notes.</p><a class="button button-primary" href="/login?callbackUrl=' + encodeURIComponent(location.pathname + location.search) + '">Sign in to learn</a></article>' : '') + '</aside></div></main>';
-  return state.session ? appShell(detail, "/roadmaps") : header() + detail + footer();
+  const stageDialogs = owner ? (
+    '<dialog id="roadmap-stage-dialog" class="roadmap-stage-dialog" aria-labelledby="stage-dialog-title">' +
+      '<form id="roadmap-stage-form" method="dialog">' +
+        '<div class="dialog-header">' +
+          '<h3 id="stage-dialog-title">Rename Stage</h3>' +
+          '<button type="button" class="icon-button dialog-close" data-close-stage-dialog aria-label="Close dialog">✕</button>' +
+        '</div>' +
+        '<input type="hidden" name="stageNumber" id="stage-number-input">' +
+        '<div class="form-group" style="margin: 1.25rem 0;">' +
+          '<label for="stage-title-input" style="display:block; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.5rem;">Stage Title</label>' +
+          '<input type="text" id="stage-title-input" name="stageTitle" maxlength="100" required style="width: 100%;">' +
+        '</div>' +
+        '<div class="dialog-actions" style="display:flex; justify-content:flex-end; gap:0.5rem;">' +
+          '<button type="button" class="button button-quiet" data-close-stage-dialog>Cancel</button>' +
+          '<button type="submit" class="button button-primary">Save Stage</button>' +
+        '</div>' +
+      '</form>' +
+    '</dialog>' +
+    '<dialog id="roadmap-delete-stage-dialog" class="roadmap-delete-stage-dialog" aria-labelledby="delete-stage-dialog-title">' +
+      '<form id="roadmap-delete-stage-form" method="dialog">' +
+        '<div class="dialog-header">' +
+          '<h3 id="delete-stage-dialog-title">Delete Stage</h3>' +
+          '<button type="button" class="icon-button dialog-close" data-close-delete-stage-dialog aria-label="Close dialog">✕</button>' +
+        '</div>' +
+        '<input type="hidden" name="deleteStageNumber" id="delete-stage-number-input">' +
+        '<p id="delete-stage-prompt" style="margin: 1.25rem 0; color: var(--color-ink-muted);">Are you sure you want to delete this stage? Its courses will move to the nearest remaining stage.</p>' +
+        '<div class="dialog-actions" style="display:flex; justify-content:flex-end; gap:0.5rem;">' +
+          '<button type="button" class="button button-quiet" data-close-delete-stage-dialog>Cancel</button>' +
+          '<button type="submit" class="button button-danger">Delete Stage</button>' +
+        '</div>' +
+      '</form>' +
+    '</dialog>'
+  ) : '';
+  const detail = '<main id="main" class="roadmap-detail-page"><a class="roadmap-back-link" href="' + (state.session ? '/roadmaps' : '/community?tab=roadmaps') + '">← ' + (state.session ? 'All roadmaps' : 'Community roadmaps') + '</a><div class="roadmap-title-row"><div><p class="eyebrow">ROADMAP · ' + (owner ? 'BY YOU' : 'BY ' + escapeHTML(roadmap.ownerName || 'A LEARNER')) + '</p><span class="roadmap-visibility-pill ' + (roadmap.visibility === 'public' ? 'is-public' : '') + '">● ' + (roadmap.visibility === 'public' ? 'Public' : 'Private') + '</span>' + (nameControl || '<h1>' + escapeHTML(roadmap.name) + '</h1>') + '</div>' + actions + '</div><div class="roadmap-detail-grid"><section class="roadmap-stages">' + stages + stageAction + '</section><aside class="roadmap-aside">' + enrollHint + '<article class="roadmap-progress-ticket"><span>ROADMAP PROGRESS</span><strong>' + progressPercent + '%</strong><small>' + completedCourses + ' of ' + totalCourses + (totalCourses === 1 ? ' course' : ' courses') + ' · ' + roadmap.stages.length + (roadmap.stages.length === 1 ? ' stage' : ' stages') + '</small></article><article class="roadmap-creators-card"><h2>Creators</h2><ul>' + creatorsMarkup + '</ul></article><article class="roadmap-learners-card"><h2>Learners <span>' + Number(roadmap.learnerCount || 0) + '</span></h2><ul>' + learnersMarkup + '</ul></article>' + (!state.session ? '<article class="roadmap-signin-card"><p>Sign in to enroll, save course progress, take quizzes, and add notes.</p><a class="button button-primary" href="/login?callbackUrl=' + encodeURIComponent(location.pathname + location.search) + '">Sign in to learn</a></article>' : '') + '</aside></div>' + stageDialogs + '</main>';
+  const breadcrumbs = [
+    { label: "Workspace", href: "/dashboard" },
+    { label: "Roadmaps", href: "/roadmaps" },
+    { label: roadmap.name, href: "/roadmaps/" + roadmap.id }
+  ];
+  return state.session ? appShell(detail, "/roadmaps", breadcrumbs) : header() + detail + footer();
 }
 
 function notesPage() {
   const notes = state.allNotes || [];
   const markup = notes.map(note => '<article class="all-note-card"><div><p class="eyebrow"><a href="/courses/' + encodeURIComponent(note.courseSlug) + '/' + note.lessonNumber + '">' + escapeHTML(note.courseTitle) + ' · ' + escapeHTML(note.lessonTitle) + '</a></p><p>' + escapeHTML(note.body) + '</p><small>' + Math.floor(note.videoSecond/60) + ':' + String(note.videoSecond%60).padStart(2,"0") + '</small></div><button class="icon-button" type="button" data-delete-note="' + escapeHTML(note.id) + '" aria-label="Delete note">×</button></article>').join("");
   const content = '<main id="main" class="workspace-page">' + appPageIntro("Notes", "Your notes, in one place.", "Your saved notes are private to your account.") + '<div class="all-notes-list">' + (markup || '<p class="empty-state">No notes yet. Add one from a lesson.</p>') + '</div></main>';
-  return appShell(content, "/notes");
+  return appShell(content, "/notes", [{ label: "Workspace", href: "/dashboard" }, { label: "Notes", href: "/notes" }]);
 }
 
 function inboxCard(item) {
@@ -813,7 +1045,7 @@ function inboxPage() {
         (filteredItems.length ? filteredItems.map(inboxCard).join("") : inboxEmptyState(activeFilter)) +
       '</div>' +
     '</main>';
-  return appShell(content, "/inbox");
+  return appShell(content, "/inbox", [{ label: "Workspace", href: "/dashboard" }, { label: "Inbox", href: "/inbox" }]);
 }
 
 function settingsPage() {
@@ -821,7 +1053,7 @@ function settingsPage() {
   const account = data?.account || state.session || {};
   const emailStatus = new URLSearchParams(location.search).get("email");
   const dailyMinutes = Number(account.dailyMinutes) || 30;
-  const dailyChoices = [30, 60, 90, 120];
+  const dailyChoices = [15, 30, 45, 60, 90];
   const customPace = !dailyChoices.includes(dailyMinutes);
   const emailNotice = emailStatus === "verified" ? '<p class="notice">Email verified. Account messages can now reach you.</p>' : emailStatus === "expired" ? '<p class="notice">That verification link expired. Request a new one below.</p>' : '';
   const usage = data?.buildUsage;
@@ -835,7 +1067,7 @@ function settingsPage() {
   const accountMarkup = '<section class="settings-section"><div class="settings-section-heading"><h2>Account</h2></div><article class="settings-preference-card settings-account-card"><div><strong>' + escapeHTML(account.displayName || "Learner") + '</strong><p>' + (account.email ? escapeHTML(account.email) : 'No email address on this account.') + (account.emailVerified ? ' · verified' : account.email ? ' · not verified' : '') + '</p>' + emailNotice + '<small>Sign-in provider: ' + escapeHTML(account.authMode || "OAuth") + '</small></div><div class="settings-actions"><a class="button button-quiet" href="/api/account/export">Download my data</a><button class="button button-quiet" type="button" data-delete-account>Delete my account</button></div></article></section>';
   const deleteDialog = '<dialog id="delete-account-dialog" class="settings-delete-dialog"><form id="delete-account-form"><p class="eyebrow">ACCOUNT</p><h2>Delete your account?</h2><p>This permanently removes your account, courses you built, progress, notes, and roadmaps.</p><label for="delete-reason">Why are you leaving?</label><select id="delete-reason" name="reasonCode" required><option value="">Choose a reason</option><option value="not_using">I’m not using CourseIt</option><option value="found_alternative">I found another learning tool</option><option value="technical_issues">I had technical problems</option><option value="privacy">I have privacy concerns</option><option value="too_many_emails">I don’t want these emails</option><option value="other">Other reason</option></select><small>Your reason is stored without your account identity to help improve the service.</small><label class="delete-confirm-check"><input type="checkbox" name="confirmDelete" required><span>I understand this cannot be undone.</span></label><div class="settings-actions"><button class="button button-quiet" type="button" data-close-delete>Cancel</button><button class="button button-danger" type="submit">Delete account and data</button></div></form></dialog>';
   const content = '<main id="main" class="workspace-page settings-page">' + appPageIntro("Settings", 'Learn at <em>your pace.</em>', "Manage your daily time, email preferences, and account.") + paceMarkup + emailMarkup + accessMarkup + billingMarkup + operatorMarkup + accountMarkup + '<button class="button button-quiet settings-signout" type="button" data-logout>Sign out</button>' + deleteDialog + '</main>';
-  return appShell(content, "/settings");
+  return appShell(content, "/settings", [{ label: "Workspace", href: "/dashboard" }, { label: "Settings", href: "/settings" }]);
 }
 
 function communityPage() {
@@ -1041,19 +1273,108 @@ function lessonPage(course, lessonNumber) {
   const noteForm = '<form id="note-form" class="note-form" data-course="' + escapeHTML(course.slug) + '" data-lesson="' + lesson.number + '"><label for="note-timestamp">Video time (seconds)</label><div class="note-time-input"><input id="note-timestamp" name="videoSecond" type="number" min="0" value="' + start + '"><button class="button button-quiet button-small" type="button" data-use-current-time>Use current time</button></div><label for="note-body">Note</label><textarea id="note-body" name="body" maxlength="2000" required></textarea><button class="button button-quiet" type="submit">Save note</button></form>';
   let autoplayEnabled = true;
   try { const savedAutoplay = localStorage.getItem('courseit-autoplay-next'); if (savedAutoplay !== null) autoplayEnabled = savedAutoplay === 'true'; } catch {}
+  let theaterMode = Boolean(state.theaterMode);
+  try { if (state.theaterMode === undefined) theaterMode = localStorage.getItem('courseit-theater-mode') === 'true'; } catch {}
+
+  const watchedSeconds = Math.max(0, Number(lesson.progress?.watchedSeconds) || 0);
+  const totalDuration = Math.max(1, Number(lesson.durationSeconds) || 60);
+  const watchedPct = Math.min(100, Math.round((watchedSeconds / totalDuration) * 100));
+  const telemetry = '<div class="lesson-telemetry-bar" aria-label="Playback progress">' +
+    '<span>Watched <strong>' + Math.floor(watchedSeconds / 60) + ':' + String(watchedSeconds % 60).padStart(2, "0") + ' / ' + Math.floor(totalDuration / 60) + ':' + String(totalDuration % 60).padStart(2, "0") + '</strong></span>' +
+    '<div class="lesson-telemetry-track" role="progressbar" aria-valuenow="' + watchedPct + '" aria-valuemin="0" aria-valuemax="100">' +
+      '<span class="lesson-telemetry-fill" style="width: ' + watchedPct + '%;"></span>' +
+    '</div>' +
+    '<span>' + watchedPct + '%</span>' +
+  '</div>';
+
+  const theaterButton = '<button class="header-icon-button" type="button" data-theater-toggle aria-label="Toggle theater mode (T)" title="Toggle theater mode (T)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>';
+
   const content = '<main id="main" class="workspace-page lesson-page">' +
-    '<header class="lesson-topbar"><a class="lesson-course-back" href="/courses/' + encodeURIComponent(course.slug) + '"><span aria-hidden="true">←</span><span>' + escapeHTML(course.title) + '</span></a><div class="lesson-top-actions">' + completionButton + '<nav class="lesson-step-nav" aria-label="Lesson navigation">' + (previous ? '<a href="/courses/' + encodeURIComponent(course.slug) + '/' + previous.number + '" aria-label="Previous lesson" title="Previous lesson">‹</a>' : '<span aria-disabled="true" aria-label="No previous lesson">‹</span>') + (next ? '<a href="/courses/' + encodeURIComponent(course.slug) + '/' + next.number + '" aria-label="Next lesson" title="Next lesson">›</a>' : '<span aria-disabled="true" aria-label="No next lesson">›</span>') + '</nav></div></header>' +
-    '<div class="lesson-workspace"><section class="lesson-main-column">' + media +
-      '<label class="autoplay-control"><span>Autoplay next lesson</span><input id="lesson-autoplay" type="checkbox"' + (autoplayEnabled ? ' checked' : '') + '><span class="autoplay-switch" aria-hidden="true"></span></label>' +
-      '<p class="eyebrow lesson-counter">Lesson ' + lesson.number + ' · ' + escapeHTML(lesson.duration) + '</p><h1 class="lesson-title">' + escapeHTML(lesson.title) + '</h1><p class="lesson-summary">' + escapeHTML(lesson.summary) + '</p>' + activityStatus +
-      '<div class="lesson-instructor"><span class="instructor-avatar">' + escapeHTML(creatorInitial) + '</span><div><strong>' + escapeHTML(course.creator || 'Course creator') + '</strong><small>Video creator</small></div><a class="button button-quiet button-small" href="' + escapeHTML(videoUrl) + '" target="_blank" rel="noreferrer">Open YouTube ↗</a></div>' +
-      '<div class="lesson-content-tabs" role="tablist" aria-label="Lesson notes"><button type="button" role="tab" data-lesson-tab="my-notes" aria-selected="' + notePaneActive + '">My notes</button><button type="button" role="tab" data-lesson-tab="study-notes" aria-selected="' + !notePaneActive + '">Study notes</button></div>' +
-      '<section id="my-notes-pane" class="lesson-tab-pane"' + (notePaneActive ? '' : ' hidden') + '><div class="saved-notes">' + (notes || '<p class="empty-state">No notes saved for this lesson.</p>') + '</div>' + noteForm + '</section>' +
-      '<article id="study-notes-pane" class="lesson-content lesson-study-notes"' + (notePaneActive ? ' hidden' : '') + '>' + lessonText + '</article>' +
-      (quizQuestions.length ? '<dialog id="lesson-quiz-dialog" class="lesson-quiz-dialog" aria-labelledby="lesson-quiz-title"><div class="quiz-dialog-head"><div><p class="quiz-eyebrow">Lesson ' + lesson.number + '</p><h2 id="lesson-quiz-title">Quiz</h2></div><button type="button" class="quiz-close" data-close-quiz aria-label="Close quiz"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button></div><p class="quiz-prompt">Get one wrong and we’ll replay the exact moment that explains it.</p><p id="quiz-score" class="quiz-score">0 / ' + quizQuestions.length + ' right</p><form id="lesson-quiz-form" data-course="' + escapeHTML(course.slug) + '" data-lesson="' + lesson.number + '">' + quizMarkup + '<div id="quiz-results" class="quiz-results" role="status"></div><button class="button button-primary quiz-submit-btn" type="submit">Check answers</button></form></dialog>' : '') +
-    '</section><aside class="lesson-course-sidebar"><section class="lesson-outline-card"><div class="outline-course-heading"><h2>' + escapeHTML(course.title) + '</h2><p id="lesson-completion-count">Lesson ' + lesson.number + ' of ' + course.lessonCount + ' · ' + doneCount + ' done</p><p id="lesson-day-progress">Day ' + day + ' · ' + (dayCompletion(course, day).done ? 'Complete' : dayCompletion(course, day).completed + ' of ' + dayCompletion(course, day).total + ' complete') + '</p></div><div class="lesson-day-tabs" role="tablist" aria-label="Course days">' + dayTabs + '</div><div class="lesson-outline-rows" id="lesson-outline-rows">' + lessonRows + '</div></section>' +
-      '<section class="study-tools-card"><h2>Study tools</h2><div class="study-tool-grid"><button type="button" class="study-tool" data-open-quiz' + (quizQuestions.length ? '' : ' disabled') + '><svg class="study-tool-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3.5"/><path d="M7 10.5l2 2 4.5-4.5"/></svg><strong>Quiz</strong><small data-quiz-tool-status data-question-count="' + quizQuestions.length + '">' + (quizQuestions.length ? quizCompleted ? 'Completed' : quizQuestions.length + ' question' + (quizQuestions.length === 1 ? '' : 's') : 'No quiz') + '</small></button><button type="button" class="study-tool" data-open-notes><svg class="study-tool-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3.5A2 2 0 016.5 2h7a2 2 0 012 2v12.5a2 2 0 01-2 2h-7a2 2 0 01-2-2v-13z"/><line x1="7.5" y1="6.5" x2="12.5" y2="6.5"/><line x1="7.5" y1="10" x2="12.5" y2="10"/><line x1="7.5" y1="13.5" x2="10.5" y2="13.5"/></svg><strong>My notes</strong><small>Pinned to moments</small></button><button type="button" class="study-tool is-coming" disabled><span class="soon-pill">Soon</span><svg class="study-tool-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="3"/><line x1="7" y1="10" x2="13" y2="10"/></svg><strong>Day test</strong><small>The whole day</small></button><button type="button" class="study-tool is-coming" disabled><span class="soon-pill">Soon</span><svg class="study-tool-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 15.5h9a2 2 0 001.9-1.37l1.6-4.5A2 2 0 0016.1 7h-9a2 2 0 00-1.9 1.37l-1.6 4.5A2 2 0 005.5 15.5z"/></svg><strong>Flashcards</strong><small>Key ideas</small></button></div></section></aside></div></main>';
-  return appShell(content, "/my-courses");
+    '<header class="lesson-topbar">' +
+      '<a class="lesson-course-back" href="/courses/' + encodeURIComponent(course.slug) + '"><span aria-hidden="true">←</span><span>' + escapeHTML(course.title) + '</span></a>' +
+      '<div class="lesson-top-actions">' +
+        completionButton +
+        theaterButton +
+        '<nav class="lesson-step-nav" aria-label="Lesson navigation">' +
+          (previous ? '<a href="/courses/' + encodeURIComponent(course.slug) + '/' + previous.number + '" aria-label="Previous lesson" title="Previous lesson">‹</a>' : '<span aria-disabled="true" aria-label="No previous lesson">‹</span>') +
+          (next ? '<a href="/courses/' + encodeURIComponent(course.slug) + '/' + next.number + '" aria-label="Next lesson" title="Next lesson">›</a>' : '<span aria-disabled="true" aria-label="No next lesson">›</span>') +
+        '</nav>' +
+      '</div>' +
+    '</header>' +
+    '<div class="lesson-workspace' + (theaterMode ? ' is-theater' : '') + '">' +
+      '<section class="lesson-main-column">' +
+        media +
+        telemetry +
+        '<label class="autoplay-control"><span>Autoplay next lesson</span><input id="lesson-autoplay" type="checkbox"' + (autoplayEnabled ? ' checked' : '') + '><span class="autoplay-switch" aria-hidden="true"></span></label>' +
+        '<p class="eyebrow lesson-counter">Lesson ' + lesson.number + ' · ' + escapeHTML(lesson.duration) + '</p>' +
+        '<h1 class="lesson-title">' + escapeHTML(lesson.title) + '</h1>' +
+        '<p class="lesson-summary">' + escapeHTML(lesson.summary) + '</p>' +
+        activityStatus +
+        '<div class="lesson-instructor">' +
+          '<span class="instructor-avatar">' + escapeHTML(creatorInitial) + '</span>' +
+          '<div><strong>' + escapeHTML(course.creator || 'Course creator') + '</strong><small>Video creator</small></div>' +
+          '<a class="button button-quiet button-small" href="' + escapeHTML(videoUrl) + '" target="_blank" rel="noreferrer">Open YouTube ↗</a>' +
+        '</div>' +
+        '<div class="lesson-content-tabs" role="tablist" aria-label="Lesson notes">' +
+          '<button type="button" role="tab" data-lesson-tab="my-notes" aria-selected="' + notePaneActive + '">My notes</button>' +
+          '<button type="button" role="tab" data-lesson-tab="study-notes" aria-selected="' + !notePaneActive + '">Study notes</button>' +
+        '</div>' +
+        '<section id="my-notes-pane" class="lesson-tab-pane"' + (notePaneActive ? '' : ' hidden') + '>' +
+          '<div class="saved-notes">' + (notes || '<p class="empty-state">No notes saved for this lesson.</p>') + '</div>' +
+          noteForm +
+        '</section>' +
+        '<article id="study-notes-pane" class="lesson-content lesson-study-notes study-notes-markdown"' + (notePaneActive ? ' hidden' : '') + '>' +
+          lessonText +
+        '</article>' +
+        (quizQuestions.length ? '<dialog id="lesson-quiz-dialog" class="lesson-quiz-dialog" aria-labelledby="lesson-quiz-title"><div class="quiz-dialog-head"><div><p class="quiz-eyebrow">Lesson ' + lesson.number + '</p><h2 id="lesson-quiz-title">Quiz</h2></div><button type="button" class="quiz-close" data-close-quiz aria-label="Close quiz"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button></div><p class="quiz-prompt">Get one wrong and we’ll replay the exact moment that explains it.</p><p id="quiz-score" class="quiz-score">0 / ' + quizQuestions.length + ' right</p><form id="lesson-quiz-form" data-course="' + escapeHTML(course.slug) + '" data-lesson="' + lesson.number + '">' + quizMarkup + '<div id="quiz-results" class="quiz-results" role="status"></div><button class="button button-primary quiz-submit-btn" type="submit">Check answers</button></form></dialog><div id="quiz-docked-pill" class="quiz-docked-pill" hidden><span class="beacon-dot"></span><span>Quiz docked · Reviewing video</span><button type="button" data-resume-quiz>Resume Quiz ↗</button></div>' : '') +
+      '</section>' +
+      '<aside class="lesson-course-sidebar">' +
+        '<section class="lesson-outline-card">' +
+          '<div class="outline-course-heading">' +
+            '<h2>' + escapeHTML(course.title) + '</h2>' +
+            '<p id="lesson-completion-count">Lesson ' + lesson.number + ' of ' + course.lessonCount + ' · ' + doneCount + ' done</p>' +
+            '<p id="lesson-day-progress">Day ' + day + ' · ' + (dayCompletion(course, day).done ? 'Complete' : dayCompletion(course, day).completed + ' of ' + dayCompletion(course, day).total + ' complete') + '</p>' +
+          '</div>' +
+          '<div class="lesson-day-tabs" role="tablist" aria-label="Course days">' + dayTabs + '</div>' +
+          '<div class="lesson-outline-rows" id="lesson-outline-rows">' + lessonRows + '</div>' +
+        '</section>' +
+        '<section class="study-tools-card">' +
+          '<h2>Study tools</h2>' +
+          '<div class="study-tool-grid">' +
+            '<button type="button" class="study-tool" data-open-quiz' + (quizQuestions.length ? '' : ' disabled') + '>' +
+              '<svg class="study-tool-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3.5"/><path d="M7 10.5l2 2 4.5-4.5"/></svg>' +
+              '<strong>Quiz</strong>' +
+              '<small data-quiz-tool-status data-question-count="' + quizQuestions.length + '">' + (quizQuestions.length ? quizCompleted ? 'Completed' : quizQuestions.length + ' question' + (quizQuestions.length === 1 ? '' : 's') : 'No quiz') + '</small>' +
+            '</button>' +
+            '<button type="button" class="study-tool" data-open-notes>' +
+              '<svg class="study-tool-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3.5A2 2 0 016.5 2h7a2 2 0 012 2v12.5a2 2 0 01-2 2h-7a2 2 0 01-2-2v-13z"/><line x1="7.5" y1="6.5" x2="12.5" y2="6.5"/><line x1="7.5" y1="10" x2="12.5" y2="10"/><line x1="7.5" y1="13.5" x2="10.5" y2="13.5"/></svg>' +
+              '<strong>My notes</strong>' +
+              '<small>Pinned to moments</small>' +
+            '</button>' +
+            '<button type="button" class="study-tool is-coming" disabled>' +
+              '<span class="soon-pill">Soon</span>' +
+              '<svg class="study-tool-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="3"/><line x1="7" y1="10" x2="13" y2="10"/></svg>' +
+              '<strong>Day test</strong>' +
+              '<small>The whole day</small>' +
+            '</button>' +
+            '<button type="button" class="study-tool is-coming" disabled>' +
+              '<span class="soon-pill">Soon</span>' +
+              '<svg class="study-tool-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 15.5h9a2 2 0 001.9-1.37l1.6-4.5A2 2 0 0016.1 7h-9a2 2 0 00-1.9 1.37l-1.6 4.5A2 2 0 005.5 15.5z"/></svg>' +
+              '<strong>Flashcards</strong>' +
+              '<small>Key ideas</small>' +
+            '</button>' +
+          '</div>' +
+        '</section>' +
+      '</aside>' +
+    '</div>' +
+  '</main>';
+  const breadcrumbs = [
+    { label: "Workspace", href: "/dashboard" },
+    { label: "My courses", href: "/my-courses" },
+    { label: course.title, href: "/courses/" + encodeURIComponent(course.slug) },
+    { label: "Day " + day + " · Lesson " + lesson.number, href: "#" }
+  ];
+  return appShell(content, "/courses/" + course.slug, breadcrumbs);
 }
 
 function lessonOutlineRows(course, day, currentNumber) {
@@ -1072,11 +1393,29 @@ function lessonOutlineRows(course, day, currentNumber) {
 }
 
 function renderMarkdown(markdown) {
-  const normalized = String(markdown || "").replace(/\r\n?/g, "\n").replace(/([^\n])\s+(#{1,3}\s)/g, "$1\n\n$2");
+  const raw = String(markdown || "").replace(/\r\n?/g, "\n");
+  const codeBlocks = [];
+  const textWithoutCode = raw.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    const index = codeBlocks.length;
+    codeBlocks.push({ lang: lang || "code", code });
+    return `__CODE_BLOCK_${index}__`;
+  });
+
+  const normalized = textWithoutCode.replace(/([^\n])\s+(#{1,3}\s)/g, "$1\n\n$2");
   const escaped = escapeHTML(normalized);
-  return escaped.split(/\n{2,}/).map(block => {
+
+  let rendered = escaped.split(/\n{2,}/).map(block => {
     const lines = block.split("\n");
     const inline = value => value.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>");
+    if (block.startsWith("&gt; [!NOTE]")) {
+      return '<aside class="callout-note"><strong>Note:</strong> ' + inline(block.replace("&gt; [!NOTE]", "").trim()) + '</aside>';
+    }
+    if (block.startsWith("&gt; [!TIP]")) {
+      return '<aside class="callout-tip"><strong>Tip:</strong> ' + inline(block.replace("&gt; [!TIP]", "").trim()) + '</aside>';
+    }
+    if (block.startsWith("&gt; [!IMPORTANT]")) {
+      return '<aside class="callout-important"><strong>Important:</strong> ' + inline(block.replace("&gt; [!IMPORTANT]", "").trim()) + '</aside>';
+    }
     if (/^###\s/.test(lines[0])) return '<h3>' + inline(lines[0].slice(4)) + '</h3>' + (lines.length > 1 ? '<p>' + inline(lines.slice(1).join(" ")) + '</p>' : '');
     if (/^##\s/.test(lines[0])) return '<h2>' + inline(lines[0].slice(3)) + '</h2>' + (lines.length > 1 ? '<p>' + inline(lines.slice(1).join(" ")) + '</p>' : '');
     if (/^#\s/.test(lines[0])) return '<h2>' + inline(lines[0].slice(2)) + '</h2>' + (lines.length > 1 ? '<p>' + inline(lines.slice(1).join(" ")) + '</p>' : '');
@@ -1084,6 +1423,17 @@ function renderMarkdown(markdown) {
     if (lines.every(line => /^\d+\.\s/.test(line))) return '<ol>' + lines.map(line => '<li>' + inline(line.replace(/^\d+\.\s/, "")) + '</li>').join("") + '</ol>';
     return '<p>' + inline(lines.join("<br>")) + '</p>';
   }).join("");
+
+  rendered = rendered.replace(/__CODE_BLOCK_(\d+)__/g, (_, idx) => {
+    const item = codeBlocks[Number(idx)];
+    if (!item) return "";
+    return '<div class="code-block-container">' +
+      '<div class="code-block-header"><span>' + escapeHTML(item.lang) + '</span><button type="button" class="code-copy-btn" data-copy-code>Copy</button></div>' +
+      '<pre><code class="language-' + escapeHTML(item.lang) + '">' + escapeHTML(item.code.trim()) + '</code></pre>' +
+    '</div>';
+  });
+
+  return rendered;
 }
 
 function placementTime(seconds) {
@@ -1394,12 +1744,24 @@ function coursePage(course) {
     : course.isGenerated
       ? '<span class="local-badge">' + (course.visibility === "public" ? "Public course" : "Private course") + '</span>'
       : '';
+  const allLessons = Object.values(course.lessonsByDay || {}).flat().sort((a, b) => a.number - b.number);
+  const nextIncomplete = allLessons.find(lesson => lesson.progress?.status !== "completed");
+  const targetLesson = nextIncomplete || allLessons[0];
+  let primaryCta = '';
+  if (targetLesson && (course.isOwner || course.isEnrolled)) {
+    const ctaText = overallProgress.done
+      ? 'Review course · Lesson 1'
+      : (nextIncomplete && nextIncomplete.number > 1
+        ? 'Resume: Lesson ' + nextIncomplete.number + ' — ' + escapeHTML(nextIncomplete.title)
+        : 'Start Lesson 1');
+    primaryCta = '<div class="course-hero-cta"><a class="button button-primary" href="/courses/' + escapeHTML(course.slug) + '/' + targetLesson.number + '">' + playIconSvg(13) + '<span>' + ctaText + '</span></a></div>';
+  }
   const content = '<main id="main">' +
     '<section class="container course-top">' +
       '<a class="course-back-link" href="/my-courses"><span aria-hidden="true">←</span><span>Back to courses</span></a>' +
       '<div class="course-heading">' +
         '<div class="course-cover">' + (image ? '<img src="' + image + '" alt="" referrerpolicy="no-referrer">' : "") + '</div>' +
-        '<div><div class="course-meta-bar">' + badge + '<div class="course-byline"><span>' + escapeHTML(course.creator) + '</span><span class="byline-sep">·</span><span>' + escapeHTML(course.duration) + '</span><span class="byline-sep">·</span><span>' + escapeHTML(course.lessonCount) + ' lessons</span></div></div><h1>' + escapeHTML(course.title) + '</h1><p>' + escapeHTML(course.description || '') + '</p></div>' +
+        '<div><div class="course-meta-bar">' + badge + '<div class="course-byline"><span>' + escapeHTML(course.creator) + '</span><span class="byline-sep">·</span><span>' + escapeHTML(course.duration) + '</span><span class="byline-sep">·</span><span>' + escapeHTML(course.lessonCount) + ' lessons</span></div></div><h1>' + escapeHTML(course.title) + '</h1><p>' + escapeHTML(course.description || '') + '</p>' + primaryCta + '</div>' +
         '<div class="course-menu-wrap"><button class="icon-button" id="course-menu-button" aria-label="Course options" aria-expanded="false" aria-controls="course-menu">⋮</button><div class="menu-popover" id="course-menu" hidden>' + courseMenuItems + '</div></div>' +
       '</div>' +
       buildCompletion + placementBanner(course) + (!course.isOwner && !course.isEnrolled ? '<div class="course-access-banner"><div class="course-access-text"><strong>Course preview</strong><p>Enroll to open lessons, take quizzes, save notes, and track your progress.</p></div>' + (state.session ? '<button class="button button-primary" type="button" data-enroll-course="' + escapeHTML(course.slug) + '">Enroll in this course</button>' : '<a class="button button-primary" href="/login?callbackUrl=' + encodeURIComponent(courseHref) + '">Sign in to enroll</a>') + '</div>' : !state.session ? '<div class="course-access-banner"><div class="course-access-text"><strong>Course preview</strong><p>Sign in to open lessons, take quizzes, save notes, and track progress.</p></div><a class="button button-primary" href="/login?callbackUrl=' + encodeURIComponent(courseHref) + '">Sign in to learn</a></div>' : '') + roadmapPickerDialog(course.slug) + courseShareDialog(course) +
@@ -1435,11 +1797,16 @@ function coursePage(course) {
       '</section>' +
     '</section>' +
   '</main>';
+  const breadcrumbs = [
+    { label: "Workspace", href: "/dashboard" },
+    { label: "My courses", href: "/my-courses" },
+    { label: course.title, href: courseHref }
+  ];
   if (course.furtherReading?.length) {
     const resources = course.furtherReading.map(item => '<li><a href="' + escapeHTML(item.url) + '" target="_blank" rel="noreferrer">' + escapeHTML(item.title) + '</a><span>' + escapeHTML(item.snippet) + '</span></li>').join("");
-    return state.session ? appShell(content.replace('</main>', '<section class="workspace-page workspace-lower-section further-reading"><h2>Further reading</h2><ul>' + resources + '</ul></section></main>'), "/my-courses") : header() + content + footer();
+    return state.session ? appShell(content.replace('</main>', '<section class="workspace-page workspace-lower-section further-reading"><h2>Further reading</h2><ul>' + resources + '</ul></section></main>'), "/my-courses", breadcrumbs) : header() + content + footer();
   }
-  return state.session ? appShell(content, "/my-courses") : header() + content + footer();
+  return state.session ? appShell(content, "/my-courses", breadcrumbs) : header() + content + footer();
 }
 
 function courseAccessPage(course) {
@@ -1493,6 +1860,85 @@ function showToast(message) {
   showToast.timer = window.setTimeout(() => { toast.hidden = true; }, 3200);
 }
 
+function updatePageMetaAndFocus() {
+  const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
+  const pathParts = pathname.split("/").filter(Boolean);
+  let title = "CourseIt · Alpine Study Sanctuary";
+  let announcement = "Navigated to home page";
+
+  if (pathname === "/") {
+    title = "CourseIt · Learn at your pace";
+    announcement = "Navigated to home page";
+  } else if (pathname === "/login") {
+    title = "Sign In · CourseIt";
+    announcement = "Navigated to sign in";
+  } else if (pathname === "/pricing") {
+    title = "Free Access · CourseIt";
+    announcement = "Navigated to pricing and access";
+  } else if (pathname === "/dashboard") {
+    title = "Dashboard · CourseIt";
+    announcement = "Navigated to workspace dashboard";
+  } else if (pathname === "/my-courses") {
+    title = "My Courses · CourseIt";
+    announcement = "Navigated to my courses";
+  } else if (pathname === "/new") {
+    title = "Course Studio · CourseIt";
+    announcement = "Navigated to course studio";
+  } else if (pathname === "/roadmaps") {
+    title = "Roadmaps · CourseIt";
+    announcement = "Navigated to learning roadmaps";
+  } else if (pathname === "/notes") {
+    title = "Study Notes · CourseIt";
+    announcement = "Navigated to study notes";
+  } else if (pathname === "/inbox") {
+    title = "Studio Ledger · CourseIt";
+    announcement = "Navigated to studio ledger inbox";
+  } else if (pathname === "/settings") {
+    title = "Settings · CourseIt";
+    announcement = "Navigated to settings";
+  } else if (pathname === "/community") {
+    title = "The Commons · CourseIt";
+    announcement = "Navigated to community courses and roadmaps";
+  } else if (pathParts[0] === "courses" && pathParts.length >= 2) {
+    const course = bySlug(pathParts[1]);
+    if (course) {
+      if (pathParts.length >= 3 && state.lesson) {
+        title = "Lesson " + state.lesson.number + ": " + state.lesson.title + " · " + course.title + " · CourseIt";
+        announcement = "Navigated to lesson " + state.lesson.number + ": " + state.lesson.title;
+      } else {
+        title = course.title + " · CourseIt";
+        announcement = "Navigated to course " + course.title;
+      }
+    }
+  } else if (pathParts[0] === "build" && pathParts.length >= 2) {
+    const course = bySlug(pathParts[1]);
+    title = "Build Course: " + (course ? course.title : "Ready") + " · CourseIt";
+    announcement = "Navigated to course build summary";
+  } else if (pathParts[0] === "roadmaps" && pathParts.length === 2 && state.roadmapView) {
+    title = state.roadmapView.name + " · Roadmaps · CourseIt";
+    announcement = "Navigated to roadmap " + state.roadmapView.name;
+  }
+
+  document.title = title;
+
+  let announcer = document.getElementById("a11y-status-announcer");
+  if (!announcer) {
+    announcer = document.createElement("div");
+    announcer.id = "a11y-status-announcer";
+    announcer.className = "visually-hidden a11y-live-region";
+    announcer.setAttribute("aria-live", "polite");
+    announcer.setAttribute("aria-atomic", "true");
+    document.body.appendChild(announcer);
+  }
+  announcer.textContent = announcement;
+
+  const main = document.getElementById("main");
+  if (main) {
+    if (!main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1");
+    main.focus({ preventScroll: true });
+  }
+}
+
 function render() {
   applyTheme();
   const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
@@ -1541,7 +1987,7 @@ function render() {
   youtubePlayerReady = false;
   app.innerHTML = markup;
   initializeYouTubePlayer();
-  document.title = pathname === "/" ? "CourseIt · Learn at your pace" : (pathname === "/login" ? "Login · CourseIt" : (pathname === "/pricing" ? "Free access · CourseIt" : (pathname === "/dashboard" ? "My learning · CourseIt" : (pathname === "/inbox" ? "Inbox · CourseIt" : "CourseIt"))));
+  updatePageMetaAndFocus();
   bindInteractions();
   if (window.location.hash) requestAnimationFrame(() => document.querySelector(window.location.hash)?.scrollIntoView());
 }
@@ -1799,17 +2245,96 @@ function bindInteractions() {
     document.getElementById("workspace-shell")?.classList.toggle("is-collapsed", state.sidebarCollapsed);
     try { localStorage.setItem("courseit-local-sidebar-collapsed", String(state.sidebarCollapsed)); } catch {}
   });
+  document.querySelector("[data-mobile-sidebar-toggle]")?.addEventListener("click", () => {
+    document.getElementById("workspace-shell")?.classList.toggle("mobile-drawer-open");
+  });
+  document.querySelectorAll("[data-close-drawer]").forEach(el => {
+    el.addEventListener("click", () => {
+      document.getElementById("workspace-shell")?.classList.remove("mobile-drawer-open");
+    });
+  });
   document.querySelector("[data-profile-toggle]")?.addEventListener("click", event => {
     const menu = document.querySelector(".sidebar-profile-menu");
     const expanded = event.currentTarget.getAttribute("aria-expanded") === "true";
     event.currentTarget.setAttribute("aria-expanded", String(!expanded));
     if (menu) menu.hidden = expanded;
   });
+  document.querySelector("[data-top-profile-toggle]")?.addEventListener("click", event => {
+    event.stopPropagation();
+    const menu = document.querySelector(".header-profile-menu");
+    if (!menu) return;
+    const expanded = event.currentTarget.getAttribute("aria-expanded") === "true";
+    event.currentTarget.setAttribute("aria-expanded", String(!expanded));
+    menu.hidden = expanded;
+  });
+  document.addEventListener("click", event => {
+    const profileBtn = document.querySelector("[data-top-profile-toggle]");
+    const profileMenu = document.querySelector(".header-profile-menu");
+    if (profileMenu && !profileMenu.hidden) {
+      if (!event.target.closest(".header-profile-menu") && !event.target.closest("[data-top-profile-toggle]")) {
+        profileMenu.hidden = true;
+        profileBtn?.setAttribute("aria-expanded", "false");
+      }
+    }
+  });
   document.querySelector(".theme-toggle")?.addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = state.theme;
     try { localStorage.setItem("courseit-local-theme", state.theme); } catch {}
   });
+  document.querySelectorAll("[data-theater-toggle]").forEach(button => {
+    button.addEventListener("click", () => {
+      const workspace = document.querySelector(".lesson-workspace");
+      if (!workspace) return;
+      const isTheater = workspace.classList.toggle("is-theater");
+      state.theaterMode = isTheater;
+      try { localStorage.setItem("courseit-theater-mode", String(isTheater)); } catch {}
+      const label = isTheater ? "Exit theater mode (T)" : "Theater mode (T)";
+      button.setAttribute("title", label);
+      button.setAttribute("aria-label", label);
+      const span = button.querySelector("span:not([aria-hidden])");
+      if (span) span.textContent = isTheater ? "Exit theater" : "Theater";
+    });
+  });
+  document.querySelectorAll("[data-copy-code]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const pre = button.closest(".code-block-container")?.querySelector("pre");
+      const code = pre?.innerText || "";
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        const originalText = button.textContent;
+        button.textContent = "Copied!";
+        button.classList.add("is-copied");
+        setTimeout(() => {
+          button.textContent = originalText;
+          button.classList.remove("is-copied");
+        }, 2000);
+      } catch (err) {
+        showToast("Unable to copy code to clipboard");
+      }
+    });
+  });
+  document.querySelector("[data-resume-quiz]")?.addEventListener("click", () => {
+    const dialog = document.getElementById("lesson-quiz-dialog");
+    const pill = document.getElementById("quiz-docked-pill");
+    if (pill) pill.hidden = true;
+    dialog?.showModal();
+  });
+  const activeJob = (state.inbox || []).find(j => j.status === "running" || j.status === "queued");
+  if (activeJob && (location.pathname === "/new" || location.pathname === "/dashboard")) {
+    const status = document.getElementById("build-status");
+    const stepList = document.getElementById("build-steps");
+    if (status && stepList && status.hidden) {
+      status.hidden = false;
+      const percent = calculateProgress(activeJob);
+      const heading = status.querySelector("h2");
+      if (heading) heading.innerHTML = 'Active build: ' + escapeHTML(activeJob.course?.title || activeJob.sourceUrl || "In progress") + ' <span class="badge badge-accent">' + percent + '%</span>';
+      if (activeJob.steps?.length) {
+        stepList.innerHTML = activeJob.steps.map(step => '<li class="job-step ' + escapeHTML(step.status) + '"><strong>' + escapeHTML(step.label) + '</strong><small>' + escapeHTML(step.detail || step.status) + '</small></li>').join("");
+      }
+    }
+  }
   const communitySearchInput = document.querySelector("[data-community-search]");
   if (communitySearchInput) {
     communitySearchInput.addEventListener("input", event => {
@@ -2034,7 +2559,9 @@ function bindInteractions() {
   document.querySelector("[data-open-quiz]")?.addEventListener("click", () => {
     const dialog = document.getElementById("lesson-quiz-dialog");
     const form = document.getElementById("lesson-quiz-form");
-    if (form) {
+    const pill = document.getElementById("quiz-docked-pill");
+    if (pill) pill.hidden = true;
+    if (form && form.querySelector('button[type="submit"]')?.textContent !== "Quiz submitted") {
       form.reset();
       form.querySelectorAll("input").forEach(input => { input.disabled = false; });
       form.querySelectorAll(".quiz-question-result").forEach(result => { result.innerHTML = ""; });
@@ -2070,9 +2597,15 @@ function bindInteractions() {
         if (!answer.correct) {
           const replay = document.createElement("button");
           replay.type = "button";
-          replay.className = "button button-quiet button-small";
-          replay.textContent = "Replay this lesson segment";
-          replay.addEventListener("click", () => seekYouTube(answer.replaySeconds));
+          replay.className = "button button-quiet button-small button-replay";
+          replay.innerHTML = '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.418A6 6 0 1 1 8 2v1z"/><path d="M8 0a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-1 0V1.07A7.002 7.002 0 0 0 1 8a7 7 0 1 0 13.917-1.077.5.5 0 1 1 .996.085A8 8 0 1 1 8 0z"/></svg><span>Replay video moment</span>';
+          replay.addEventListener("click", () => {
+            const dialog = document.getElementById("lesson-quiz-dialog");
+            const pill = document.getElementById("quiz-docked-pill");
+            if (dialog) dialog.close();
+            if (pill) pill.hidden = false;
+            seekYouTube(answer.replaySeconds);
+          });
           container.append(replay);
         }
       });
@@ -2297,29 +2830,79 @@ function bindInteractions() {
     try { await saveRoadmapStages(state.roadmapView.id, stages); render(); }
     catch (error) { showToast(error.message); }
   });
-  document.querySelectorAll("[data-roadmap-stage-edit]").forEach(button => button.addEventListener("click", async event => {
+  document.querySelectorAll("[data-roadmap-stage-edit]").forEach(button => button.addEventListener("click", event => {
     const number = Number(event.currentTarget.dataset.roadmapStageEdit);
     const stages = roadmapStagePayload(state.roadmapView);
     const current = stages[number - 1];
-    const title = window.prompt("Stage name", current?.title || "Stage " + number);
-    if (title === null) return;
-    if (!title.trim()) { showToast("Enter a stage name."); return; }
-    stages[number - 1].title = title.trim();
-    try { await saveRoadmapStages(state.roadmapView.id, stages); render(); }
-    catch (error) { showToast(error.message); }
+    const dialog = document.getElementById("roadmap-stage-dialog");
+    const numInput = document.getElementById("stage-number-input");
+    const titleInput = document.getElementById("stage-title-input");
+    if (dialog && numInput && titleInput) {
+      numInput.value = number;
+      titleInput.value = current?.title || ("Stage " + number);
+      dialog.showModal();
+      titleInput.focus();
+    }
   }));
-  document.querySelectorAll("[data-roadmap-stage-delete]").forEach(button => button.addEventListener("click", async event => {
+  document.querySelectorAll("[data-close-stage-dialog]").forEach(btn => {
+    btn.addEventListener("click", () => document.getElementById("roadmap-stage-dialog")?.close());
+  });
+  document.getElementById("roadmap-stage-form")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const dialog = document.getElementById("roadmap-stage-dialog");
+    const numInput = document.getElementById("stage-number-input");
+    const titleInput = document.getElementById("stage-title-input");
+    const number = Number(numInput?.value);
+    const title = (titleInput?.value || "").trim();
+    if (!title) { showToast("Enter a stage name."); return; }
+    const stages = roadmapStagePayload(state.roadmapView);
+    if (stages[number - 1]) {
+      stages[number - 1].title = title;
+      try {
+        dialog?.close();
+        await saveRoadmapStages(state.roadmapView.id, stages);
+        render();
+        showToast("Stage renamed.");
+      } catch (error) { showToast(error.message); }
+    }
+  });
+  document.querySelectorAll("[data-roadmap-stage-delete]").forEach(button => button.addEventListener("click", event => {
     const number = Number(event.currentTarget.dataset.roadmapStageDelete);
     const stages = roadmapStagePayload(state.roadmapView);
     if (stages.length <= 1) { showToast("A roadmap must have at least one stage."); return; }
     const removed = stages[number - 1];
-    if (!removed || !window.confirm("Delete " + removed.title + "? Its courses will move to the nearest remaining stage.")) return;
+    if (!removed) return;
+    const dialog = document.getElementById("roadmap-delete-stage-dialog");
+    const numInput = document.getElementById("delete-stage-number-input");
+    const prompt = document.getElementById("delete-stage-prompt");
+    if (dialog && numInput) {
+      numInput.value = number;
+      if (prompt) prompt.textContent = 'Delete “' + removed.title + '”? Its courses will move to the nearest remaining stage.';
+      dialog.showModal();
+    }
+  }));
+  document.querySelectorAll("[data-close-delete-stage-dialog]").forEach(btn => {
+    btn.addEventListener("click", () => document.getElementById("roadmap-delete-stage-dialog")?.close());
+  });
+  document.getElementById("roadmap-delete-stage-form")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const dialog = document.getElementById("roadmap-delete-stage-dialog");
+    const numInput = document.getElementById("delete-stage-number-input");
+    const number = Number(numInput?.value);
+    const stages = roadmapStagePayload(state.roadmapView);
+    if (stages.length <= 1) { showToast("A roadmap must have at least one stage."); return; }
+    const removed = stages[number - 1];
+    if (!removed) return;
     stages.splice(number - 1, 1);
     const target = stages[Math.max(0, number - 2)];
     target.courseSlugs = [...removed.courseSlugs, ...target.courseSlugs];
-    try { await saveRoadmapStages(state.roadmapView.id, stages); render(); }
-    catch (error) { showToast(error.message); }
-  }));
+    try {
+      dialog?.close();
+      await saveRoadmapStages(state.roadmapView.id, stages);
+      render();
+      showToast("Stage removed.");
+    } catch (error) { showToast(error.message); }
+  });
   document.querySelectorAll("[data-roadmap-remove-course]").forEach(button => button.addEventListener("click", async event => {
     const slug = event.currentTarget.dataset.roadmapRemoveCourse;
     const stages = roadmapStagePayload(state.roadmapView);
@@ -2331,11 +2914,33 @@ function bindInteractions() {
     event.preventDefault();
     const button = form.querySelector('button[type="submit"]');
     const errorBox = form.querySelector("[data-roadmap-build-error]");
+    const formData = new FormData(form);
+    const shelfSlug = formData.get("shelfSlug");
+    const url = (formData.get("url") || "").trim();
+    if (!shelfSlug && !url) {
+      errorBox.textContent = "Please choose an existing course or enter a YouTube URL.";
+      errorBox.hidden = false;
+      return;
+    }
     button.disabled = true;
     errorBox.hidden = true;
     try {
+      const stages = roadmapStagePayload(state.roadmapView);
+      const target = stages[Number(form.dataset.stageNumber) - 1];
+      if (!target) throw new Error("The selected stage is no longer available.");
+      if (shelfSlug) {
+        if (!target.courseSlugs.includes(shelfSlug)) {
+          target.courseSlugs.push(shelfSlug);
+        }
+        const roadmap = await saveRoadmapStages(form.dataset.roadmapId, stages);
+        state.dashboard = await api("/api/dashboard");
+        updateRoadmapInState(roadmap);
+        render();
+        showToast("Course added to " + roadmap.name + ".");
+        return;
+      }
       const { jobId } = await api("/api/courses", { method: "POST", body: jsonBody({
-        url: new FormData(form).get("url"), minutesPerDay: currentDailyMinutes(), takePlacementTest: false
+        url, minutesPerDay: currentDailyMinutes(), takePlacementTest: false
       }) });
       let createdCourse = null;
       for (let attempt = 0; attempt < 600; attempt += 1) {
@@ -2346,9 +2951,6 @@ function bindInteractions() {
       }
       if (!createdCourse) throw new Error("The build is still running. Check Inbox, then add the course from its menu.");
       if (!courses.some(course => course.slug === createdCourse.slug)) courses.unshift(createdCourse);
-      const stages = roadmapStagePayload(state.roadmapView);
-      const target = stages[Number(form.dataset.stageNumber) - 1];
-      if (!target) throw new Error("The selected stage is no longer available.");
       target.courseSlugs.push(createdCourse.slug);
       const roadmap = await saveRoadmapStages(form.dataset.roadmapId, stages);
       state.dashboard = await api("/api/dashboard");
@@ -2747,6 +3349,47 @@ async function startApp() {
     courses = [];
     state.config ||= { allowDemoAuth: false, oauth: {}, freeAccess: true };
   }
+  window.addEventListener("keydown", event => {
+    const tag = event.target.tagName;
+    const isInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || event.target.isContentEditable;
+
+    if (event.key === "Escape") {
+      const profileMenu = document.querySelector(".header-profile-menu");
+      if (profileMenu && !profileMenu.hidden) {
+        profileMenu.hidden = true;
+        document.querySelector("[data-top-profile-toggle]")?.setAttribute("aria-expanded", "false");
+      }
+      document.getElementById("workspace-shell")?.classList.remove("mobile-drawer-open");
+      if (state.menuOpen) {
+        state.menuOpen = false;
+        const menu = document.getElementById("course-menu");
+        if (menu) menu.hidden = true;
+        document.getElementById("course-menu-button")?.setAttribute("aria-expanded", "false");
+      }
+      document.getElementById("roadmap-stage-dialog")?.close();
+      document.getElementById("roadmap-delete-stage-dialog")?.close();
+      document.getElementById("delete-account-dialog")?.close();
+      document.getElementById("roadmap-picker-dialog")?.close();
+      document.getElementById("share-dialog")?.close();
+    }
+
+    if (isInput) return;
+
+    if ((event.ctrlKey || event.metaKey) && (event.key === "b" || event.key === "B")) {
+      event.preventDefault();
+      state.sidebarCollapsed = !state.sidebarCollapsed;
+      document.getElementById("workspace-shell")?.classList.toggle("is-collapsed", state.sidebarCollapsed);
+      try { localStorage.setItem("courseit-local-sidebar-collapsed", String(state.sidebarCollapsed)); } catch {}
+    }
+
+    if (event.key === "t" || event.key === "T") {
+      const theaterBtn = document.querySelector("[data-theater-toggle]");
+      if (theaterBtn) {
+        event.preventDefault();
+        theaterBtn.click();
+      }
+    }
+  });
   await loadCurrentRoute();
 }
 
