@@ -3,11 +3,13 @@
 /* Motion: functional, responsive deceleration; 120ms micro, 200ms short; transform and opacity only. Reduced motion removes travel. */
 :root {
   color-scheme: light;
+
+  /* Typography Families */
   --font-display: "Newsreader", "Fraunces", Georgia, serif;
   --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", Consolas, monospace;
 
-  /* Natural Canvas & Paper */
+  /* Natural Canvas & Paper Neutrals */
   --color-paper: oklch(98% 0.012 85);
   --color-paper-2: oklch(95% 0.016 85);
   --color-paper-3: oklch(91% 0.02 85);
@@ -16,30 +18,40 @@
   /* Deep Forest Ink & Typography */
   --color-ink: oklch(20% 0.025 140);
   --color-ink-2: oklch(33% 0.028 140);
-  --color-muted: oklch(50% 0.022 135);
+  --color-muted: oklch(48% 0.022 135);
   --color-rule: oklch(89% 0.015 85);
   --color-rule-strong: oklch(78% 0.022 85);
 
   /* Primary Forest Olive Brand & Actions */
   --color-accent: oklch(43% 0.115 135);
   --color-accent-hover: oklch(38% 0.12 135);
+  --color-accent-active: oklch(34% 0.125 135);
   --color-accent-soft: oklch(91% 0.06 125);
   --color-accent-ink: oklch(98% 0.005 85);
   --color-focus: oklch(43% 0.115 135);
 
-  /* Perforated Ticket-Stub Metric Colors */
+  /* Perforated Ticket-Stub Metric Colors (WCAG AA Calibrated) */
   --color-ticket-bg: oklch(85% 0.09 125);
   --color-ticket-ink: oklch(22% 0.03 140);
-  --color-ticket-sub: oklch(38% 0.04 135);
+  --color-ticket-sub: oklch(32% 0.04 135);
+  --color-ticket-perf: oklch(76% 0.06 125);
 
-  /* Status & Accents */
+  /* Semantic Status & Accents */
   --color-peach-soft: oklch(92% 0.04 55);
   --color-peach-border: oklch(82% 0.06 55);
-  --color-peach-ink: oklch(35% 0.06 45);
-  --color-success: oklch(52% 0.13 145);
+  --color-peach-ink: oklch(32% 0.07 45);
+
+  --color-success: oklch(50% 0.13 145);
   --color-success-soft: oklch(92% 0.04 145);
-  --color-danger: oklch(55% 0.18 28);
+  --color-success-ink: oklch(28% 0.09 145);
+
+  --color-danger: oklch(52% 0.18 28);
   --color-danger-soft: oklch(93% 0.04 28);
+  --color-danger-ink: oklch(32% 0.14 28);
+
+  --color-info: oklch(46% 0.11 235);
+  --color-info-soft: oklch(93% 0.03 235);
+  --color-info-ink: oklch(28% 0.08 235);
 
   /* Alpine Scenic Illustration Tokens */
   --color-sky-top: oklch(96% 0.025 65);
@@ -53,50 +65,64 @@
   --color-forest-pine: oklch(27% 0.055 145);
   --color-meadow-grass: oklch(78% 0.12 125);
 
-  /* Surface Elevation & Overlays */
+  /* Surface Elevation, Overlays & Shadows */
   --color-shadow: oklch(20% 0.025 140 / 0.06);
   --color-shadow-raised: oklch(20% 0.025 140 / 0.12);
   --color-overlay: oklch(18% 0.025 140 / 0.52);
-  --color-glass: oklch(99.6% 0.005 85 / 0.78);
-  --color-glass-border: oklch(99.6% 0.005 85 / 0.45);
+  --color-glass: oklch(99.6% 0.005 85 / 0.82);
+  --color-glass-border: oklch(99.6% 0.005 85 / 0.55);
 
-  /* Spacing Scale */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
-  --space-12: 3rem;
-  --space-16: 4rem;
-  --space-20: 5rem;
+  --shadow-xs: 0 1px 2px var(--color-shadow);
+  --shadow-sm: 0 1px 3px var(--color-shadow), 0 1px 2px var(--color-shadow);
+  --shadow-md: 0 4px 12px -2px var(--color-shadow), 0 2px 6px -1px var(--color-shadow);
+  --shadow-lg: 0 10px 24px -4px var(--color-shadow), 0 4px 10px -3px var(--color-shadow);
+  --shadow-xl: 0 20px 32px -6px var(--color-shadow-raised), 0 8px 16px -4px var(--color-shadow);
+  --shadow-inner: inset 0 1px 3px var(--color-shadow);
+
+  /* Spacing Scale (4px/8px Geometric Progression) */
+  --space-0-5: 0.125rem; /* 2px */
+  --space-1: 0.25rem;    /* 4px */
+  --space-2: 0.5rem;     /* 8px */
+  --space-3: 0.75rem;    /* 12px */
+  --space-4: 1rem;       /* 16px */
+  --space-5: 1.25rem;    /* 20px */
+  --space-6: 1.5rem;     /* 24px */
+  --space-8: 2rem;       /* 32px */
+  --space-10: 2.5rem;    /* 40px */
+  --space-12: 3rem;      /* 48px */
+  --space-16: 4rem;      /* 64px */
+  --space-20: 5rem;      /* 80px */
 
   /* Typography Scale */
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.375rem;
-  --text-2xl: 1.75rem;
-  --text-3xl: 2.25rem;
-  --text-4xl: clamp(2.2rem, 4.5vw, 3.75rem);
-  --text-hero: clamp(2.8rem, 6.2vw, 5.25rem);
+  --text-xs: 0.75rem;    /* 12px - Absolute minimum text floor */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-md: 1rem;       /* 16px */
+  --text-lg: 1.125rem;   /* 18px */
+  --text-xl: 1.25rem;    /* 20px */
+  --text-2xl: 1.5rem;    /* 24px */
+  --text-3xl: 2rem;      /* 32px */
+  --text-4xl: clamp(2.2rem, 4vw, 3.25rem);
+  --text-hero: clamp(2.75rem, 5.5vw, 4.5rem);
 
   /* Radii */
+  --radius-xs: 0.25rem;
   --radius-sm: 0.375rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.5rem;
-  --radius-2xl: 2rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
   --radius-pill: 9999px;
 
   /* Layout Boundaries */
   --container: 84rem;
   --content: 72rem;
+  --theater: 84rem;
+  --reading: 48rem;
+  --sidebar-width: 15rem;
+  --sidebar-collapsed-width: 4.5rem;
+  --top-header-height: 4rem;
 
-  /* Motion Tokens (Animation Skill) */
+  /* Motion Tokens */
   --dur-micro: 120ms;
   --dur-short: 200ms;
   --dur-medium: 320ms;
@@ -104,44 +130,64 @@
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
-  /* Z-index */
+  /* Z-Index Hierarchy */
+  --z-below: -1;
+  --z-base: 1;
   --z-dropdown: 20;
   --z-sticky: 30;
+  --z-drawer: 40;
   --z-modal: 50;
   --z-toast: 60;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
+
+  /* Nocturnal Obsidian Pine Canvas */
   --color-paper: oklch(18% 0.02 145);
   --color-paper-2: oklch(22% 0.022 145);
   --color-paper-3: oklch(27% 0.025 145);
   --color-white: oklch(23% 0.022 145);
 
+  /* Luminous Nocturnal Typography */
   --color-ink: oklch(96% 0.01 85);
   --color-ink-2: oklch(86% 0.015 85);
-  --color-muted: oklch(72% 0.018 125);
+  --color-muted: oklch(74% 0.018 125);
   --color-rule: oklch(30% 0.02 145);
   --color-rule-strong: oklch(40% 0.025 145);
 
+  /* Luminous Meadow Moss Brand & Actions */
   --color-accent: oklch(74% 0.15 130);
   --color-accent-hover: oklch(79% 0.14 130);
+  --color-accent-active: oklch(70% 0.16 130);
   --color-accent-soft: oklch(30% 0.06 135);
   --color-accent-ink: oklch(14% 0.02 145);
   --color-focus: oklch(74% 0.15 130);
 
+  /* Dark Perforated Ticket Stub Tokens */
   --color-ticket-bg: oklch(32% 0.07 135);
   --color-ticket-ink: oklch(95% 0.01 85);
-  --color-ticket-sub: oklch(78% 0.05 125);
+  --color-ticket-sub: oklch(80% 0.04 125);
+  --color-ticket-perf: oklch(24% 0.05 135);
 
+  /* Semantic Status & Accents */
   --color-peach-soft: oklch(32% 0.06 55);
   --color-peach-border: oklch(42% 0.08 55);
   --color-peach-ink: oklch(92% 0.03 55);
-  --color-success: oklch(72% 0.13 145);
+
+  --color-success: oklch(74% 0.14 145);
   --color-success-soft: oklch(30% 0.05 145);
+  --color-success-ink: oklch(92% 0.04 145);
+
   --color-danger: oklch(72% 0.16 28);
   --color-danger-soft: oklch(32% 0.06 28);
+  --color-danger-ink: oklch(92% 0.04 28);
 
+  --color-info: oklch(72% 0.12 235);
+  --color-info-soft: oklch(28% 0.05 235);
+  --color-info-ink: oklch(92% 0.03 235);
+
+  /* Alpine Scenic Illustration Tokens */
   --color-sky-top: oklch(22% 0.025 280);
   --color-sky-bottom: oklch(18% 0.02 145);
   --color-cloud-1: oklch(26% 0.03 300);
@@ -153,9 +199,17 @@
   --color-forest-pine: oklch(15% 0.02 145);
   --color-meadow-grass: oklch(26% 0.05 135);
 
-  --color-shadow: oklch(0% 0 0 / 0.35);
-  --color-shadow-raised: oklch(0% 0 0 / 0.55);
+  /* Surface Elevation, Overlays & Shadows */
+  --color-shadow: oklch(0% 0 0 / 0.40);
+  --color-shadow-raised: oklch(0% 0 0 / 0.65);
   --color-overlay: oklch(10% 0.02 145 / 0.78);
-  --color-glass: oklch(22% 0.022 145 / 0.82);
+  --color-glass: oklch(22% 0.022 145 / 0.85);
   --color-glass-border: oklch(96% 0.01 85 / 0.12);
+
+  --shadow-xs: 0 1px 2px var(--color-shadow);
+  --shadow-sm: 0 1px 3px var(--color-shadow), 0 1px 2px var(--color-shadow);
+  --shadow-md: 0 4px 12px -2px var(--color-shadow), 0 2px 6px -1px var(--color-shadow);
+  --shadow-lg: 0 10px 24px -4px var(--color-shadow), 0 4px 10px -3px var(--color-shadow);
+  --shadow-xl: 0 20px 32px -6px var(--color-shadow-raised), 0 8px 16px -4px var(--color-shadow);
+  --shadow-inner: inset 0 1px 3px var(--color-shadow);
 }
