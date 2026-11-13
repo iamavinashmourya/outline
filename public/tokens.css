@@ -1,0 +1,161 @@
+/* Hallmark · theme: courseit-natural · idea: serene natural learning workspace · redesign: full · scope: app */
+/* Look: warm ivory parchment, rich forest olive actions, sage moss ticket stubs, and alpine landscape craft. */
+/* Motion: functional, responsive deceleration; 120ms micro, 200ms short; transform and opacity only. Reduced motion removes travel. */
+:root {
+  color-scheme: light;
+  --font-display: "Newsreader", "Fraunces", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, monospace;
+
+  /* Natural Canvas & Paper */
+  --color-paper: oklch(98% 0.012 85);
+  --color-paper-2: oklch(95% 0.016 85);
+  --color-paper-3: oklch(91% 0.02 85);
+  --color-white: oklch(99.6% 0.005 85);
+
+  /* Deep Forest Ink & Typography */
+  --color-ink: oklch(20% 0.025 140);
+  --color-ink-2: oklch(33% 0.028 140);
+  --color-muted: oklch(50% 0.022 135);
+  --color-rule: oklch(89% 0.015 85);
+  --color-rule-strong: oklch(78% 0.022 85);
+
+  /* Primary Forest Olive Brand & Actions */
+  --color-accent: oklch(43% 0.115 135);
+  --color-accent-hover: oklch(38% 0.12 135);
+  --color-accent-soft: oklch(91% 0.06 125);
+  --color-accent-ink: oklch(98% 0.005 85);
+  --color-focus: oklch(43% 0.115 135);
+
+  /* Perforated Ticket-Stub Metric Colors */
+  --color-ticket-bg: oklch(85% 0.09 125);
+  --color-ticket-ink: oklch(22% 0.03 140);
+  --color-ticket-sub: oklch(38% 0.04 135);
+
+  /* Status & Accents */
+  --color-peach-soft: oklch(92% 0.04 55);
+  --color-peach-border: oklch(82% 0.06 55);
+  --color-peach-ink: oklch(35% 0.06 45);
+  --color-success: oklch(52% 0.13 145);
+  --color-success-soft: oklch(92% 0.04 145);
+  --color-danger: oklch(55% 0.18 28);
+  --color-danger-soft: oklch(93% 0.04 28);
+
+  /* Alpine Scenic Illustration Tokens */
+  --color-sky-top: oklch(96% 0.025 65);
+  --color-sky-bottom: oklch(97% 0.012 85);
+  --color-cloud-1: oklch(92% 0.035 50);
+  --color-cloud-2: oklch(88% 0.045 40);
+  --color-mountain-far: oklch(76% 0.045 310);
+  --color-mountain-mid: oklch(65% 0.065 295);
+  --color-mountain-near: oklch(55% 0.075 285);
+  --color-forest-tree: oklch(36% 0.075 145);
+  --color-forest-pine: oklch(27% 0.055 145);
+  --color-meadow-grass: oklch(78% 0.12 125);
+
+  /* Surface Elevation & Overlays */
+  --color-shadow: oklch(20% 0.025 140 / 0.06);
+  --color-shadow-raised: oklch(20% 0.025 140 / 0.12);
+  --color-overlay: oklch(18% 0.025 140 / 0.52);
+  --color-glass: oklch(99.6% 0.005 85 / 0.78);
+  --color-glass-border: oklch(99.6% 0.005 85 / 0.45);
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* Typography Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: clamp(2.2rem, 4.5vw, 3.75rem);
+  --text-hero: clamp(2.8rem, 6.2vw, 5.25rem);
+
+  /* Radii */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
+  --radius-pill: 9999px;
+
+  /* Layout Boundaries */
+  --container: 84rem;
+  --content: 72rem;
+
+  /* Motion Tokens (Animation Skill) */
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+  --dur-medium: 320ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Z-index */
+  --z-dropdown: 20;
+  --z-sticky: 30;
+  --z-modal: 50;
+  --z-toast: 60;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: oklch(18% 0.02 145);
+  --color-paper-2: oklch(22% 0.022 145);
+  --color-paper-3: oklch(27% 0.025 145);
+  --color-white: oklch(23% 0.022 145);
+
+  --color-ink: oklch(96% 0.01 85);
+  --color-ink-2: oklch(86% 0.015 85);
+  --color-muted: oklch(72% 0.018 125);
+  --color-rule: oklch(30% 0.02 145);
+  --color-rule-strong: oklch(40% 0.025 145);
+
+  --color-accent: oklch(74% 0.15 130);
+  --color-accent-hover: oklch(79% 0.14 130);
+  --color-accent-soft: oklch(30% 0.06 135);
+  --color-accent-ink: oklch(14% 0.02 145);
+  --color-focus: oklch(74% 0.15 130);
+
+  --color-ticket-bg: oklch(32% 0.07 135);
+  --color-ticket-ink: oklch(95% 0.01 85);
+  --color-ticket-sub: oklch(78% 0.05 125);
+
+  --color-peach-soft: oklch(32% 0.06 55);
+  --color-peach-border: oklch(42% 0.08 55);
+  --color-peach-ink: oklch(92% 0.03 55);
+  --color-success: oklch(72% 0.13 145);
+  --color-success-soft: oklch(30% 0.05 145);
+  --color-danger: oklch(72% 0.16 28);
+  --color-danger-soft: oklch(32% 0.06 28);
+
+  --color-sky-top: oklch(22% 0.025 280);
+  --color-sky-bottom: oklch(18% 0.02 145);
+  --color-cloud-1: oklch(26% 0.03 300);
+  --color-cloud-2: oklch(23% 0.025 310);
+  --color-mountain-far: oklch(30% 0.035 290);
+  --color-mountain-mid: oklch(25% 0.03 285);
+  --color-mountain-near: oklch(22% 0.028 280);
+  --color-forest-tree: oklch(20% 0.03 145);
+  --color-forest-pine: oklch(15% 0.02 145);
+  --color-meadow-grass: oklch(26% 0.05 135);
+
+  --color-shadow: oklch(0% 0 0 / 0.35);
+  --color-shadow-raised: oklch(0% 0 0 / 0.55);
+  --color-overlay: oklch(10% 0.02 145 / 0.78);
+  --color-glass: oklch(22% 0.022 145 / 0.82);
+  --color-glass-border: oklch(96% 0.01 85 / 0.12);
+}

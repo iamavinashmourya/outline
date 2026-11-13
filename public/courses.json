@@ -1,0 +1,392 @@
+[
+  {
+    "slug": "python-tutorial-for-beginners-in-hindi-complete-python-3dcv",
+    "title": "Python Tutorial For Beginners in Hindi | Complete Python Course 🔥",
+    "creator": "CodeWithHarry",
+    "duration": "10h 54m",
+    "lessonCount": 58,
+    "planDays": 7,
+    "minutesPerDay": 90,
+    "firstDayCount": 7,
+    "firstDayDuration": "1h 40m",
+    "learners": 53,
+    "videoId": "UrsmFxEIp5k",
+    "lessonsByDay": {
+      "1": [
+        {
+          "number": 1,
+          "title": "Course Introduction & Python Setup",
+          "summary": "Understand the course structure, install Python and VS Code with the 'Add to PATH' option, and configure the Python extension.",
+          "duration": "10m"
+        },
+        {
+          "number": 2,
+          "title": "Modules, Pip & PyJokes Demo",
+          "summary": "Distinguish built-in vs external modules, use pip to install packages (pyjokes), and import/use a module in code.",
+          "duration": "16m"
+        },
+        {
+          "number": 3,
+          "title": "Chapter 1 Practice Set: Poems, Tables & Modules",
+          "summary": "Solve practice problems: print a multi-line poem, generate a multiplication table, install and use an external module (pyttsx3).",
+          "duration": "9m"
+        },
+        {
+          "number": 4,
+          "title": "Variables, Data Types & Type Conversion",
+          "summary": "Create variables, identify data types (int, float, str, bool, None), use type() and perform type casting (int(), float(), str()).",
+          "duration": "25m"
+        },
+        {
+          "number": 5,
+          "title": "Input Function & String Concatenation",
+          "summary": "Use input() to get user data, convert to int/float, and concatenate strings with + or f-strings.",
+          "duration": "7m"
+        },
+        {
+          "number": 6,
+          "title": "Operators: Arithmetic, Assignment, Comparison, Logical",
+          "summary": "Apply arithmetic (+,-,*,/,//,%), assignment (+=,-=,*=,/=), comparison (==,!=,>,<,>=,<=), and logical (and, or, not) operators.",
+          "duration": "21m"
+        },
+        {
+          "number": 7,
+          "title": "Strings: Indexing, Slicing & Methods",
+          "summary": "Access characters by index, slice strings with [start:stop:step], and use common methods (len, endswith, startswith, replace, capitalize, find).",
+          "duration": "13m"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "learn-full-excel-course-from-basic-to-advanced-with-ai-we33",
+    "title": "Learn Full Excel Course from Basic to Advanced with AI | Excel AI Masterclass 2026",
+    "creator": "Satish Dhawale",
+    "duration": "15h 07m",
+    "lessonCount": 79,
+    "planDays": 9,
+    "minutesPerDay": 90,
+    "firstDayCount": 8,
+    "firstDayDuration": "1h 42m",
+    "learners": 17,
+    "videoId": "wGBKI6B945w",
+    "lessonsByDay": {
+      "1": [
+        {
+          "number": 1,
+          "title": "Excel Introduction & Interface Overview",
+          "summary": "Understand the Excel welcome screen, workbook vs worksheet, ribbon tabs/groups, Quick Access Toolbar, Name Box, Formula Bar, Status Bar, sheet navigation, and basic view modes.",
+          "duration": "10m"
+        },
+        {
+          "number": 2,
+          "title": "Data Entry Basics & Essential Shortcuts",
+          "summary": "Enter and edit data efficiently using Fill Handle, Ctrl+D/Ctrl+R, Flash Fill, and shortcuts like Shift+F11 for new sheets; adjust column widths with double-click.",
+          "duration": "20m"
+        },
+        {
+          "number": 3,
+          "title": "Basic Formulas: SUM, AVERAGE, MAX, MIN, COUNT, COUNTA",
+          "summary": "Apply essential statistical formulas (SUM, AVERAGE, MAX, MIN, COUNT, COUNTA) using AutoSum and shortcuts (Alt+=), and understand relative references.",
+          "duration": "20m"
+        },
+        {
+          "number": 4,
+          "title": "IF Formula Logic & Nesting (part 1 of 4)",
+          "summary": "Build logical conditions with IF, nest multiple IFs for complex grading/promotion logic, and use IFS for cleaner multi-condition formulas in newer versions.",
+          "duration": "10m"
+        },
+        {
+          "number": 5,
+          "title": "IF Formula Logic & Nesting (part 2 of 4)",
+          "summary": "Build logical conditions with IF, nest multiple IFs for complex grading/promotion logic, and use IFS for cleaner multi-condition formulas in newer versions.",
+          "duration": "10m"
+        },
+        {
+          "number": 6,
+          "title": "IF Formula Logic & Nesting (part 3 of 4)",
+          "summary": "Build logical conditions with IF, nest multiple IFs for complex grading/promotion logic, and use IFS for cleaner multi-condition formulas in newer versions.",
+          "duration": "10m"
+        },
+        {
+          "number": 7,
+          "title": "IF Formula Logic & Nesting (part 4 of 4)",
+          "summary": "Build logical conditions with IF, nest multiple IFs for complex grading/promotion logic, and use IFS for cleaner multi-condition formulas in newer versions.",
+          "duration": "10m"
+        },
+        {
+          "number": 8,
+          "title": "Conditional Formatting Deep Dive (part 1 of 5)",
+          "summary": "Highlight cells using rules (Greater Than, Less Than, Between, Text Contains, Date Occurring, Duplicate), manage rules, apply Color Scales, Icon Sets, and Data Bars for visual analysis.",
+          "duration": "12m"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "python-for-ai-full-beginner-course-np4k",
+    "title": "Python for AI - Full Beginner Course",
+    "creator": "Dave Ebbelaar",
+    "duration": "5h 16m",
+    "lessonCount": 37,
+    "planDays": 3,
+    "minutesPerDay": 90,
+    "firstDayCount": 13,
+    "firstDayDuration": "1h 46m",
+    "learners": 25,
+    "videoId": "ygXn5nV5qFc",
+    "lessonsByDay": {
+      "1": [
+        {
+          "number": 1,
+          "title": "Course Introduction & Overview",
+          "summary": "Understand the course goals, structure, and why this Python course focuses on practical AI development skills.",
+          "duration": "12m"
+        },
+        {
+          "number": 2,
+          "title": "Creating Projects and Workspaces",
+          "summary": "Create a structured project folder using kebab-case naming, open it in VS Code, and save it as a workspace for persistent sessions.",
+          "duration": "6m"
+        },
+        {
+          "number": 3,
+          "title": "Creating and Running Your First Python File",
+          "summary": "Create a hello.py file, write a print statement, select the correct Python interpreter, and run the script via the play button and terminal.",
+          "duration": "15m"
+        },
+        {
+          "number": 4,
+          "title": "Creating and Using Virtual Environments",
+          "summary": "Create a venv virtual environment in VS Code, select it as the interpreter, and understand environment activation in terminals.",
+          "duration": "4m"
+        },
+        {
+          "number": 5,
+          "title": "Installing and Importing Python Packages",
+          "summary": "Install the requests package with pip, locate installed package files, and import the library in a Python script.",
+          "duration": "5m"
+        },
+        {
+          "number": 6,
+          "title": "Interactive Python with Jupyter in VS Code",
+          "summary": "Install ipykernel, configure Jupyter interactive window settings, and run code sections interactively with Shift+Enter.",
+          "duration": "11m"
+        },
+        {
+          "number": 7,
+          "title": "Python Syntax, PEP 8, and Debugging Errors",
+          "summary": "Learn Python syntax rules, PEP 8 style guidelines, and how to read and fix common syntax and runtime errors.",
+          "duration": "6m"
+        },
+        {
+          "number": 8,
+          "title": "Variables and Comments",
+          "summary": "Create variables to store data, overwrite values, and add single-line and multi-line comments to document code.",
+          "duration": "12m"
+        },
+        {
+          "number": 9,
+          "title": "Data Types: Booleans and Comparison Operators",
+          "summary": "Use True/False boolean values, perform comparisons with ==, !=, >, <, and combine conditions with and, or, not.",
+          "duration": "6m"
+        },
+        {
+          "number": 10,
+          "title": "Control Flow: Conditional Statements",
+          "summary": "Write if, elif, and else statements to branch program logic based on boolean conditions.",
+          "duration": "7m"
+        },
+        {
+          "number": 11,
+          "title": "Control Flow: For Loops and range()",
+          "summary": "Use for loops with range() to repeat actions, customize start/stop/step values, and understand zero-based indexing.",
+          "duration": "7m"
+        },
+        {
+          "number": 12,
+          "title": "Data Structures: Lists",
+          "summary": "Create lists with mixed data types, access elements by index (including negative), slice lists, and use append, insert, remove, and sort methods.",
+          "duration": "8m"
+        },
+        {
+          "number": 13,
+          "title": "Data Structures: Tuples and Sets",
+          "summary": "Create immutable tuples for fixed data like coordinates, and use sets to store unique values with automatic deduplication.",
+          "duration": "6m"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "complete-agentic-ai-course-in-10-hours-langchain-langgraph-vm72",
+    "title": "Complete Agentic AI Course In 10 Hours- Langchain, Langgraph, RAG,Vectorless RAG, Guardrails,Evals",
+    "creator": "Krish Naik",
+    "duration": "11h 13m",
+    "lessonCount": 31,
+    "planDays": 8,
+    "minutesPerDay": 90,
+    "firstDayCount": 5,
+    "firstDayDuration": "1h 40m",
+    "learners": 13,
+    "videoId": "rV3HJ4LEZ7k",
+    "lessonsByDay": {
+      "1": [
+        {
+          "number": 1,
+          "title": "Environment Setup with UV Package Manager",
+          "summary": "Create a virtual environment, install dependencies (LangChain, LangGraph, Tavily, etc.), and manage API keys using the UV package manager and a .env file.",
+          "duration": "20m"
+        },
+        {
+          "number": 2,
+          "title": "LangChain v1: Agents, Tools & Messages",
+          "summary": "Build basic agents with create_agent, bind tools via @tool decorator, understand tool-calling loops, and work with Human/AI/Tool message types.",
+          "duration": "23m"
+        },
+        {
+          "number": 3,
+          "title": "LangChain v1: Model Integration (init_chat_model, ChatGroq, ChatOpenAI, ChatGoog",
+          "summary": "Integrate multiple LLM providers (Groq, OpenAI, Google Gemini) using init_chat_model and provider-specific chat classes.",
+          "duration": "13m"
+        },
+        {
+          "number": 4,
+          "title": "LangChain v1: Streaming, Batch & Structured Output",
+          "summary": "Stream token-by-token output with model.stream, run parallel requests with model.batch, and enforce response schemas using Pydantic, TypedDict, and DataClasses.",
+          "duration": "21m"
+        },
+        {
+          "number": 5,
+          "title": "LangChain v1: Middleware (Summarization, Human-in-the-Loop, Fallbacks)",
+          "summary": "Apply built-in middleware for conversation summarization (by message count or token fraction), human approval on sensitive tool calls, and model fallbacks.",
+          "duration": "24m"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "full-stack-ai-engineering-course-fastapi-llms-docker-vfdj",
+    "title": "Full-Stack AI Engineering Course (FastAPI, LLMs, Docker, Supabase)",
+    "creator": "Dave Ebbelaar",
+    "duration": "3h 10m",
+    "lessonCount": 14,
+    "planDays": 2,
+    "minutesPerDay": 90,
+    "firstDayCount": 8,
+    "firstDayDuration": "1h 43m",
+    "learners": 19,
+    "videoId": "XzjSx7u9mGw",
+    "lessonsByDay": {
+      "1": [
+        {
+          "number": 1,
+          "title": "Course Introduction & Project Overview",
+          "summary": "Understand the full-stack AI customer support system architecture and the end-to-end project scope covering Gmail, FastAPI, Supabase, LLMs, Docker, and a React admin dashboard.",
+          "duration": "7m"
+        },
+        {
+          "number": 2,
+          "title": "Project Setup: Python, UV, FastAPI, and Configuration",
+          "summary": "Initialize a Python project with UV, install dependencies, configure Pydantic settings, create a minimal FastAPI app with a health endpoint, and verify the server runs locally.",
+          "duration": "14m"
+        },
+        {
+          "number": 3,
+          "title": "Gmail API Access: Google Cloud Console & OAuth Configuration",
+          "summary": "Create a Google Cloud project, enable the Gmail API, configure OAuth consent screen, add test users, and set Gmail modify scopes for API access.",
+          "duration": "16m"
+        },
+        {
+          "number": 4,
+          "title": "Building the Gmail Client & Poller",
+          "summary": "Implement a Gmail service class to list messages, get threads, add labels, and send replies; build a poller script with a configurable loop to process new emails every 30–60 seconds.",
+          "duration": "17m"
+        },
+        {
+          "number": 5,
+          "title": "Supabase Database Setup & Migrations",
+          "summary": "Create a Supabase project, initialize the CLI, write SQL migrations for events, tickets, messages, and knowledge base tables, and push migrations to the cloud database.",
+          "duration": "17m"
+        },
+        {
+          "number": 6,
+          "title": "Database Client & Connection Pooling",
+          "summary": "Build a Psycopg-based database client with methods for event/ticket/message operations, configure the Supabase session pooler connection string, and verify connectivity.",
+          "duration": "10m"
+        },
+        {
+          "number": 7,
+          "title": "First Automated Reply & Pipeline Integration",
+          "summary": "Connect the poller to the handle_message pipeline, add the 'AI processed' Gmail label, run the FastAPI server and poller in parallel, and observe the first automated replies in Gmail.",
+          "duration": "12m"
+        },
+        {
+          "number": 8,
+          "title": "Knowledge Base: Markdown Files & Database Seeding",
+          "summary": "Create structured markdown files for product knowledge (paddleboards, shelving, returns, shipping), write a seeding script to upsert sections into Supabase, and verify the knowledge base table.",
+          "duration": "11m"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "advanced-backend-ai-full-course-docker-redis-system-design-jdt4",
+    "title": "Advanced Backend + AI Full Course 🚀 | Docker, Redis, System Design, AWS, RAG, LangChain",
+    "creator": "VIRTUAL CODE",
+    "duration": "9h 37m",
+    "lessonCount": 33,
+    "planDays": 6,
+    "minutesPerDay": 90,
+    "firstDayCount": 7,
+    "firstDayDuration": "1h 40m",
+    "learners": 29,
+    "videoId": "_itqpLVS660",
+    "lessonsByDay": {
+      "1": [
+        {
+          "number": 1,
+          "title": "Course Introduction & Basic Backend Revision",
+          "summary": "Understand the course structure, prerequisites, and review core backend concepts like client-server-database interaction.",
+          "duration": "8m"
+        },
+        {
+          "number": 2,
+          "title": "Docker Fundamentals: Problems & Container Concept",
+          "summary": "Identify environment replication problems and explain how Docker containers solve them via isolation and portability.",
+          "duration": "13m"
+        },
+        {
+          "number": 3,
+          "title": "Docker Core Commands: Images, Containers & Docker Hub",
+          "summary": "Execute essential Docker CLI commands to pull images, run/stop/start/remove containers, and navigate Docker Hub.",
+          "duration": "19m"
+        },
+        {
+          "number": 4,
+          "title": "Docker Internals: CLI, Daemon & Architecture",
+          "summary": "Describe Docker's internal components (CLI, Engine, Daemon) and how they manage containers and images.",
+          "duration": "7m"
+        },
+        {
+          "number": 5,
+          "title": "Dockerfile Mastery: Building Custom Node.js Images",
+          "summary": "Write optimized Dockerfiles using FROM, WORKDIR, COPY, RUN, CMD, and layer caching for Node.js applications.",
+          "duration": "20m"
+        },
+        {
+          "number": 6,
+          "title": "Docker Networking: Port Mapping & Environment Variables",
+          "summary": "Map container ports to host ports using -p flag and inject environment variables at runtime with -e flag.",
+          "duration": "17m"
+        },
+        {
+          "number": 7,
+          "title": "Docker Volumes: Bind Mounts & Named Volumes",
+          "summary": "Persist container data using bind mounts for development and named volumes for database storage via -v flag.",
+          "duration": "16m"
+        }
+      ]
+    }
+  }
+]

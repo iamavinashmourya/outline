@@ -1,0 +1,20 @@
+services:
+  courseit:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 4174
+      SECURE_COOKIES: "true"
+      ALLOW_DEMO_AUTH: "false"
+      DATABASE_PATH: data/courseit.sqlite
+    ports:
+      - "4174:4174"
+    volumes:
+      - courseit-data:/app/data
+
+volumes:
+  courseit-data:
