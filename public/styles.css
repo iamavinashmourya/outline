@@ -267,9 +267,6 @@ h1 em, h2 em, h3 em { font-style: normal; color: inherit; }
 .header-icon-button.sidebar-expand-toggle {
   display: none !important;
 }
-.workspace-shell.is-collapsed .header-icon-button.sidebar-expand-toggle {
-  display: inline-grid !important;
-}
 .header-icon-button.mobile-menu-toggle {
   display: none !important;
 }
@@ -498,6 +495,7 @@ html[data-theme="dark"] .theme-icon-light {
 .app-sidebar {
   position: sticky;
   top: 0;
+  z-index: 30;
   height: 100vh;
   width: 16rem;
   display: flex;
@@ -910,30 +908,45 @@ html[data-theme="dark"] .theme-icon-light {
   bottom: calc(100% + var(--space-2));
   left: 0;
   width: 100%;
-  padding: var(--space-1);
+  padding: 6px;
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-lg);
   background: var(--color-white);
   box-shadow: 0 8px 24px var(--color-shadow-raised);
   z-index: var(--z-dropdown);
   display: grid;
-  gap: var(--space-1);
+  gap: 2px;
 }
-.sidebar-profile-menu a, .sidebar-profile-menu button {
-  padding: var(--space-2) var(--space-3);
-  border: 0;
-  border-radius: var(--radius-md);
+.sidebar-profile-menu .profile-menu-link {
+  display: flex;
+  align-items: center;
+  height: 1.875rem; /* 30px */
+  padding: 0 10px;
+  border: none;
+  border-radius: 6px;
   background: transparent;
-  text-align: left;
-  text-decoration: none;
   color: var(--color-ink);
-  font-size: var(--text-sm);
+  text-decoration: none;
+  font-size: 0.8125rem; /* 13px */
   font-weight: 500;
+  text-align: left;
   cursor: pointer;
+  white-space: nowrap;
   transition: background-color var(--dur-micro) var(--ease-out);
 }
-.sidebar-profile-menu a:hover, .sidebar-profile-menu button:hover {
+.sidebar-profile-menu .profile-menu-link:hover {
   background: var(--color-paper-2);
+}
+.sidebar-profile-menu .profile-menu-link.is-danger {
+  color: var(--color-danger);
+}
+.sidebar-profile-menu .profile-menu-link.is-danger:hover {
+  background: var(--color-danger-soft);
+}
+.sidebar-profile-menu .profile-menu-divider {
+  height: 1px;
+  background: var(--color-rule);
+  margin: 3px 0;
 }
 
 /* ==========================================================================
@@ -947,6 +960,8 @@ html[data-theme="dark"] .theme-icon-light {
   width: 3.5rem;
   padding: 10px 6px;
   align-items: center;
+  overflow: visible !important;
+  z-index: 40;
 }
 .workspace-shell.is-collapsed .sidebar-header,
 .workspace-shell.is-collapsed .sidebar-brand-row {
@@ -1002,6 +1017,7 @@ html[data-theme="dark"] .theme-icon-light {
   width: 100%;
   display: flex;
   justify-content: center;
+  position: relative;
 }
 .workspace-shell.is-collapsed .sidebar-profile {
   width: 30px;
@@ -1016,10 +1032,20 @@ html[data-theme="dark"] .theme-icon-light {
   padding-top: 8px;
 }
 .workspace-shell.is-collapsed .sidebar-profile-menu {
-  left: 100%;
+  position: absolute;
+  left: calc(100% + 10px);
   bottom: 0;
-  margin-left: 8px;
-  min-width: 11rem;
+  width: max-content;
+  min-width: 11.5rem;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  box-shadow: 0 10px 28px var(--color-shadow-raised);
+  z-index: 100;
+  display: grid;
+  gap: 2px;
 }
 
 /* Dashboard Active Hero & Scenic Banner (CourseIt Image 3) */
