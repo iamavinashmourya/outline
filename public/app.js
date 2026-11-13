@@ -200,7 +200,9 @@ function courseCard(course, showProgress = false) {
   const src = course.videoId ? 'https://i.ytimg.com/vi/' + encodeURIComponent(course.videoId) + '/hqdefault.jpg' : "";
   const completion = showProgress ? courseCompletion(course) : null;
   const badgeText = course.isLocalPreview ? "Local sample" : (course.isGenerated ? (course.visibility === "public" ? "Public course" : "Private course") : "");
-  return '<a class="course-card" href="/courses/' + escapeHTML(course.slug) + '">' +
+  const statusAttr = completion ? (completion.done ? "completed" : "in-progress") : "all";
+  const searchTxt = escapeHTML([course.title, course.creator || ""].join(" ").toLowerCase());
+  return '<a class="course-card" href="/courses/' + escapeHTML(course.slug) + '" data-my-course-card data-status="' + statusAttr + '" data-search-text="' + searchTxt + '">' +
     '<div class="course-card-image">' +
       (src ? '<img src="' + src + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : "") +
       (course.duration ? '<span class="card-duration-badge">' + escapeHTML(course.duration) + '</span>' : '') +
@@ -950,7 +952,44 @@ function myCoursesPage() {
   const data = state.dashboard;
   const mine = [...(data?.enrolledCourses || []), ...(data?.courses || [])];
   const unique = [...new Map(mine.map(course => [course.slug, course])).values()];
-  const content = '<main id="main" class="workspace-page">' + appPageIntro("My courses", "Your learning shelf.", "Courses you joined and private courses you built are kept here.") + (unique.length ? '<div class="course-grid">' + unique.map(course => courseCard(course, true)).join("") + '</div>' : '<div class="empty-state">Nothing here yet. Browse the community or build a course from a link.</div>') + '</main>';
+  const completedList = unique.filter(c => courseCompletion(c).done);
+  const inProgressList = unique.filter(c => !courseCompletion(c).done);
+
+  const toolbar = unique.length ? (
+    '<div class="my-courses-toolbar">' +
+      '<div class="my-courses-tabs" role="tablist" aria-label="Course status">' +
+        '<button type="button" class="my-courses-tab is-active" data-my-course-tab="all">All courses <span class="tab-count">(' + unique.length + ')</span></button>' +
+        '<button type="button" class="my-courses-tab" data-my-course-tab="in-progress">In progress <span class="tab-count">(' + inProgressList.length + ')</span></button>' +
+        '<button type="button" class="my-courses-tab" data-my-course-tab="completed">Completed <span class="tab-count">(' + completedList.length + ')</span></button>' +
+      '</div>' +
+      '<div class="my-courses-search-wrap">' +
+        '<label class="my-courses-search-label">' +
+          '<span class="visually-hidden">Search your courses</span>' +
+          '<input type="search" data-my-courses-search placeholder="Search your courses by title or creator…" autocomplete="off">' +
+        '</label>' +
+      '</div>' +
+    '</div>'
+  ) : '';
+
+  const emptyState = 
+    '<div class="empty-state my-courses-empty-card">' +
+      '<div class="studio-landscape-wrap" aria-hidden="true" style="height: 6rem; margin-bottom: -1rem;">' + dashboardLandscapeSvg() + '</div>' +
+      '<h2>Your learning shelf is open</h2>' +
+      '<p>You haven’t enrolled in any courses yet. Transform a YouTube lecture or playlist in the Course Studio, or discover curated syllabi in The Commons.</p>' +
+      '<div class="empty-state-actions" style="display:flex; justify-content:center; gap:0.75rem; margin-top:1rem; flex-wrap:wrap;">' +
+        '<a class="button button-primary" href="/new">Build a course</a>' +
+        '<a class="button button-quiet" href="/community">Explore Community</a>' +
+      '</div>' +
+    '</div>';
+
+  const noResults = '<div class="empty-state my-courses-no-results" hidden><p>No courses match your filter or search query.</p></div>';
+
+  const content = '<main id="main" class="workspace-page my-courses-page">' +
+    appPageIntro("My courses", "Your learning shelf.", "Courses you joined and private courses you built are kept here.") +
+    toolbar +
+    (unique.length ? '<div class="course-grid" data-my-courses-grid>' + unique.map(course => courseCard(course, true)).join("") + '</div>' + noResults : emptyState) +
+  '</main>';
+
   return appShell(content, "/my-courses", [{ label: "Workspace", href: "/dashboard" }, { label: "My courses", href: "/my-courses" }]);
 }
 
@@ -1149,8 +1188,76 @@ function roadmapDetailPage(roadmap, error = "") {
 
 function notesPage() {
   const notes = state.allNotes || [];
-  const markup = notes.map(note => '<article class="all-note-card"><div><p class="eyebrow"><a href="/courses/' + encodeURIComponent(note.courseSlug) + '/' + note.lessonNumber + '">' + escapeHTML(note.courseTitle) + ' · ' + escapeHTML(note.lessonTitle) + '</a></p><p>' + escapeHTML(note.body) + '</p><small>' + Math.floor(note.videoSecond/60) + ':' + String(note.videoSecond%60).padStart(2,"0") + '</small></div><button class="icon-button" type="button" data-delete-note="' + escapeHTML(note.id) + '" aria-label="Delete note">×</button></article>').join("");
-  const content = '<main id="main" class="workspace-page">' + appPageIntro("Notes", "Your notes, in one place.", "Your saved notes are private to your account.") + '<div class="all-notes-list">' + (markup || '<p class="empty-state">No notes yet. Add one from a lesson.</p>') + '</div></main>';
+  const uniqueCourses = [];
+  const courseSeen = new Set();
+  for (const n of notes) {
+    if (n.courseSlug && !courseSeen.has(n.courseSlug)) {
+      courseSeen.add(n.courseSlug);
+      uniqueCourses.push({ slug: n.courseSlug, title: n.courseTitle || n.courseSlug });
+    }
+  }
+
+  const courseSelectOptions = uniqueCourses.map(c => '<option value="' + escapeHTML(c.slug) + '">' + escapeHTML(c.title) + '</option>').join("");
+
+  const toolbar = notes.length ? (
+    '<div class="notes-toolbar-card">' +
+      '<div class="notes-filter-wrap">' +
+        '<label class="notes-select-field">' +
+          '<span class="visually-hidden">Filter by course</span>' +
+          '<select data-notes-course-filter aria-label="Filter notes by course">' +
+            '<option value="">All courses (' + notes.length + ' notes)</option>' +
+            courseSelectOptions +
+          '</select>' +
+        '</label>' +
+      '</div>' +
+      '<div class="notes-search-wrap">' +
+        '<label class="notes-search-field">' +
+          '<span class="visually-hidden">Search notes</span>' +
+          '<input type="search" data-notes-search placeholder="Search notes text…" autocomplete="off">' +
+        '</label>' +
+      '</div>' +
+    '</div>'
+  ) : '';
+
+  const markup = notes.map(note => {
+    const mins = Math.floor(note.videoSecond / 60);
+    const secs = String(note.videoSecond % 60).padStart(2, "0");
+    const formattedTime = mins + ':' + secs;
+    return '<article class="all-note-card" data-note-card data-course-slug="' + escapeHTML(note.courseSlug || '') + '" data-note-body="' + escapeHTML((note.body || '') + ' ' + (note.courseTitle || '') + ' ' + (note.lessonTitle || '')) + '">' +
+      '<div class="note-card-main">' +
+        '<div class="note-card-header">' +
+          '<a class="note-course-link" href="/courses/' + encodeURIComponent(note.courseSlug) + '/' + note.lessonNumber + '">' +
+            '<span class="note-course-tag">' + escapeHTML(note.courseTitle || 'Course') + '</span>' +
+            '<span class="note-lesson-title">Lesson ' + note.lessonNumber + ' · ' + escapeHTML(note.lessonTitle || '') + '</span>' +
+          '</a>' +
+          '<a class="note-timestamp-chip" href="/courses/' + encodeURIComponent(note.courseSlug) + '/' + note.lessonNumber + '?t=' + note.videoSecond + '" title="Seek video to ' + formattedTime + '">' +
+            '▶ ' + formattedTime +
+          '</a>' +
+        '</div>' +
+        '<p class="note-card-body">' + escapeHTML(note.body) + '</p>' +
+      '</div>' +
+      '<button class="icon-button note-delete-btn" type="button" data-delete-note="' + escapeHTML(note.id) + '" aria-label="Delete note" title="Delete note">×</button>' +
+    '</article>';
+  }).join("");
+
+  const emptyState = 
+    '<div class="empty-state notes-empty-card">' +
+      '<div class="studio-landscape-wrap" aria-hidden="true" style="height: 6rem; margin-bottom: -1rem;">' + dashboardLandscapeSvg() + '</div>' +
+      '<h2>Your notebook is empty</h2>' +
+      '<p>Capture insights and code snippets while watching any video lesson. Every note automatically records your playback timestamp so you can jump back with one click.</p>' +
+      '<div class="empty-state-actions" style="display:flex; justify-content:center; gap:0.75rem; margin-top:1rem;">' +
+        '<a class="button button-primary" href="/dashboard">Go to Dashboard</a>' +
+      '</div>' +
+    '</div>';
+
+  const noResults = '<div class="empty-state notes-no-results" hidden><p>No notes match your course filter or search query.</p></div>';
+
+  const content = '<main id="main" class="workspace-page notes-page">' +
+    appPageIntro("Notes", "Your notes, in one place.", "Your saved notes are private to your account.") +
+    toolbar +
+    (notes.length ? '<div class="all-notes-list" data-notes-list>' + markup + '</div>' + noResults : emptyState) +
+  '</main>';
+
   return appShell(content, "/notes", [{ label: "Workspace", href: "/dashboard" }, { label: "Notes", href: "/notes" }]);
 }
 
@@ -2641,6 +2748,56 @@ function bindInteractions() {
         empty?.remove();
       }
     });
+  }
+  const courseSearchInput = document.querySelector("[data-my-courses-search]");
+  if (courseSearchInput) {
+    const filterCourses = () => {
+      const raw = courseSearchInput.value.trim().toLowerCase();
+      const tokens = raw.split(/\s+/).filter(Boolean);
+      const activeTab = document.querySelector("[data-my-course-tab].is-active")?.dataset.myCourseTab || "all";
+      let visible = 0;
+      document.querySelectorAll("[data-my-course-card]").forEach(card => {
+        const text = (card.dataset.searchText || "").toLowerCase();
+        const matchesTab = activeTab === "all" || card.dataset.status === activeTab;
+        const matchesQuery = tokens.length === 0 || tokens.every(token => text.includes(token));
+        const match = matchesTab && matchesQuery;
+        card.hidden = !match;
+        if (match) visible += 1;
+      });
+      const noResults = document.querySelector(".my-courses-no-results");
+      if (noResults) noResults.hidden = visible > 0;
+    };
+    courseSearchInput.addEventListener("input", filterCourses);
+    document.querySelectorAll("[data-my-course-tab]").forEach(tabBtn => {
+      tabBtn.addEventListener("click", () => {
+        document.querySelectorAll("[data-my-course-tab]").forEach(t => t.classList.remove("is-active"));
+        tabBtn.classList.add("is-active");
+        filterCourses();
+      });
+    });
+  }
+
+  const notesSearchInput = document.querySelector("[data-notes-search]");
+  const notesCourseSelect = document.querySelector("[data-notes-course-filter]");
+  if (notesSearchInput || notesCourseSelect) {
+    const updateNotesFilter = () => {
+      const raw = (notesSearchInput?.value || "").trim().toLowerCase();
+      const courseSlug = notesCourseSelect?.value || "";
+      let visible = 0;
+      document.querySelectorAll("[data-note-card]").forEach(card => {
+        const text = (card.dataset.noteBody || "").toLowerCase();
+        const cardCourse = card.dataset.courseSlug || "";
+        const matchesCourse = !courseSlug || cardCourse === courseSlug;
+        const matchesQuery = !raw || text.includes(raw);
+        const match = matchesCourse && matchesQuery;
+        card.hidden = !match;
+        if (match) visible += 1;
+      });
+      const noResults = document.querySelector(".notes-no-results");
+      if (noResults) noResults.hidden = visible > 0;
+    };
+    if (notesSearchInput) notesSearchInput.addEventListener("input", updateNotesFilter);
+    if (notesCourseSelect) notesCourseSelect.addEventListener("change", updateNotesFilter);
   }
   document.querySelectorAll("[data-topic-chip]").forEach(chip => {
     chip.addEventListener("click", () => {
