@@ -324,12 +324,12 @@ function authPage() {
 }
 
 const sidebarIcons = {
-  today: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg>',
-  courses: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 6h12M8 8h8"/></svg>',
-  roadmap: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h5v16H4zM15 4h5v16h-5zM9 7h6M9 17h6"/><path d="m11 5 2 2-2 2m2 6-2 2 2 2"/></svg>',
-  notes: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/><path d="m16 3 2-2 3 3-2 2"/></svg>',
-  inbox: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 14h4l2 2h4l2-2h4"/><path d="M8 9h8"/></svg>',
-  community: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 2.5-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6m2 3c2 .6 3 2 3 4"/></svg>'
+  today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+  courses: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M8 7h8"/><path d="M8 11h6"/></svg>',
+  roadmap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>',
+  notes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
+  inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
+  community: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
 };
 
 function dashboardCourses() {
@@ -481,32 +481,35 @@ function appSidebar(active) {
       sidebarLink("Notes", "/notes", "notes", active) +
       sidebarLink("Inbox", "/inbox", "inbox", active) +
     '</nav>' +
-    '<div class="sidebar-section-label">Recents</div>' +
-    '<div class="sidebar-recents">' + recentMarkup + '</div>' +
+    '<div class="sidebar-section-label">Explore</div>' +
+    '<nav class="sidebar-nav" aria-label="Explore navigation">' +
+      sidebarLink("Community", "/community", "community", active) +
+    '</nav>' +
+    (recentMarkup ? '<div class="sidebar-section-label">Recents</div><div class="sidebar-recents">' + recentMarkup + '</div>' : '') +
     '<div class="sidebar-spacer"></div>' +
-    '<div class="sidebar-usage-card" role="region" aria-label="Account usage">' +
-      '<div class="usage-card-header">' +
-        '<span class="usage-label">Video hours</span>' +
-        '<strong class="usage-value">' + usedHours + 'h / ' + limitHours + 'h</strong>' +
+    '<div class="sidebar-footer-group">' +
+      '<div class="sidebar-usage-card" role="region" aria-label="Account usage">' +
+        '<div class="usage-card-header">' +
+          '<span class="usage-label">Video hours</span>' +
+          '<strong class="usage-value">' + usedHours + 'h / ' + limitHours + 'h</strong>' +
+        '</div>' +
+        '<div class="usage-progress-bar" role="progressbar" aria-valuenow="' + hoursPct + '" aria-valuemin="0" aria-valuemax="100">' +
+          '<span class="usage-progress-fill' + usageClass + '" style="width: ' + hoursPct + '%;"></span>' +
+        '</div>' +
+        '<div class="usage-card-footer">' +
+          '<small>' + usedBuilds + ' of ' + limitBuilds + ' monthly builds used</small>' +
+        '</div>' +
       '</div>' +
-      '<div class="usage-progress-bar" role="progressbar" aria-valuenow="' + hoursPct + '" aria-valuemin="0" aria-valuemax="100">' +
-        '<span class="usage-progress-fill' + usageClass + '" style="width: ' + hoursPct + '%;"></span>' +
-      '</div>' +
-      '<div class="usage-card-footer">' +
-        '<small>' + usedBuilds + ' of ' + limitBuilds + ' monthly builds used</small>' +
-      '</div>' +
-    '</div>' +
-    '<div class="sidebar-explore-label">Explore</div>' +
-    sidebarLink("Community", "/community", "community", active) +
-    '<div class="sidebar-profile-wrap">' +
-      '<button class="sidebar-profile" type="button" data-profile-toggle aria-expanded="false">' +
-        '<span class="profile-avatar">' + escapeHTML(name.slice(0, 1).toUpperCase()) + '</span>' +
-        '<span class="profile-text"><strong>' + escapeHTML(name) + '</strong><small>' + escapeHTML(planName) + '</small></span>' +
-        '<span class="profile-chevron">⌄</span>' +
-      '</button>' +
-      '<div class="sidebar-profile-menu" hidden>' +
-        '<a href="/settings">Settings</a>' +
-        '<button type="button" data-logout>Sign out</button>' +
+      '<div class="sidebar-profile-wrap">' +
+        '<button class="sidebar-profile" type="button" data-profile-toggle aria-expanded="false">' +
+          '<span class="profile-avatar">' + escapeHTML(name.slice(0, 1).toUpperCase()) + '</span>' +
+          '<span class="profile-text"><strong>' + escapeHTML(name) + '</strong><small>' + escapeHTML(planName) + '</small></span>' +
+          '<span class="profile-chevron">⌄</span>' +
+        '</button>' +
+        '<div class="sidebar-profile-menu" hidden>' +
+          '<a href="/settings">Settings</a>' +
+          '<button type="button" data-logout>Sign out</button>' +
+        '</div>' +
       '</div>' +
     '</div>' +
   '</aside>';
