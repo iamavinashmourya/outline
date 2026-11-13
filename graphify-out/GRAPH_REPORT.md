@@ -1,7 +1,7 @@
 # Graph Report - .  (2026-11-13)
 
 ## Corpus Check
-- 13 files · ~88,014 words
+- 13 files · ~88,061 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -47,12 +47,12 @@
   server.mjs → src\auth.mjs
 - `handleApi()` --calls--> `clearedSessionCookie()`  [INFERRED]
   server.mjs → src\auth.mjs
-- `endSession()` --calls--> `deleteSession()`  [INFERRED]
-  src\auth.mjs → src\db.mjs
 - `allowRequest()` --calls--> `now()`  [INFERRED]
   server.mjs → src\db.mjs
 - `handleApi()` --calls--> `boolean()`  [INFERRED]
   server.mjs → src\config.mjs
+- `handleApi()` --calls--> `startDemoSession()`  [INFERRED]
+  server.mjs → src\auth.mjs
 
 ## Communities
 
@@ -61,68 +61,68 @@ Cohesion: 0.11
 Nodes (33): beginCourseBuild(), enqueue(), escapeHtml(), initialSteps(), parseYouTubeSource(), processBuild(), pumpQueue(), resumeCourseBuilds() (+25 more)
 
 ### Community 1 - "Community 1"
-Cohesion: 0.15
-Nodes (21): assertProductionConfig(), dashboard(), exportAccountData(), getProgress(), listAllNotes(), listCommunityRoadmaps(), listCourses(), listEnrolledRoadmaps() (+13 more)
+Cohesion: 0.14
+Nodes (21): assertProductionConfig(), dashboard(), dashboardLearningStats(), exportAccountData(), listAllNotes(), listCommunityRoadmaps(), listCourses(), listEnrolledRoadmaps() (+13 more)
 
 ### Community 2 - "Community 2"
 Cohesion: 0.1
 Nodes (6): bindInteractions(), copyLink(), showToast(), updatePageMetaAndFocus(), MockElement, Option
 
 ### Community 3 - "Community 3"
-Cohesion: 0.19
-Nodes (18): accountById(), accountFromToken(), consumeEmailVerification(), createDemoSession(), createSession(), deleteSession(), durationSeconds(), findOrCreateOAuthAccount() (+10 more)
+Cohesion: 0.18
+Nodes (20): accountById(), applyPlacementAttempt(), consumeEmailVerification(), createPlacementAttempt(), durationSeconds(), formatDurationLocal(), getAccount(), getCourseById() (+12 more)
 
 ### Community 4 - "Community 4"
-Cohesion: 0.15
-Nodes (19): createGeneratedCourse(), createLocalCourse(), createRoadmap(), deleteNote(), deleteRoadmap(), enroll(), enrollRoadmap(), getCourse() (+11 more)
+Cohesion: 0.17
+Nodes (9): calculateProgress(), courseProgressRows(), defaultBreadcrumbsForRoute(), formatRelativeTime(), inboxCard(), initializeYouTubePlayer(), lessonIsComplete(), loadYouTubeApi() (+1 more)
 
 ### Community 5 - "Community 5"
-Cohesion: 0.14
-Nodes (11): calculateProgress(), communityRoadmapCard(), courseProgressRows(), defaultBreadcrumbsForRoute(), formatRelativeTime(), heroLandscapeSvg(), inboxCard(), initializeYouTubePlayer() (+3 more)
-
-### Community 6 - "Community 6"
-Cohesion: 0.23
-Nodes (16): applyTheme(), appPageIntro(), appShell(), bySlug(), communityPage(), createCoursePage(), dashboardLandscapeSvg(), inboxEmptyState() (+8 more)
-
-### Community 7 - "Community 7"
 Cohesion: 0.2
 Nodes (16): addCourseToRoadmap(), api(), jsonBody(), loadCurrentRoute(), loadPlacementRoute(), loadRoadmapRoute(), navigateTo(), recordWatchedTime() (+8 more)
 
+### Community 6 - "Community 6"
+Cohesion: 0.17
+Nodes (15): createGeneratedCourse(), createLocalCourse(), deleteAccount(), deleteNote(), deleteRoadmap(), enroll(), getCourse(), saveEmailVerification() (+7 more)
+
+### Community 7 - "Community 7"
+Cohesion: 0.18
+Nodes (15): activeLearningDashboard(), appSidebar(), buildCourseForm(), calculateDashboardSubtitle(), communityCourseCard(), communityRoadmapCard(), currentDailyMinutes(), dashboardCourses() (+7 more)
+
 ### Community 8 - "Community 8"
-Cohesion: 0.21
-Nodes (14): courseCard(), courseCompletion(), coursePage(), courseShareDialog(), dayCompletion(), lessonOutlineRows(), lessonPage(), lessonRows() (+6 more)
-
-### Community 9 - "Community 9"
-Cohesion: 0.26
-Nodes (14): appSidebar(), authPage(), brand(), communityCourseCard(), courseAccessPage(), escapeHTML(), footer(), header() (+6 more)
-
-### Community 10 - "Community 10"
-Cohesion: 0.21
-Nodes (13): applyPlacementAttempt(), createPlacementAttempt(), dashboardLearningStats(), deleteAccount(), getBuildUsage(), getLatestPlacementAttempt(), getPlacementAttempt(), getPlacementSource() (+5 more)
-
-### Community 11 - "Community 11"
 Cohesion: 0.31
 Nodes (12): consumeOAuthTransaction(), saveOAuthTransaction(), callbackUrl(), codeChallenge(), exchangeCode(), finishOAuth(), loadIdentity(), oauthSettings() (+4 more)
 
+### Community 9 - "Community 9"
+Cohesion: 0.26
+Nodes (12): applyTheme(), buildCompletionPage(), bySlug(), lessonPage(), notFoundPage(), placementDayPlan(), placementPage(), placementTime() (+4 more)
+
+### Community 10 - "Community 10"
+Cohesion: 0.24
+Nodes (12): startDemoSession(), createDemoSession(), createRoadmap(), createSession(), enrollRoadmap(), findOrCreateOAuthAccount(), getBuildUsage(), getRoadmap() (+4 more)
+
+### Community 11 - "Community 11"
+Cohesion: 0.22
+Nodes (11): courseCard(), courseCompletion(), coursePage(), courseShareDialog(), dayCompletion(), lessonOutlineRows(), lessonRows(), placementBanner() (+3 more)
+
 ### Community 12 - "Community 12"
-Cohesion: 0.39
-Nodes (8): boolean(), configuredIntegrations(), int(), loadEnvFile(), parseEnvLine(), readConfig(), value(), hasActiveBuilds()
+Cohesion: 0.27
+Nodes (11): appPageIntro(), appShell(), communityPage(), createCoursePage(), dashboardLandscapeSvg(), inboxEmptyState(), inboxPage(), myCoursesPage() (+3 more)
 
 ### Community 13 - "Community 13"
 Cohesion: 0.29
-Nodes (8): activeLearningDashboard(), buildCourseForm(), calculateDashboardSubtitle(), currentDailyMinutes(), dashboardCourses(), dashboardPage(), formatWatchedTime(), paceSelectOptions()
+Nodes (10): authPage(), brand(), courseAccessPage(), footer(), header(), heroLandscapeSvg(), homePage(), legalPage() (+2 more)
 
 ### Community 14 - "Community 14"
-Cohesion: 0.33
-Nodes (6): clearedSessionCookie(), endSession(), readCookies(), sessionCookie(), sessionForRequest(), startDemoSession()
+Cohesion: 0.28
+Nodes (8): clearedSessionCookie(), endSession(), readCookies(), sessionCookie(), sessionForRequest(), accountFromToken(), deleteSession(), hashToken()
 
 ### Community 15 - "Community 15"
-Cohesion: 0.48
-Nodes (7): createNote(), getLesson(), listNotes(), recordLearningEvent(), saveLessonActivity(), saveProgress(), saveQuizAttempt()
+Cohesion: 0.39
+Nodes (8): boolean(), configuredIntegrations(), int(), loadEnvFile(), parseEnvLine(), readConfig(), value(), hasActiveBuilds()
 
 ### Community 16 - "Community 16"
-Cohesion: 0.4
-Nodes (5): buildCompletionPage(), notFoundPage(), placementDayPlan(), placementPage(), placementTime()
+Cohesion: 0.39
+Nodes (8): createNote(), getLesson(), getProgress(), listNotes(), recordLearningEvent(), saveLessonActivity(), saveProgress(), saveQuizAttempt()
 
 ### Community 17 - "Community 17"
 Cohesion: 1.0
@@ -141,11 +141,11 @@ Nodes (0):
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `boolean()` connect `Community 12` to `Community 1`, `Community 3`, `Community 4`, `Community 5`, `Community 6`, `Community 7`, `Community 8`, `Community 11`, `Community 15`?**
+- **Why does `boolean()` connect `Community 15` to `Community 1`, `Community 3`, `Community 4`, `Community 5`, `Community 8`, `Community 9`, `Community 10`, `Community 11`, `Community 12`, `Community 16`?**
   _High betweenness centrality (0.235) - this node is a cross-community bridge._
-- **Why does `handleApi()` connect `Community 1` to `Community 0`, `Community 3`, `Community 4`, `Community 10`, `Community 12`, `Community 14`, `Community 15`?**
+- **Why does `handleApi()` connect `Community 1` to `Community 0`, `Community 3`, `Community 6`, `Community 10`, `Community 14`, `Community 15`, `Community 16`?**
   _High betweenness centrality (0.168) - this node is a cross-community bridge._
-- **Why does `now()` connect `Community 10` to `Community 0`, `Community 1`, `Community 3`, `Community 4`, `Community 5`, `Community 11`, `Community 15`?**
+- **Why does `now()` connect `Community 10` to `Community 0`, `Community 1`, `Community 3`, `Community 4`, `Community 6`, `Community 8`, `Community 14`, `Community 16`?**
   _High betweenness centrality (0.120) - this node is a cross-community bridge._
 - **Are the 47 inferred relationships involving `handleApi()` (e.g. with `boolean()` and `startDemoSession()`) actually correct?**
   _`handleApi()` has 47 INFERRED edges - model-reasoned connections that need verification._

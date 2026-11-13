@@ -387,36 +387,40 @@ function workspaceTopHeader(breadcrumbs, active) {
     ? breadcrumbs
     : defaultBreadcrumbsForRoute(active);
 
+  const breadcrumbChevron = '<svg class="breadcrumb-chevron-svg" width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg>';
   const breadcrumbMarkup = breadcrumbItems.map((item, index) => {
     const isLast = index === breadcrumbItems.length - 1;
     if (isLast) {
       return '<li class="breadcrumb-item"><span aria-current="page">' + escapeHTML(item.label) + '</span></li>';
     }
-    return '<li class="breadcrumb-item"><a href="' + item.href + '">' + escapeHTML(item.label) + '</a></li><li class="breadcrumb-separator" aria-hidden="true">/</li>';
+    return '<li class="breadcrumb-item"><a href="' + item.href + '">' + escapeHTML(item.label) + '</a></li><li class="breadcrumb-separator" aria-hidden="true">' + breadcrumbChevron + '</li>';
   }).join("");
 
   return '<header class="workspace-top-header" role="banner" aria-label="Workspace top bar">' +
     '<div class="header-left">' +
-      '<button class="header-icon-button mobile-menu-toggle" type="button" data-mobile-sidebar-toggle aria-label="Toggle navigation drawer">' +
-        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>' +
+      '<button class="header-icon-button sidebar-expand-toggle" type="button" data-sidebar-toggle aria-label="Expand sidebar (Ctrl+B)" title="Expand sidebar (Ctrl+B)">' +
+        '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M8 3v14"/></svg>' +
+      '</button>' +
+      '<button class="header-icon-button mobile-menu-toggle" type="button" data-mobile-sidebar-toggle aria-label="Toggle navigation drawer" title="Open navigation">' +
+        '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/></svg>' +
       '</button>' +
       '<nav class="header-breadcrumbs" aria-label="Breadcrumb navigation">' +
         '<ol class="breadcrumb-list">' + breadcrumbMarkup + '</ol>' +
       '</nav>' +
     '</div>' +
     '<div class="header-right">' +
-      '<a class="header-icon-button header-notifications" href="/inbox" aria-label="Activity ledger and build notifications">' +
-        '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v14H4zM4 14h4l2 2h4l2-2h4"/><line x1="8" y1="9" x2="16" y2="9"/></svg>' +
+      '<a class="header-icon-button header-notifications" href="/inbox" aria-label="Activity ledger and build notifications" title="Activity & Notifications">' +
+        '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>' +
         (hasActiveBuilds ? '<span class="active-beacon-dot" title="Build running"></span>' : '') +
       '</a>' +
       '<button class="header-icon-button theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">' +
-        '<svg class="theme-icon-light" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1Z"/></svg>' +
-        '<svg class="theme-icon-dark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' +
+        '<svg class="theme-icon-light" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>' +
+        '<svg class="theme-icon-dark" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' +
       '</button>' +
       '<div class="header-profile-wrap">' +
-        '<button class="header-avatar-btn" type="button" data-top-profile-toggle aria-expanded="false" aria-haspopup="menu" aria-label="User account menu">' +
+        '<button class="header-avatar-btn" type="button" data-top-profile-toggle aria-expanded="false" aria-haspopup="menu" aria-label="User account menu" title="Account menu">' +
           '<span class="avatar-monogram">' + escapeHTML(initial) + '</span>' +
-          '<span class="avatar-chevron" aria-hidden="true">⌄</span>' +
+          '<svg class="avatar-chevron" width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>' +
         '</button>' +
         '<div class="header-profile-menu" role="menu" hidden>' +
           '<div class="profile-menu-header">' +
