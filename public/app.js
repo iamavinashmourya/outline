@@ -1114,8 +1114,54 @@ function roadmapDetailPage(roadmap, error = "") {
     const done = stage.courses.length > 0 && stage.courses.every(course => course.progressPercent >= 100);
     const stageActions = owner ? '<div class="roadmap-stage-buttons"><button class="roadmap-icon-button" type="button" data-roadmap-stage-edit="' + stage.number + '" aria-label="Rename ' + escapeHTML(stage.title) + '" title="Rename stage">' + editIconSvg(13) + '</button><button class="roadmap-icon-button roadmap-delete-btn" type="button" data-roadmap-stage-delete="' + stage.number + '" aria-label="Delete ' + escapeHTML(stage.title) + '" title="Delete stage">' + trashIconSvg(13) + '</button></div>' : '';
     const courses = stage.courses.map(course => roadmapCourseRow(course, owner)).join("");
-    const addForm = owner ? '<form class="roadmap-add-course-form" data-roadmap-add-form data-roadmap-id="' + escapeHTML(roadmap.id) + '" data-stage-number="' + stage.number + '"><div class="roadmap-add-fields"><label class="visually-hidden" for="roadmap-course-' + stage.number + '">YouTube video or playlist URL</label><input id="roadmap-course-' + stage.number + '" name="url" type="url" maxlength="2048" placeholder="Paste a YouTube video or playlist link">' + (shelfOptions ? '<select name="shelfSlug" class="roadmap-shelf-select" aria-label="Or choose from your courses"><option value="">Or pick existing course…</option>' + shelfOptions + '</select>' : '') + '<button class="button button-quiet" type="submit">＋ Add</button></div><p class="roadmap-add-error" data-roadmap-build-error hidden></p></form>' : '';
-    const empty = stage.courses.length ? '' : '<p class="roadmap-stage-empty">No courses yet</p>';
+    const emptyForLearner = '<p class="roadmap-stage-empty">No courses scheduled in this stage yet.</p>';
+    const emptyForOwner = '<div class="roadmap-stage-empty-guidance">' +
+      '<span class="roadmap-stage-empty-icon">📍</span>' +
+      '<div class="roadmap-stage-empty-text">' +
+        '<strong>Stage ' + stage.number + ' is currently empty</strong>' +
+        '<p>Add your first course below to establish this milestone in your roadmap.</p>' +
+      '</div>' +
+    '</div>';
+    const coursesContent = courses || (owner ? emptyForOwner : emptyForLearner);
+    const addForm = owner ? (
+      '<form class="roadmap-add-course-form" data-roadmap-add-form data-roadmap-id="' + escapeHTML(roadmap.id) + '" data-stage-number="' + stage.number + '">' +
+        '<div class="roadmap-add-box">' +
+          '<div class="roadmap-add-box-head">' +
+            '<div class="roadmap-add-box-title">' +
+              '<span class="roadmap-add-plus-badge">＋</span>' +
+              '<span>Add course to Stage ' + stage.number + '</span>' +
+            '</div>' +
+            '<span class="roadmap-add-box-hint">Choose an enrolled course or import any YouTube link</span>' +
+          '</div>' +
+          '<div class="roadmap-add-grid">' +
+            (shelfOptions ? (
+              '<div class="roadmap-add-col">' +
+                '<label class="roadmap-input-label" for="roadmap-shelf-' + stage.number + '">From your courses</label>' +
+                '<div class="roadmap-custom-select-wrap">' +
+                  '<select id="roadmap-shelf-' + stage.number + '" name="shelfSlug" class="roadmap-shelf-select">' +
+                    '<option value="">Choose an existing course…</option>' +
+                    shelfOptions +
+                  '</select>' +
+                  '<span class="roadmap-select-chevron" aria-hidden="true">▾</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="roadmap-add-or-divider" aria-hidden="true"><span>or</span></div>'
+            ) : '') +
+            '<div class="roadmap-add-col roadmap-add-col-grow">' +
+              '<label class="roadmap-input-label" for="roadmap-course-' + stage.number + '">Paste YouTube link</label>' +
+              '<div class="roadmap-custom-input-wrap">' +
+                '<input id="roadmap-course-' + stage.number + '" name="url" type="url" maxlength="2048" placeholder="https://youtube.com/watch?v=... or playlist" class="roadmap-url-input">' +
+              '</div>' +
+            '</div>' +
+            '<div class="roadmap-add-action-col">' +
+              '<label class="roadmap-input-label roadmap-input-label-spacer" aria-hidden="true">&nbsp;</label>' +
+              '<button class="button button-primary roadmap-add-submit-btn" type="submit">Add course</button>' +
+            '</div>' +
+          '</div>' +
+          '<p class="roadmap-add-error" data-roadmap-build-error hidden role="alert"></p>' +
+        '</div>' +
+      '</form>'
+    ) : '';
     return '<section class="roadmap-stage-card">' +
       '<header class="roadmap-stage-header">' +
         '<div class="roadmap-stage-title-wrap">' +
@@ -1130,7 +1176,7 @@ function roadmapDetailPage(roadmap, error = "") {
           stageActions +
         '</div>' +
       '</header>' +
-      '<div class="roadmap-stage-courses">' + (courses || (owner ? '' : empty)) + '</div>' + addForm +
+      '<div class="roadmap-stage-courses">' + coursesContent + '</div>' + addForm +
     '</section>';
   }).join("");
   const nameControl = editing ? '<form class="roadmap-rename-form" id="roadmap-name-form"><label class="visually-hidden" for="roadmap-name-edit">Roadmap name</label><input id="roadmap-name-edit" name="name" maxlength="100" required value="' + escapeHTML(roadmap.name) + '"><button class="button button-quiet button-small" type="submit">Save name</button></form>' : '';
@@ -1143,7 +1189,7 @@ function roadmapDetailPage(roadmap, error = "") {
   const creatorsMarkup = creators.length ? creators.map(creator => '<li>' + escapeHTML(creator) + '</li>').join('') : '<li>Course creators will appear here.</li>';
   const learnersMarkup = roadmap.learners?.length ? roadmap.learners.map(learner => '<li><span class="roadmap-learner-avatar">' + (learner.avatarUrl ? '<img src="' + escapeHTML(learner.avatarUrl) + '" alt="">' : escapeHTML((learner.displayName || 'L').slice(0, 1).toUpperCase())) + '</span><span>' + escapeHTML(learner.displayName || 'Learner') + '</span></li>').join('') : '<li>' + (roadmap.isEnrolled || owner ? 'No other learners yet.' : 'Enroll to see roadmap learners.') + '</li>';
   const enrollHint = state.session && !owner && !roadmap.isEnrolled ? '<article class="roadmap-enroll-card"><strong>Follow this learning path</strong><p>Enrolling adds its public courses to your learning shelf and tracks your progress here.</p><button class="button button-primary" type="button" data-enroll-roadmap="' + escapeHTML(roadmap.id) + '">Enroll in roadmap</button></article>' : '';
-  const stageAction = owner ? '<button class="button button-quiet add-roadmap-stage" type="button" data-roadmap-add-stage>＋ Add a stage</button>' : '';
+  const stageAction = owner ? '<button class="button add-roadmap-stage" type="button" data-roadmap-add-stage><span class="add-stage-plus">＋</span> Add a new stage to roadmap</button>' : '';
   const stageDialogs = owner ? (
     '<dialog id="roadmap-stage-dialog" class="roadmap-stage-dialog" aria-labelledby="stage-dialog-title">' +
       '<form id="roadmap-stage-form" method="dialog">' +
@@ -1152,11 +1198,12 @@ function roadmapDetailPage(roadmap, error = "") {
           '<button type="button" class="icon-button dialog-close" data-close-stage-dialog aria-label="Close dialog">✕</button>' +
         '</div>' +
         '<input type="hidden" name="stageNumber" id="stage-number-input">' +
-        '<div class="form-group" style="margin: 1.25rem 0;">' +
-          '<label for="stage-title-input" style="display:block; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.5rem;">Stage Title</label>' +
-          '<input type="text" id="stage-title-input" name="stageTitle" maxlength="100" required style="width: 100%;">' +
+        '<div class="roadmap-dialog-body">' +
+          '<label for="stage-title-input" class="roadmap-dialog-label">Stage Title</label>' +
+          '<input type="text" id="stage-title-input" name="stageTitle" maxlength="100" required class="roadmap-dialog-input" placeholder="e.g. Core Foundations">' +
+          '<p class="roadmap-dialog-hint">Name this milestone clearly to describe what learners will master.</p>' +
         '</div>' +
-        '<div class="dialog-actions" style="display:flex; justify-content:flex-end; gap:0.5rem;">' +
+        '<div class="dialog-actions">' +
           '<button type="button" class="button button-quiet" data-close-stage-dialog>Cancel</button>' +
           '<button type="submit" class="button button-primary">Save Stage</button>' +
         '</div>' +
@@ -1169,8 +1216,10 @@ function roadmapDetailPage(roadmap, error = "") {
           '<button type="button" class="icon-button dialog-close" data-close-delete-stage-dialog aria-label="Close dialog">✕</button>' +
         '</div>' +
         '<input type="hidden" name="deleteStageNumber" id="delete-stage-number-input">' +
-        '<p id="delete-stage-prompt" style="margin: 1.25rem 0; color: var(--color-ink-muted);">Are you sure you want to delete this stage? Its courses will move to the nearest remaining stage.</p>' +
-        '<div class="dialog-actions" style="display:flex; justify-content:flex-end; gap:0.5rem;">' +
+        '<div class="roadmap-dialog-body">' +
+          '<p id="delete-stage-prompt" class="roadmap-delete-prompt">Are you sure you want to delete this stage? Its courses will move to the nearest remaining stage.</p>' +
+        '</div>' +
+        '<div class="dialog-actions">' +
           '<button type="button" class="button button-quiet" data-close-delete-stage-dialog>Cancel</button>' +
           '<button type="submit" class="button button-danger">Delete Stage</button>' +
         '</div>' +

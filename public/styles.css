@@ -3380,11 +3380,361 @@ html[data-theme="dark"] .cadence-status-pill.is-pending {
 .roadmap-stage-status.is-empty { color: var(--color-muted); }
 .roadmap-stage-empty { padding: var(--space-4); text-align: center; color: var(--color-muted); font-size: var(--text-xs); font-style: italic; }
 .roadmap-learner-avatar { width: 2rem; height: 2rem; border-radius: 50%; background: var(--color-accent-soft); color: var(--color-accent); display: grid; place-items: center; font-weight: 700; font-size: var(--text-xs); }
-.roadmap-add-course-form { display: flex; gap: var(--space-2); margin-top: var(--space-4); align-items: center; }
-.roadmap-add-course-form input { flex: 1 1 auto; min-height: 2.5rem; padding: .45rem var(--space-4); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); font-size: var(--text-sm); background: var(--color-white); color: var(--color-ink); font-family: var(--font-body); }
-.roadmap-add-course-form input:focus { border-color: var(--color-accent); outline: 2px solid var(--color-accent-soft); }
-.roadmap-add-course-form button { flex-shrink: 0; white-space: nowrap; }
-.add-roadmap-stage { width: 100%; min-height: 2.75rem; margin-top: var(--space-4); border-radius: var(--radius-pill); font-weight: 600; }
+
+/* Stage Empty Guidance */
+.roadmap-stage-empty-guidance {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-paper);
+  border: 1.5px dashed var(--color-rule-strong);
+  border-radius: var(--radius-xl);
+  margin-bottom: var(--space-3);
+}
+.roadmap-stage-empty-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+.roadmap-stage-empty-text strong {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.roadmap-stage-empty-text p {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  margin: 0.2rem 0 0;
+  line-height: 1.4;
+}
+
+/* Roadmap Stage Add Course Box (Stageshow Bento Builder) */
+.roadmap-add-course-form {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-4);
+}
+.roadmap-add-box {
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-xl);
+  padding: var(--space-4) var(--space-5);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+.roadmap-add-box-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  flex-wrap: wrap;
+}
+.roadmap-add-box-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.roadmap-add-plus-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.roadmap-add-box-hint {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+.roadmap-add-grid {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  width: 100%;
+}
+.roadmap-add-col {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.roadmap-add-col-grow {
+  flex: 1.5 1 14rem;
+}
+.roadmap-add-or-divider {
+  flex: 0 0 auto;
+  align-self: center;
+  padding-bottom: 0.2rem;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.roadmap-add-action-col {
+  flex: 0 0 auto;
+}
+.roadmap-input-label {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-ink-2);
+  margin-bottom: 0.35rem;
+}
+.roadmap-custom-select-wrap {
+  position: relative;
+  width: 100%;
+}
+.roadmap-shelf-select {
+  width: 100%;
+  min-height: 2.65rem;
+  padding: 0.5rem 2rem 0.5rem 0.85rem;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-family: var(--font-body);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.roadmap-shelf-select:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+.roadmap-select-chevron {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+.roadmap-custom-input-wrap {
+  position: relative;
+  width: 100%;
+}
+.roadmap-url-input {
+  width: 100%;
+  min-height: 2.65rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-family: var(--font-body);
+  transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.roadmap-url-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+.roadmap-add-submit-btn {
+  min-height: 2.65rem;
+  padding: 0.5rem 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: var(--radius-pill);
+}
+.roadmap-add-error:not([hidden]) {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-3);
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-md);
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  color: var(--color-danger, #b91c1c);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  animation: alertSlideDown var(--dur-short) var(--ease-out);
+}
+@keyframes alertSlideDown {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 680px) {
+  .roadmap-add-grid {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+  .roadmap-add-col, .roadmap-add-col-grow, .roadmap-add-action-col {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+  .roadmap-add-or-divider {
+    text-align: center;
+    padding-block: 0.1rem;
+  }
+  .roadmap-add-submit-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .roadmap-input-label-spacer {
+    display: none;
+  }
+}
+
+/* Add Stage Milestone Button */
+.add-roadmap-stage {
+  width: 100%;
+  min-height: 3.25rem;
+  margin-top: var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 2px dashed var(--color-rule-strong);
+  border-radius: var(--radius-2xl);
+  background: var(--color-white);
+  color: var(--color-accent);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--dur-micro) var(--ease-out);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+.add-roadmap-stage:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px var(--color-shadow);
+}
+.add-stage-plus {
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Roadmap Stage Dialogs (Rename & Delete Stage Modals) */
+.roadmap-stage-dialog,
+.roadmap-delete-stage-dialog {
+  width: min(100% - var(--space-8), 28rem);
+  padding: var(--space-6);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-2xl);
+  background: var(--color-white);
+  color: var(--color-ink);
+  box-shadow: 0 20px 60px var(--color-shadow-raised), 0 4px 16px var(--color-shadow);
+  margin: auto;
+}
+.roadmap-stage-dialog::backdrop,
+.roadmap-delete-stage-dialog::backdrop {
+  background: var(--color-overlay);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.roadmap-stage-dialog .dialog-header,
+.roadmap-delete-stage-dialog .dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-rule);
+}
+.roadmap-stage-dialog .dialog-header h3,
+.roadmap-delete-stage-dialog .dialog-header h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--color-ink);
+  margin: 0;
+}
+.roadmap-stage-dialog .dialog-close,
+.roadmap-delete-stage-dialog .dialog-close {
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-rule);
+  background: var(--color-paper-2);
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.roadmap-stage-dialog .dialog-close:hover,
+.roadmap-delete-stage-dialog .dialog-close:hover {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border-color: var(--color-ink);
+}
+.roadmap-dialog-body {
+  display: grid;
+  gap: var(--space-2);
+  margin-block: var(--space-4);
+}
+.roadmap-dialog-label {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.roadmap-dialog-input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.85rem;
+  border: 1.5px solid var(--color-rule);
+  border-radius: var(--radius-lg);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-family: var(--font-body);
+  transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.roadmap-dialog-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+  background: var(--color-white);
+}
+.roadmap-dialog-hint {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  line-height: 1.4;
+  margin: 0;
+}
+.roadmap-delete-prompt {
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+  line-height: 1.5;
+  margin: 0;
+}
+.roadmap-stage-dialog .dialog-actions,
+.roadmap-delete-stage-dialog .dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-rule);
+}
 
 /* Settings Extras */
 .daily-pace-card-heading { margin-bottom: var(--space-3); }
@@ -3572,9 +3922,9 @@ html[data-theme="dark"] .cadence-status-pill.is-pending {
 .floating-pill-header, .tour-card, .course-card, .ticket-card, .dashboard-active-glass, .dashboard-focus-card, .dashboard-cadence-card, .dashboard-metric-card, .lesson-row, .community-course-card, .study-tool {
   transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
 }
-.menu-popover, .sidebar-profile-menu, .roadmap-picker-dialog, .lesson-quiz-dialog, .course-share-dialog {
+.menu-popover, .sidebar-profile-menu, .roadmap-picker-dialog, .lesson-quiz-dialog, .course-share-dialog, .roadmap-stage-dialog, .roadmap-delete-stage-dialog {
   animation: popoverFadeIn var(--dur-short) var(--ease-out);
-  transform-origin: top right;
+  transform-origin: center center;
 }
 @keyframes popoverFadeIn {
   from { opacity: 0; transform: scale(0.98) translateY(-4px); }
