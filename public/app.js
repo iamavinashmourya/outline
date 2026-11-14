@@ -1017,17 +1017,199 @@ function myCoursesPage() {
   return appShell(content, "/my-courses", [{ label: "Workspace", href: "/dashboard" }, { label: "My courses", href: "/my-courses" }]);
 }
 
+function renderRoadmapJourneyCard(roadmap, owned) {
+  const totalCourses = roadmap.courses?.length || 0;
+  const completedCourses = (roadmap.courses || []).filter(c => (c.progressPercent || 0) >= 100).length;
+  const progressPercent = totalCourses ? Math.round(completedCourses / totalCourses * 100) : 0;
+  const statusLabel = progressPercent === 100 ? 'Completed' : progressPercent > 0 ? 'In progress' : 'Not started';
+  const statusClass = progressPercent === 100 ? 'is-completed' : progressPercent > 0 ? 'is-in-progress' : 'is-not-started';
+  const stageCount = roadmap.stages?.length || 0;
+  const learnerCount = Number(roadmap.learnerCount || 0);
+
+  const stageChips = (roadmap.stages || []).slice(0, 3).map(stage => {
+    const count = stage.courses?.length || 0;
+    const stageDone = count > 0 && stage.courses.every(c => (c.progressPercent || 0) >= 100);
+    return '<div class="milestone-chip' + (stageDone ? ' is-done' : count === 0 ? ' is-empty' : '') + '">' +
+      '<span class="milestone-num">' + stage.number + '</span>' +
+      '<span class="milestone-title">' + escapeHTML(stage.title) + '</span>' +
+      '<span class="milestone-count">' + (count > 0 ? count + (count === 1 ? ' crs' : ' crs') : 'Empty') + '</span>' +
+    '</div>';
+  }).join("");
+  const moreStages = stageCount > 3 ? '<span class="milestone-more">+' + (stageCount - 3) + ' more</span>' : '';
+
+  const deleteAction = owned ? (
+    '<button class="roadmap-icon-button roadmap-card-delete-btn" type="button" data-delete-roadmap-trigger="' + escapeHTML(roadmap.id) + '" data-roadmap-name="' + escapeHTML(roadmap.name) + '" aria-label="Delete ' + escapeHTML(roadmap.name) + '" title="Delete roadmap">' +
+      trashIconSvg(13) +
+    '</button>'
+  ) : '<span class="roadmap-enrolled-label">' + tickIconSvg(12, 2.2) + ' Enrolled</span>';
+
+  const ctaText = totalCourses > 0 ? 'Continue path →' : '＋ Add courses →';
+  const searchText = [roadmap.name, roadmap.ownerName || '', ...(roadmap.stages || []).map(s => s.title)].join(' ').toLowerCase();
+
+  return '<article class="roadmap-card roadmap-journey-card" data-roadmap-card data-tab-type="' + (owned ? 'created' : 'following') + '" data-search-text="' + escapeHTML(searchText) + '">' +
+    '<header class="roadmap-journey-header">' +
+      '<div class="roadmap-journey-badges">' +
+        '<span class="roadmap-visibility-pill ' + (roadmap.visibility === 'public' ? 'is-public' : 'is-private') + '">' +
+          '<span class="visibility-dot" aria-hidden="true"></span>' +
+          '<span>' + (roadmap.visibility === 'public' ? 'Public' : 'Private') + '</span>' +
+        '</span>' +
+        '<span class="roadmap-author-badge">' + (owned ? 'Created by you' : 'By ' + escapeHTML(roadmap.ownerName || 'Learner')) + '</span>' +
+      '</div>' +
+      '<div class="roadmap-journey-actions">' + deleteAction + '</div>' +
+    '</header>' +
+    '<div class="roadmap-journey-body">' +
+      '<h3 class="roadmap-journey-title">' +
+        '<a href="/roadmaps/' + encodeURIComponent(roadmap.id) + '">' + escapeHTML(roadmap.name) + '</a>' +
+      '</h3>' +
+      '<p class="roadmap-journey-meta">' +
+        stageCount + (stageCount === 1 ? ' stage' : ' stages') + ' · ' +
+        totalCourses + (totalCourses === 1 ? ' course' : ' courses') + ' · ' +
+        learnerCount + (learnerCount === 1 ? ' learner' : ' learners') +
+      '</p>' +
+      '<div class="roadmap-journey-progress-wrap" role="progressbar" aria-valuenow="' + progressPercent + '" aria-valuemin="0" aria-valuemax="100" aria-label="' + escapeHTML(roadmap.name) + ' progress: ' + progressPercent + '%">' +
+        '<div class="roadmap-journey-progress-track">' +
+          '<span class="roadmap-journey-progress-fill" style="width: ' + progressPercent + '%;"></span>' +
+        '</div>' +
+        '<div class="roadmap-journey-progress-labels">' +
+          '<span class="progress-pct">' + progressPercent + '% complete</span>' +
+          '<span class="progress-status ' + statusClass + '">' + statusLabel + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="roadmap-milestone-rail" aria-label="Milestone breakdown">' +
+        stageChips + moreStages +
+      '</div>' +
+    '</div>' +
+    '<footer class="roadmap-journey-footer">' +
+      '<a class="button button-primary button-small roadmap-journey-btn" href="/roadmaps/' + encodeURIComponent(roadmap.id) + '">' +
+        '<span>' + ctaText + '</span>' +
+      '</a>' +
+    '</footer>' +
+  '</article>';
+}
+
 function roadmapsPage() {
   const roadmaps = state.dashboard?.roadmaps || [];
   const enrolledRoadmaps = state.dashboard?.enrolledRoadmaps || [];
-  const renderRoadmapCard = (roadmap, owned) => {
-    const completed = roadmap.courses.filter(course => course.progressPercent >= 100).length;
-    const percent = roadmap.courses.length ? Math.round(completed / roadmap.courses.length * 100) : 0;
-    return '<article class="roadmap-card roadmap-list-card"><a class="roadmap-card-link" href="/roadmaps/' + encodeURIComponent(roadmap.id) + '"><span class="roadmap-visibility-pill' + (roadmap.visibility === "public" ? ' is-public' : '') + '">● ' + (roadmap.visibility === "public" ? 'Public' : 'Private') + '</span><h2>' + escapeHTML(roadmap.name) + '</h2><p>' + (owned ? 'Created by you' : 'Shared by ' + escapeHTML(roadmap.ownerName || 'a learner')) + ' · ' + roadmap.stages.length + (roadmap.stages.length === 1 ? ' stage' : ' stages') + ' · ' + roadmap.courses.length + (roadmap.courses.length === 1 ? ' course' : ' courses') + ' · ' + percent + '% complete · ' + Number(roadmap.learnerCount || 0) + (Number(roadmap.learnerCount || 0) === 1 ? ' learner' : ' learners') + '</p></a>' + (owned ? '<button class="button button-quiet button-small" type="button" data-delete-roadmap="' + escapeHTML(roadmap.id) + '">Delete</button>' : '<span class="roadmap-enrolled-label">' + tickIconSvg(12, 2.2) + ' Enrolled</span>') + '</article>';
-  };
-  const roadmapMarkup = roadmaps.map(roadmap => renderRoadmapCard(roadmap, true)).join("");
-  const enrolledMarkup = enrolledRoadmaps.map(roadmap => renderRoadmapCard(roadmap, false)).join("");
-  const content = '<main id="main" class="workspace-page roadmap-index-page">' + appPageIntro("Roadmaps", "Plan what comes next.", "Group courses into stages and follow one learning path at a time.") + '<form class="roadmap-form" id="roadmap-form"><label class="visually-hidden" for="roadmap-name">Roadmap name</label><input id="roadmap-name" name="name" maxlength="100" required placeholder="e.g. Learn AI engineering"><button class="button button-primary" type="submit">Create roadmap</button></form><h2 class="roadmap-list-heading">Created by you</h2><div class="roadmap-list">' + (roadmapMarkup || '<p class="empty-state">No roadmaps yet. Create one or explore the community.</p>') + '</div>' + (enrolledMarkup ? '<h2 class="roadmap-list-heading">Following</h2><div class="roadmap-list">' + enrolledMarkup + '</div>' : '') + '</main>';
+  const totalCount = roadmaps.length + enrolledRoadmaps.length;
+  const activeTab = state.roadmapFilterTab || "all";
+  const searchQuery = state.roadmapSearchQuery || "";
+
+  if (totalCount === 0) {
+    const zeroContent = 
+      '<main id="main" class="workspace-page roadmap-index-page">' +
+        '<div class="roadmap-page-header">' +
+          appPageIntro("Roadmaps", "Plan what comes next.", "Group courses into stages and follow one learning path at a time.") +
+          '<div class="roadmap-header-action">' +
+            '<a class="button button-quiet" href="/community?tab=roadmaps">' + globeIconSvg(14) + '<span>Explore Community</span></a>' +
+          '</div>' +
+        '</div>' +
+        '<section class="empty-state roadmaps-empty-card">' +
+          '<div class="studio-landscape-wrap" aria-hidden="true" style="height: 6.5rem; margin-bottom: -1rem;">' + dashboardLandscapeSvg() + '</div>' +
+          '<h2>Your learning roadmap deck is clear</h2>' +
+          '<p>Group YouTube courses into sequential stages to master complex skills step-by-step.</p>' +
+          '<form class="roadmap-zero-form" id="roadmap-zero-form">' +
+            '<div class="roadmap-input-shell">' +
+              '<span class="roadmap-input-icon">' + mapPinIconSvg(15) + '</span>' +
+              '<label class="visually-hidden" for="roadmap-zero-name">Roadmap name</label>' +
+              '<input id="roadmap-zero-name" name="name" maxlength="100" required placeholder="e.g. Full-Stack AI Engineer, Cloud Architecture…" autocomplete="off">' +
+              '<button class="button button-primary" type="submit">Create roadmap</button>' +
+            '</div>' +
+            '<div class="roadmap-starter-presets">' +
+              '<span class="presets-label">Starter suggestions:</span>' +
+              '<button type="button" class="roadmap-preset-chip" data-roadmap-preset="Full-Stack Web Development">Full-Stack Web Development</button>' +
+              '<button type="button" class="roadmap-preset-chip" data-roadmap-preset="Cloud Infrastructure &amp; DevOps">Cloud Infrastructure &amp; DevOps</button>' +
+              '<button type="button" class="roadmap-preset-chip" data-roadmap-preset="AI &amp; LLM Systems">AI &amp; LLM Systems</button>' +
+              '<button type="button" class="roadmap-preset-chip" data-roadmap-preset="System Architecture">System Architecture</button>' +
+            '</div>' +
+          '</form>' +
+          '<div class="roadmaps-empty-community-bridge">' +
+            '<span>Or explore community learning tracks:</span> ' +
+            '<a class="button button-quiet button-small" href="/community?tab=roadmaps">' + globeIconSvg(14) + '<span>Explore Community Roadmaps</span></a>' +
+          '</div>' +
+        '</section>' +
+      '</main>';
+    return appShell(zeroContent, "/roadmaps", [{ label: "Workspace", href: "/dashboard" }, { label: "Roadmaps", href: "/roadmaps" }]);
+  }
+
+  const creatorDeck = 
+    '<section class="roadmap-creator-deck">' +
+      '<div class="roadmap-creator-head">' +
+        '<div class="roadmap-creator-lead">' +
+          '<span class="roadmap-creator-badge">' + mapPinIconSvg(14) + '</span>' +
+          '<strong>Start a new learning roadmap</strong>' +
+        '</div>' +
+        '<span class="roadmap-creator-hint">Group courses into milestones and master skills in sequence</span>' +
+      '</div>' +
+      '<form class="roadmap-creator-form" id="roadmap-form">' +
+        '<div class="roadmap-input-shell">' +
+          '<label class="visually-hidden" for="roadmap-name">Roadmap name</label>' +
+          '<input id="roadmap-name" name="name" maxlength="100" required placeholder="Name your roadmap (e.g. Distributed Systems, Rust Mastery)…" autocomplete="off">' +
+          '<button class="button button-primary" type="submit">＋ Create path</button>' +
+        '</div>' +
+      '</form>' +
+    '</section>';
+
+  const toolbar = 
+    '<div class="roadmap-toolbar">' +
+      '<div class="roadmap-tabs" role="tablist" aria-label="Roadmap filter">' +
+        '<button type="button" class="roadmap-tab' + (activeTab === "all" ? ' is-active' : '') + '" data-roadmap-tab="all" role="tab" aria-selected="' + (activeTab === "all") + '">' +
+          'All roadmaps <span class="tab-count">(' + totalCount + ')</span>' +
+        '</button>' +
+        '<button type="button" class="roadmap-tab' + (activeTab === "created" ? ' is-active' : '') + '" data-roadmap-tab="created" role="tab" aria-selected="' + (activeTab === "created") + '">' +
+          'Created by you <span class="tab-count">(' + roadmaps.length + ')</span>' +
+        '</button>' +
+        (enrolledRoadmaps.length > 0 ? (
+          '<button type="button" class="roadmap-tab' + (activeTab === "following" ? ' is-active' : '') + '" data-roadmap-tab="following" role="tab" aria-selected="' + (activeTab === "following") + '">' +
+            'Following <span class="tab-count">(' + enrolledRoadmaps.length + ')</span>' +
+          '</button>'
+        ) : '') +
+      '</div>' +
+      '<div class="roadmap-search-wrap">' +
+        '<label class="visually-hidden" for="roadmap-search">Search roadmaps</label>' +
+        '<input type="search" id="roadmap-search" class="roadmap-search-input" data-roadmap-search placeholder="Search roadmaps by title or creator…" autocomplete="off" value="' + escapeHTML(searchQuery) + '">' +
+      '</div>' +
+    '</div>';
+
+  const cards = roadmaps.map(r => renderRoadmapJourneyCard(r, true))
+    .concat(enrolledRoadmaps.map(r => renderRoadmapJourneyCard(r, false)))
+    .join("");
+
+  const grid = '<div class="roadmap-journey-grid" data-roadmap-grid>' + cards + '</div>';
+  const noResults = '<div class="empty-state roadmaps-no-results" hidden><p>No roadmaps match your search or filter.</p></div>';
+
+  const deleteDialog = 
+    '<dialog id="roadmap-delete-index-dialog" class="roadmap-delete-stage-dialog" aria-labelledby="delete-roadmap-dialog-title">' +
+      '<form id="roadmap-delete-index-form" method="dialog">' +
+        '<div class="dialog-header">' +
+          '<h3 id="delete-roadmap-dialog-title">Delete Roadmap</h3>' +
+          '<button type="button" class="icon-button dialog-close" data-close-delete-roadmap-dialog aria-label="Close dialog">✕</button>' +
+        '</div>' +
+        '<input type="hidden" name="deleteRoadmapId" id="delete-roadmap-id-input">' +
+        '<div class="roadmap-dialog-body">' +
+          '<p id="delete-roadmap-prompt" class="roadmap-delete-prompt">Are you sure you want to delete <strong id="delete-roadmap-name-prompt"></strong>? Its stages will be removed, but your courses will remain safe on your shelf.</p>' +
+        '</div>' +
+        '<div class="dialog-actions">' +
+          '<button type="button" class="button button-quiet" data-close-delete-roadmap-dialog>Cancel</button>' +
+          '<button type="submit" class="button button-danger">Delete Roadmap</button>' +
+        '</div>' +
+      '</form>' +
+    '</dialog>';
+
+  const content = 
+    '<main id="main" class="workspace-page roadmap-index-page">' +
+      '<div class="roadmap-page-header">' +
+        appPageIntro("Roadmaps", "Plan what comes next.", "Group courses into stages and follow one learning path at a time.") +
+        '<div class="roadmap-header-action">' +
+          '<a class="button button-quiet" href="/community?tab=roadmaps">' + globeIconSvg(14) + '<span>Explore Community</span></a>' +
+        '</div>' +
+      '</div>' +
+      creatorDeck +
+      toolbar +
+      grid +
+      noResults +
+      deleteDialog +
+    '</main>';
+
   return appShell(content, "/roadmaps", [{ label: "Workspace", href: "/dashboard" }, { label: "Roadmaps", href: "/roadmaps" }]);
 }
 
@@ -3764,23 +3946,101 @@ function bindInteractions() {
     finally { state.placementBusy = false; }
   });
   document.querySelector("[data-placement-retry]")?.addEventListener("click", loadPlacementRoute);
-  document.getElementById("roadmap-form")?.addEventListener("submit", async event => {
+  const handleRoadmapCreate = async event => {
     event.preventDefault();
-    const name = new FormData(event.currentTarget).get("name");
+    const name = new FormData(event.currentTarget).get("name")?.trim();
+    if (!name) return;
     try {
       const result = await api("/api/roadmaps", { method: "POST", body: jsonBody({ name }) });
       state.dashboard = await api("/api/dashboard");
       updateRoadmapInState(result.roadmap);
       navigateTo("/roadmaps/" + encodeURIComponent(result.roadmap.id));
     } catch (error) { showToast(error.message); }
+  };
+  document.getElementById("roadmap-form")?.addEventListener("submit", handleRoadmapCreate);
+  document.getElementById("roadmap-zero-form")?.addEventListener("submit", handleRoadmapCreate);
+
+  document.querySelectorAll("[data-roadmap-preset]").forEach(chip => {
+    chip.addEventListener("click", () => {
+      const input = document.getElementById("roadmap-zero-name") || document.getElementById("roadmap-name");
+      if (input) {
+        input.value = chip.dataset.roadmapPreset;
+        input.focus();
+        const btn = input.form?.querySelector('button[type="submit"]');
+        btn?.focus();
+      }
+    });
   });
-  document.querySelectorAll("[data-delete-roadmap]").forEach(button => button.addEventListener("click", async event => {
+
+  function applyRoadmapFilter() {
+    const tab = state.roadmapFilterTab || "all";
+    const query = (state.roadmapSearchQuery || "").toLowerCase();
+    const cards = document.querySelectorAll("[data-roadmap-card]");
+    let visibleCount = 0;
+    cards.forEach(card => {
+      const matchesTab = tab === "all" || card.dataset.tabType === tab;
+      const matchesQuery = !query || card.dataset.searchText.includes(query);
+      const visible = matchesTab && matchesQuery;
+      card.hidden = !visible;
+      if (visible) visibleCount++;
+    });
+    document.querySelectorAll("[data-roadmap-tab]").forEach(btn => {
+      const active = btn.dataset.roadmapTab === tab;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", active);
+    });
+    const noResults = document.querySelector(".roadmaps-no-results");
+    if (noResults) noResults.hidden = visibleCount > 0;
+  }
+
+  document.querySelectorAll("[data-roadmap-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.roadmapFilterTab = btn.dataset.roadmapTab;
+      applyRoadmapFilter();
+    });
+  });
+
+  document.querySelector("[data-roadmap-search]")?.addEventListener("input", event => {
+    state.roadmapSearchQuery = event.target.value.toLowerCase().trim();
+    applyRoadmapFilter();
+  });
+
+  if (state.roadmapFilterTab && state.roadmapFilterTab !== "all" || state.roadmapSearchQuery) {
+    applyRoadmapFilter();
+  }
+
+  const deleteRoadmapDialog = document.getElementById("roadmap-delete-index-dialog");
+  document.querySelectorAll("[data-delete-roadmap-trigger]").forEach(btn => {
+    btn.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const id = btn.dataset.deleteRoadmapTrigger;
+      const name = btn.dataset.roadmapName;
+      const idInput = document.getElementById("delete-roadmap-id-input");
+      const namePrompt = document.getElementById("delete-roadmap-name-prompt");
+      if (idInput) idInput.value = id;
+      if (namePrompt) namePrompt.textContent = name;
+      deleteRoadmapDialog?.showModal();
+      deleteRoadmapDialog?.querySelector(".button-quiet")?.focus();
+    });
+  });
+
+  document.querySelectorAll("[data-close-delete-roadmap-dialog]").forEach(btn => {
+    btn.addEventListener("click", () => deleteRoadmapDialog?.close());
+  });
+
+  document.getElementById("roadmap-delete-index-form")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const id = document.getElementById("delete-roadmap-id-input")?.value;
+    if (!id) return;
+    deleteRoadmapDialog?.close();
     try {
-      await api("/api/roadmaps/" + encodeURIComponent(event.currentTarget.dataset.deleteRoadmap), { method: "DELETE" });
+      await api("/api/roadmaps/" + encodeURIComponent(id), { method: "DELETE" });
       state.dashboard = await api("/api/dashboard");
+      showToast("Roadmap deleted");
       render();
     } catch (error) { showToast(error.message); }
-  }));
+  });
   const buildForm = document.getElementById("build-course-form");
   buildForm?.querySelector('[name="minutesPerDay"]')?.addEventListener("change", () => {
     buildForm.dataset.paceChanged = "true";
