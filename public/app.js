@@ -86,6 +86,9 @@ const capIconSvg = (size = 14, strokeWidth = 2, cls = "roadmap-icon-svg") =>
 const sproutIconSvg = (size = 15, strokeWidth = 2, cls = "roadmap-icon-svg") =>
   '<svg class="' + cls + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + strokeWidth + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-13"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>';
 
+const sparkleIconSvg = (size = 14, cls = "settings-icon-svg") =>
+  '<svg class="' + cls + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>';
+
 function heroLandscapeSvg() {
   return '<div class="hero-landscape-wrap" aria-hidden="true">' +
     '<svg class="hero-landscape-svg" viewBox="0 0 1440 480" fill="none" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">' +
@@ -1786,18 +1789,218 @@ function settingsPage() {
   const dailyMinutes = Number(account.dailyMinutes) || 30;
   const dailyChoices = [15, 30, 45, 60, 90];
   const customPace = !dailyChoices.includes(dailyMinutes);
-  const emailNotice = emailStatus === "verified" ? '<p class="notice">Email verified. Account messages can now reach you.</p>' : emailStatus === "expired" ? '<p class="notice">That verification link expired. Request a new one below.</p>' : '';
+
+  // Weekly cadence projection calculations
+  const weeklyHours = ((dailyMinutes * 7) / 60).toFixed(1);
+  let tierName = "Steady Momentum";
+  let tierSub = "~7–10 lessons / week";
+  if (dailyMinutes < 30) {
+    tierName = "Gentle Pace";
+    tierSub = "~3–5 lessons / week";
+  } else if (dailyMinutes <= 45) {
+    tierName = "Steady Momentum";
+    tierSub = "~7–10 lessons / week";
+  } else if (dailyMinutes <= 75) {
+    tierName = "Accelerated Track";
+    tierSub = "~12–15 lessons / week";
+  } else {
+    tierName = "Intense Sprint";
+    tierSub = "~18+ lessons / week";
+  }
+
+  // Anchor Navigation
+  const anchorNav = '<nav class="settings-anchor-nav" role="navigation" aria-label="Settings section anchors">' +
+    '<a class="settings-anchor-pill" href="#section-cadence">⏱ Study Cadence</a>' +
+    '<a class="settings-anchor-pill" href="#section-quota">📊 Quota & Plan</a>' +
+    '<a class="settings-anchor-pill" href="#section-notifications">🔔 Notifications</a>' +
+    '<a class="settings-anchor-pill" href="#section-account">🛡 Account Profile</a>' +
+    '<a class="settings-anchor-pill" href="#section-diagnostics">🔌 Diagnostics</a>' +
+  '</nav>';
+
+  // Tier 1 - Card A: Daily Learning Pace
+  const paceOptions = dailyChoices.map(minutes =>
+    '<label class="pace-choice' + (dailyMinutes === minutes ? ' is-selected' : '') + '">' +
+      '<input type="radio" name="minutesPerDay" value="' + minutes + '"' + (dailyMinutes === minutes ? ' checked' : '') + '>' +
+      '<span>' + minutes + ' min</span>' +
+    '</label>'
+  ).join("");
+
+  const paceMarkup = '<section class="settings-card settings-span-7" id="section-cadence">' +
+    '<div class="settings-card-head">' +
+      '<span class="settings-card-kicker">STUDY CADENCE</span>' +
+      '<h2>Daily learning time</h2>' +
+      '<p>Every course without its own pace follows this setting. Study plans and milestones adjust automatically.</p>' +
+    '</div>' +
+    '<form id="daily-pace-form" class="daily-pace-card-inner" data-current-minutes="' + dailyMinutes + '">' +
+      '<div class="cadence-weekly-projection" id="cadence-weekly-projection" aria-live="polite">' +
+        '<div class="projection-metric">' +
+          '<strong class="projection-hours" id="projection-hours">' + weeklyHours + ' hrs / week</strong>' +
+          '<span class="projection-sub">Estimated commitment</span>' +
+        '</div>' +
+        '<div class="projection-divider" aria-hidden="true"></div>' +
+        '<div class="projection-tier">' +
+          '<span class="projection-tier-name" id="projection-tier-name">' + tierName + '</span>' +
+          '<span class="projection-tier-sub" id="projection-tier-sub">' + tierSub + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="pace-choice-list" role="radiogroup" aria-label="Minutes per day choices">' +
+        '<label class="pace-choice' + (customPace ? ' is-selected' : '') + '">' +
+          '<input type="radio" name="minutesPerDay" value="custom"' + (customPace ? ' checked' : '') + '>' +
+          '<span>Custom</span>' +
+        '</label>' +
+        paceOptions +
+      '</div>' +
+      '<div class="custom-pace-field"' + (customPace ? '' : ' hidden') + '>' +
+        '<label for="custom-daily-minutes"><strong>Custom minutes / day</strong><span>(5 to 480 min)</span></label>' +
+        '<input id="custom-daily-minutes" name="customMinutes" type="number" min="5" max="480" step="1" value="' + dailyMinutes + '"' + (customPace ? '' : ' disabled') + '>' +
+      '</div>' +
+      '<div class="daily-pace-save-row">' +
+        '<span class="daily-pace-current-hint">Configured: <strong>' + dailyMinutes + ' min / day</strong></span>' +
+        '<button class="button button-primary" id="save-daily-pace" type="submit" disabled>Save changes</button>' +
+      '</div>' +
+    '</form>' +
+  '</section>';
+
+  // Tier 1 - Card B: Studio Quota & Plan
   const usage = data?.buildUsage;
-  const usageLabel = usage ? '<p>Builds: ' + usage.buildsUsed + ' / ' + usage.buildsLimit + ' · Video hours: ' + usage.videoHoursUsed + ' / ' + usage.videoHoursLimit + ' in the last 30 days · Maximum per course: ' + usage.perCourseHoursLimit + ' hours</p>' : '';
-  const paceOptions = dailyChoices.map(minutes => '<label class="pace-choice' + (dailyMinutes === minutes ? ' is-selected' : '') + '"><input type="radio" name="minutesPerDay" value="' + minutes + '"' + (dailyMinutes === minutes ? ' checked' : '') + '><span>' + minutes + ' min</span></label>').join("");
-  const paceMarkup = '<section class="settings-section"><div class="settings-section-heading"><h2>Daily learning time</h2><p>Every course without its own pace follows this setting. Change it any time and your plans update.</p></div><form id="daily-pace-form" class="daily-pace-card" data-current-minutes="' + dailyMinutes + '"><div class="daily-pace-card-heading"><strong>How much time do you have each day?</strong><span>Now: ' + dailyMinutes + ' min a day</span></div><div class="pace-choice-list"><label class="pace-choice' + (customPace ? ' is-selected' : '') + '"><input type="radio" name="minutesPerDay" value="custom"' + (customPace ? ' checked' : '') + '><span>Custom</span></label>' + paceOptions + '</div><label class="custom-pace-field"' + (customPace ? '' : ' hidden') + ' for="custom-daily-minutes">Minutes a day <span><input id="custom-daily-minutes" name="customMinutes" type="number" min="5" max="480" step="1" value="' + dailyMinutes + '"' + (customPace ? '' : ' disabled') + '> 5 to 480 minutes</span></label><div class="daily-pace-save-row"><button class="button button-primary" id="save-daily-pace" type="submit" disabled>Save changes</button></div></form></section>';
-  const emailMarkup = '<section class="settings-section"><div class="settings-section-heading"><h2>Email</h2><p>Choose whether to receive occasional product updates.</p></div><article class="settings-preference-card"><div><strong>Announcements and product news</strong><p>A few emails at most, about new features and changes.</p><small>Account and security messages are always sent.</small></div><label class="setting-switch"><span class="visually-hidden">Receive announcements and product news</span><input id="email-announcements" type="checkbox"' + (account.emailAnnouncements !== false ? ' checked' : '') + '><span class="setting-switch-track"></span></label></article></section>';
-  const accessMarkup = '<section class="settings-section"><div class="settings-section-heading"><h2>Plan</h2></div><article class="settings-preference-card settings-plan-card"><div><strong>Free access</strong><p>All learner features are available without a subscription or payment method.</p>' + usageLabel + '</div><a class="button button-quiet" href="/pricing">Free access details</a></article></section>';
-  const billingMarkup = '<section class="settings-section"><div class="settings-section-heading"><h2>Billing history</h2><p>CourseIt is free. There are no payments or invoices on this account.</p></div><article class="settings-preference-card"><span>No payments yet.</span></article></section>';
-  const operatorMarkup = '<section class="settings-section"><div class="settings-section-heading"><h2>Operator & Service Diagnostics</h2><p>Provider credentials and transcription service health.</p></div><div class="integration-grid" id="integration-list"><p>Loading provider status…</p></div></section>';
-  const accountMarkup = '<section class="settings-section"><div class="settings-section-heading"><h2>Account</h2></div><article class="settings-preference-card settings-account-card"><div><strong>' + escapeHTML(account.displayName || "Learner") + '</strong><p>' + (account.email ? escapeHTML(account.email) : 'No email address on this account.') + (account.emailVerified ? ' · verified' : account.email ? ' · not verified' : '') + '</p>' + emailNotice + '<small>Sign-in provider: ' + escapeHTML(account.authMode || "OAuth") + '</small></div><div class="settings-actions"><a class="button button-quiet" href="/api/account/export">Download my data</a><button class="button button-quiet" type="button" data-delete-account>Delete my account</button></div></article></section>';
+  let quotaContent = '';
+  if (usage) {
+    const buildsUsed = Number(usage.buildsUsed) || 0;
+    const buildsLimit = Number(usage.buildsLimit) || 5;
+    const videoHoursUsed = Number(usage.videoHoursUsed) || 0;
+    const videoHoursLimit = Number(usage.videoHoursLimit) || 30;
+    const videoPct = Math.min(100, Math.round((videoHoursUsed / videoHoursLimit) * 100));
+
+    let pipsHtml = '';
+    const maxPips = Math.min(buildsLimit, 10);
+    for (let i = 1; i <= maxPips; i++) {
+      pipsHtml += '<span class="usage-build-pip' + (i <= buildsUsed ? ' is-used' : '') + '"></span>';
+    }
+
+    quotaContent = '<div class="quota-meters-wrap">' +
+      '<div class="quota-meter-item">' +
+        '<div class="quota-meter-header">' +
+          '<span>Video processed (rolling 30 days)</span>' +
+          '<strong>' + videoHoursUsed + 'h <span class="usage-value-limit">/ ' + videoHoursLimit + 'h</span></strong>' +
+        '</div>' +
+        '<div class="usage-progress-bar" role="progressbar" aria-valuenow="' + videoHoursUsed + '" aria-valuemin="0" aria-valuemax="' + videoHoursLimit + '" aria-label="Video hours processed">' +
+          '<span class="usage-progress-fill" style="width: ' + videoPct + '%;"></span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="quota-meter-item">' +
+        '<div class="quota-meter-header">' +
+          '<span>Monthly AI course builds</span>' +
+          '<strong>' + buildsUsed + ' <span class="usage-value-limit">/ ' + buildsLimit + ' used</span></strong>' +
+        '</div>' +
+        '<div class="usage-build-pips" aria-label="' + buildsUsed + ' of ' + buildsLimit + ' builds used">' + pipsHtml + '</div>' +
+      '</div>' +
+      '<div class="quota-foot-note">' +
+        '<small>Max per course: <strong>' + (usage.perCourseHoursLimit || 10) + ' hours</strong> · 30-day fair-use window</small>' +
+      '</div>' +
+    '</div>';
+  } else {
+    quotaContent = '<p class="empty-state">Usage telemetry will appear once your first course build completes.</p>';
+  }
+
+  const accessMarkup = '<section class="settings-card settings-plan-card settings-span-5" id="section-quota">' +
+    '<div class="settings-card-head">' +
+      '<span class="settings-card-kicker">STUDIO QUOTA</span>' +
+      '<h2>Fair-Use Plan</h2>' +
+      '<p>Generous quotas for local course generation and transcript ingestion.</p>' +
+    '</div>' +
+    '<div class="plan-guarantee-pill">' +
+      '<span class="plan-badge-icon">' + sparkleIconSvg(14) + '</span>' +
+      '<span>100% Free & Open Access · Zero Billing</span>' +
+    '</div>' +
+    quotaContent +
+    '<div class="plan-footer-note">' +
+      '<small>CourseIt is free software. No payments, invoices, or subscriptions required.</small>' +
+    '</div>' +
+  '</section>';
+
+  // Tier 2 - Card C: Email & Notifications
+  const emailNotice = emailStatus === "verified"
+    ? '<div class="settings-notice notice-success">Email verified. Account messages can now reach you.</div>'
+    : emailStatus === "expired"
+      ? '<div class="settings-notice notice-warning">Verification link expired. Request a new one below.</div>'
+      : '';
+
+  const emailMarkup = '<section class="settings-card settings-email-card settings-span-6" id="section-notifications">' +
+    '<div class="settings-card-head">' +
+      '<span class="settings-card-kicker">COMMUNICATION</span>' +
+      '<h2>Email & Notifications</h2>' +
+      '<p>Manage email preferences and account alerts.</p>' +
+    '</div>' +
+    emailNotice +
+    '<div class="settings-pref-row">' +
+      '<div class="settings-pref-info">' +
+        '<strong>Product announcements & feature news</strong>' +
+        '<p>Occasional notes about new synthesis models and study tools.</p>' +
+        '<small>Critical account and security notices are always delivered.</small>' +
+      '</div>' +
+      '<label class="setting-switch" for="email-announcements">' +
+        '<span class="visually-hidden">Receive announcements and product news</span>' +
+        '<input id="email-announcements" type="checkbox" role="switch" aria-checked="' + (account.emailAnnouncements !== false) + '"' + (account.emailAnnouncements !== false ? ' checked' : '') + '>' +
+        '<span class="setting-switch-track"><span class="setting-switch-thumb"></span></span>' +
+      '</label>' +
+    '</div>' +
+    '<div class="settings-verification-bar">' +
+      '<span class="verification-status-pill ' + (account.emailVerified ? 'is-verified' : 'is-unverified') + '">' +
+        (account.emailVerified ? '● Verified email' : '○ Unverified email') +
+      '</span>' +
+      (!account.emailVerified && account.email ? '<button class="button button-quiet button-sm" type="button" data-resend-verification>Resend verification link</button>' : '') +
+    '</div>' +
+  '</section>';
+
+  // Tier 2 - Card D: Account Profile & Security
+  const monogram = (account.displayName || account.email || "Learner").trim().charAt(0).toUpperCase();
+  const accountMarkup = '<section class="settings-card settings-account-card settings-span-6" id="section-account">' +
+    '<div class="settings-card-head">' +
+      '<span class="settings-card-kicker">SECURITY</span>' +
+      '<h2>Account Profile</h2>' +
+      '<p>Manage identity, data sovereignty, and session security.</p>' +
+    '</div>' +
+    '<div class="settings-profile-row">' +
+      '<div class="settings-avatar">' + escapeHTML(monogram) + '</div>' +
+      '<div class="settings-profile-info">' +
+        '<strong>' + escapeHTML(account.displayName || "Learner") + '</strong>' +
+        '<p>' + (account.email ? escapeHTML(account.email) : 'No email address on this account.') + '</p>' +
+        '<small>Sign-in provider: <strong>' + escapeHTML(account.authMode || "Local") + '</strong></small>' +
+      '</div>' +
+    '</div>' +
+    '<div class="settings-actions">' +
+      '<a class="button button-quiet" href="/api/account/export">Download my data</a>' +
+      '<button class="button button-quiet" type="button" data-logout>Sign out</button>' +
+      '<button class="button button-quiet button-danger-quiet" type="button" data-delete-account>Delete my account</button>' +
+    '</div>' +
+  '</section>';
+
+  // Tier 3 - Card E: Operator & Service Diagnostics (Span 12)
+  const operatorMarkup = '<section class="settings-card settings-span-12" id="section-diagnostics">' +
+    '<div class="settings-card-head">' +
+      '<span class="settings-card-kicker">SYSTEM HEALTH</span>' +
+      '<h2>Operator & Service Diagnostics</h2>' +
+      '<p>Environment configuration status for AI synthesis, video transcripts, web search, and authentication.</p>' +
+    '</div>' +
+    '<div class="integration-matrix-wrap" id="integration-list"><p class="integration-loading">Loading service configuration…</p></div>' +
+  '</section>';
+
+  // Deletion Dialog
   const deleteDialog = '<dialog id="delete-account-dialog" class="settings-delete-dialog"><form id="delete-account-form"><p class="eyebrow">ACCOUNT</p><h2>Delete your account?</h2><p>This permanently removes your account, courses you built, progress, notes, and roadmaps.</p><label for="delete-reason">Why are you leaving?</label><select id="delete-reason" name="reasonCode" required><option value="">Choose a reason</option><option value="not_using">I’m not using CourseIt</option><option value="found_alternative">I found another learning tool</option><option value="technical_issues">I had technical problems</option><option value="privacy">I have privacy concerns</option><option value="too_many_emails">I don’t want these emails</option><option value="other">Other reason</option></select><small>Your reason is stored without your account identity to help improve the service.</small><label class="delete-confirm-check"><input type="checkbox" name="confirmDelete" required><span>I understand this cannot be undone.</span></label><div class="settings-actions"><button class="button button-quiet" type="button" data-close-delete>Cancel</button><button class="button button-danger" type="submit">Delete account and data</button></div></form></dialog>';
-  const content = '<main id="main" class="workspace-page settings-page">' + appPageIntro("Settings", 'Learn at <em>your pace.</em>', "Manage your daily time, email preferences, and account.") + paceMarkup + emailMarkup + accessMarkup + billingMarkup + operatorMarkup + accountMarkup + '<button class="button button-quiet settings-signout" type="button" data-logout>Sign out</button>' + deleteDialog + '</main>';
+
+  const content = '<main id="main" class="workspace-page settings-page">' +
+    appPageIntro("Settings", 'Learn at <em>your pace.</em>', "Manage your daily learning pace, studio fair-use quota, and service health.") +
+    anchorNav +
+    '<div class="settings-bento-grid">' +
+      paceMarkup +
+      accessMarkup +
+      emailMarkup +
+      accountMarkup +
+      operatorMarkup +
+    '</div>' +
+    deleteDialog +
+  '</main>';
+
   return appShell(content, "/settings", [{ label: "Workspace", href: "/dashboard" }, { label: "Settings", href: "/settings" }]);
 }
 
@@ -3267,6 +3470,31 @@ function bindInteractions() {
       location.assign("/");
     } catch (error) { showToast(error.message); button.disabled = false; }
   });
+  const updateCadenceProjection = minutes => {
+    const weeklyHours = ((minutes * 7) / 60).toFixed(1);
+    let tierName = "Steady Momentum";
+    let tierSub = "~7–10 lessons / week";
+    if (minutes < 30) {
+      tierName = "Gentle Pace";
+      tierSub = "~3–5 lessons / week";
+    } else if (minutes <= 45) {
+      tierName = "Steady Momentum";
+      tierSub = "~7–10 lessons / week";
+    } else if (minutes <= 75) {
+      tierName = "Accelerated Track";
+      tierSub = "~12–15 lessons / week";
+    } else {
+      tierName = "Intense Sprint";
+      tierSub = "~18+ lessons / week";
+    }
+    const hoursEl = document.getElementById("projection-hours");
+    const nameEl = document.getElementById("projection-tier-name");
+    const subEl = document.getElementById("projection-tier-sub");
+    if (hoursEl) hoursEl.textContent = weeklyHours + " hrs / week";
+    if (nameEl) nameEl.textContent = tierName;
+    if (subEl) subEl.textContent = tierSub;
+  };
+
   document.getElementById("daily-pace-form")?.addEventListener("change", event => {
     const form = event.currentTarget;
     const selected = form.querySelector('input[name="minutesPerDay"]:checked');
@@ -3276,10 +3504,16 @@ function bindInteractions() {
     customField.hidden = !custom;
     customInput.disabled = !custom;
     form.querySelectorAll(".pace-choice").forEach(label => label.classList.toggle("is-selected", Boolean(label.querySelector("input")?.checked)));
+    const minutes = custom ? Number(customInput?.value || 30) : Number(selected?.value || 30);
+    updateCadenceProjection(minutes);
     const save = document.getElementById("save-daily-pace");
     if (save) save.disabled = false;
   });
-  document.querySelector('#daily-pace-form [name="customMinutes"]')?.addEventListener("input", () => {
+  document.querySelector('#daily-pace-form [name="customMinutes"]')?.addEventListener("input", event => {
+    const val = Number(event.currentTarget.value);
+    if (Number.isInteger(val) && val >= 5 && val <= 480) {
+      updateCadenceProjection(val);
+    }
     const save = document.getElementById("save-daily-pace");
     if (save) save.disabled = false;
   });
@@ -3313,6 +3547,19 @@ function bindInteractions() {
       control.checked = !checked;
       showToast(error.message);
     } finally { control.disabled = false; }
+  });
+  document.querySelector("[data-resend-verification]")?.addEventListener("click", async event => {
+    const btn = event.currentTarget;
+    btn.disabled = true;
+    try {
+      const email = state.dashboard?.account?.email || state.session?.email;
+      if (!email) throw new Error("No email linked to this account.");
+      await api("/api/account/email", { method: "POST", body: jsonBody({ email }) });
+      showToast("Verification link sent! Check your email inbox.");
+    } catch (err) {
+      showToast(err.message);
+      btn.disabled = false;
+    }
   });
   document.querySelectorAll(".day-tab").forEach(button => button.addEventListener("click", () => {
     state.day = Number(button.dataset.day);
@@ -4133,8 +4380,35 @@ function bindInteractions() {
   });
   const integrationList = document.getElementById("integration-list");
   if (integrationList) api("/api/integrations").then(data => {
-    integrationList.innerHTML = data.integrations.map(item => '<article class="integration-card"><strong>' + escapeHTML(item.name) + '</strong><span>' + (item.configured ? 'Connected from server environment.' : (item.required ? 'Required for course generation.' : 'Optional feature.')) + '</span><small>' + (item.configured ? 'Configured' : 'Missing environment values') + '</small></article>').join("");
-  }).catch(error => { integrationList.textContent = error.message; });
+    const items = data.integrations || [];
+    const getCat = id => {
+      if (id === "nvidia") return "AI Synthesis";
+      if (id === "youtube" || id === "supadata") return "Transcripts & Video";
+      if (id === "tavily") return "Search & Reading";
+      return "Auth & Delivery";
+    };
+    const cats = ["AI Synthesis", "Transcripts & Video", "Search & Reading", "Auth & Delivery"];
+    const cols = cats.map(cat => {
+      const catItems = items.filter(it => getCat(it.id) === cat);
+      const cards = catItems.map(item => {
+        const statusClass = item.configured ? "is-active" : item.required ? "is-missing" : "is-optional";
+        const statusText = item.configured ? "Configured" : item.required ? "Required" : "Optional";
+        const statusDetail = item.configured ? "Active from server .env" : item.required ? "Required for video synthesis" : "Optional supplementary tool";
+        return '<article class="integration-card-item ' + statusClass + '">' +
+          '<div class="integration-card-main">' +
+            '<strong>' + escapeHTML(item.name) + '</strong>' +
+            '<p>' + statusDetail + '</p>' +
+          '</div>' +
+          '<span class="integration-status-pill ' + statusClass + '"><span class="status-dot ' + statusClass + '"></span>' + statusText + '</span>' +
+        '</article>';
+      }).join("");
+      return '<div class="integration-cat-col">' +
+        '<h3 class="integration-cat-title">' + cat + '</h3>' +
+        '<div class="integration-cat-list">' + cards + '</div>' +
+      '</div>';
+    }).join("");
+    integrationList.innerHTML = '<div class="integration-cat-grid">' + cols + '</div>';
+  }).catch(error => { integrationList.innerHTML = '<p class="empty-state integration-error">' + escapeHTML(error.message) + '</p>'; });
   document.querySelectorAll(".inbox-step-details").forEach(details => {
     details.addEventListener("toggle", () => {
       const jobId = details.dataset.jobId;
