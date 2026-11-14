@@ -7,11 +7,11 @@ import {
   createNote, createRoadmap,
   applyPlacementAttempt, createPlacementAttempt, getLatestPlacementAttempt, getPlacementAttempt, getPlacementSource,
   savePlacementAnswer,
-  consumeEmailVerification, dashboard, db, deleteAccount, deleteNote, deleteRoadmap, deleteSession, exportAccountData, getBuildUsage,
+  consumeEmailVerification, dashboard, db, deleteAccount, deleteCourse, deleteNote, deleteRoadmap, deleteSession, exportAccountData, getBuildUsage,
   enroll, enrollRoadmap, getCourse, getJob, getLesson, getProgress, getRoadmap,
   hasActiveBuilds, listAllNotes, listCommunityRoadmaps, listCourses, listEnrolledRoadmaps, listJobs, listNotes, listRoadmaps,
   saveEmailVerification, savePlan, saveProgress, saveLessonActivity,
-  saveQuizAttempt, setCourseVisibility, setCourseCommunity, setPendingEmail, setRoadmapStages, setRoadmapVisibility, updateAccountPreferences
+  saveQuizAttempt, setCourseVisibility, setCourseCommunity, setPendingEmail, setRoadmapStages, setRoadmapVisibility, unenrollCourse, updateAccountPreferences
 } from "./src/db.mjs";
 import { clearedSessionCookie, sessionCookie, sessionForRequest, startDemoSession } from "./src/auth.mjs";
 import { safeReturnTo, startOAuth, finishOAuth } from "./src/oauth.mjs";
@@ -228,6 +228,16 @@ async function handleApi(request, response, url, session) {
     const body = await readJson(request);
     const course = setCourseCommunity(account.id, parts[2], Boolean(body.inCommunity));
     return course ? sendJson(response, 200, { course }) : sendJson(response, 404, { error: "Only a course you built can be updated." });
+  }
+  if (method === "DELETE" && parts.length === 3 && parts[1] === "courses") {
+    if (!account) return authRequired(response);
+    const success = deleteCourse(account.id, parts[2]);
+    return success ? sendJson(response, 200, { ok: true, slug: parts[2] }) : sendJson(response, 404, { error: "Course not found or cannot be deleted." });
+  }
+  if (method === "DELETE" && parts.length === 4 && parts[1] === "courses" && parts[3] === "enroll") {
+    if (!account) return authRequired(response);
+    const success = unenrollCourse(account.id, parts[2]);
+    return success ? sendJson(response, 200, { ok: true, unenrolled: true }) : sendJson(response, 404, { error: "Enrollment not found." });
   }
   if (method === "POST" && url.pathname === "/api/courses") {
     if (!account) return authRequired(response);

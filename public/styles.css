@@ -2163,6 +2163,8 @@ html[data-theme="dark"] .cadence-status-pill.is-pending {
 .menu-popover { position: absolute; right: 0; top: calc(100% + var(--space-2)); min-width: 14rem; padding: var(--space-2); border: 0; border-radius: var(--radius-lg); background: var(--color-white); box-shadow: 0 8px 24px var(--color-shadow-raised); z-index: var(--z-dropdown); display: grid; gap: var(--space-1); }
 .menu-popover button, .menu-popover a { padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-md); background: transparent; text-align: left; text-decoration: none; color: var(--color-ink); font-size: var(--text-sm); font-weight: 500; transition: background-color var(--dur-micro) var(--ease-out); }
 .menu-popover button:hover, .menu-popover a:hover { background: var(--color-paper-2); }
+.menu-popover button.menu-item-danger { color: var(--color-danger); }
+.menu-popover button.menu-item-danger:hover { background: var(--color-danger-soft); color: var(--color-danger); }
 
 /* Placement Banner Card */
 .placement-banner-card { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-6); padding: var(--space-4) var(--space-6); border: 1px solid var(--color-rule); border-radius: var(--radius-xl); background: var(--color-white); color: var(--color-ink); box-shadow: 0 2px 10px var(--color-shadow); transition: border-color var(--dur-micro) var(--ease-out); }

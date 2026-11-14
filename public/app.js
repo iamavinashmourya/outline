@@ -793,12 +793,8 @@ function dashboardPage() {
   const startedCourse = startedSlugs.map(slug => shelf.find(course => course.slug === slug) || bySlug(slug)).find(Boolean);
   if (startedCourse) return activeLearningDashboard(startedCourse, shelf);
 
-  const preferred = [
-    "python-tutorial-for-beginners-in-hindi-complete-python-3dcv",
-    "advanced-backend-ai-full-course-docker-redis-system-design-jdt4",
-    "python-for-ai-full-beginner-course-np4k"
-  ];
-  const featured = preferred.map(bySlug).filter(Boolean);
+  const realCommunity = courses.filter(c => c.isGenerated && c.visibility === "public");
+  const featured = realCommunity.slice(0, 3);
   const localAndEnrolled = [...(data?.enrolledCourses || []), ...(data?.courses || [])];
   const uniqueCourses = [...new Map(localAndEnrolled.map(course => [course.slug, course])).values()];
   const firstName = state.session?.displayName?.trim().split(/\s+/)[0];
@@ -823,17 +819,17 @@ function dashboardPage() {
       buildCourseForm(false) +
     '</section>' +
 
-    '<section class="popular-section">' +
+    (featured.length ? '<section class="popular-section">' +
       '<div class="popular-heading">' +
         '<div class="shelf-title-wrap">' +
-          '<h2>No link handy? <em>Start with one of these.</em></h2>' +
-          '<span class="shelf-count-pill">Ready now</span>' +
+          '<h2>Explore community courses.</h2>' +
+          '<span class="shelf-count-pill">' + featured.length + ' available</span>' +
         '</div>' +
-        '<p>Hand-curated starter courses ready for immediate study.</p>' +
+        '<p>Real-time courses generated from public YouTube lectures.</p>' +
       '</div>' +
       '<div class="course-grid">' + featured.map(courseCard).join("") + '</div>' +
       '<div class="catalog-more"><a class="button button-quiet" href="/community">Browse community courses & roadmaps →</a></div>' +
-    '</section>' +
+    '</section>' : '') +
 
     (uniqueCourses.length ? '<section class="workspace-lower-section"><div class="section-head"><p class="eyebrow">Your learning</p><h2>Pick up where you left off.</h2></div><div class="course-grid">' + uniqueCourses.map(courseCard).join("") + '</div></section>' : '') +
   '</main>';
@@ -2683,7 +2679,12 @@ function coursePage(course) {
   const roadmapAction = state.session
     ? '<button type="button" data-roadmap-add="' + escapeHTML(course.slug) + '">Add to a roadmap</button>'
     : '<a href="/login?callbackUrl=' + encodeURIComponent(courseHref) + '">Sign in to add to a roadmap</a>';
-  const courseMenuItems = shareCourseAction + communityMenuAction + makePrivateAction + roadmapAction + enrollAction;
+  const deleteCourseAction = course.isOwner
+    ? '<button type="button" class="menu-item-danger" data-course-delete data-course-slug="' + escapeHTML(course.slug) + '">Delete course</button>'
+    : course.isEnrolled
+      ? '<button type="button" class="menu-item-danger" data-course-unenroll data-course-slug="' + escapeHTML(course.slug) + '">Leave course</button>'
+      : '';
+  const courseMenuItems = shareCourseAction + communityMenuAction + makePrivateAction + roadmapAction + enrollAction + deleteCourseAction;
   const paceOptions = paceSelectOptions(course.minutesPerDay);
   const buildCompletion = course.isOwner && new URLSearchParams(location.search).get("built") === "1"
     ? '<section class="course-ready-banner"><div><p class="eyebrow">Step 1 of 2 · ' + escapeHTML(course.title) + '</p><h2>Your course is ready.</h2><p>Check what you already know, start at lesson 1, or review your complete plan.</p></div><div class="course-ready-actions"><a class="button button-primary" href="/build/' + escapeHTML(course.slug) + '/test">Take the 2-minute placement test</a><a class="button button-quiet" href="/courses/' + escapeHTML(course.slug) + '/1">Start from lesson 1</a><a class="course-ready-plan" href="#plan-section">See the whole plan ↓</a></div></section>' : '';
@@ -3798,6 +3799,35 @@ function bindInteractions() {
         state.dashboard = await api("/api/dashboard");
         render();
         showToast("Course is now private. Only you can view it.");
+      } catch (error) { showToast(error.message); control.disabled = false; }
+    });
+  });
+  document.querySelectorAll("[data-course-delete]").forEach(button => {
+    button.addEventListener("click", async event => {
+      const control = event.currentTarget;
+      const slug = control.dataset.courseSlug;
+      if (!window.confirm("Are you sure you want to permanently delete this course? This cannot be undone.")) return;
+      control.disabled = true;
+      try {
+        await api("/api/courses/" + encodeURIComponent(slug), { method: "DELETE" });
+        courses = courses.filter(c => c.slug !== slug);
+        state.dashboard = await api("/api/dashboard");
+        showToast("Course permanently deleted.");
+        navigateTo("/my-courses");
+      } catch (error) { showToast(error.message); control.disabled = false; }
+    });
+  });
+  document.querySelectorAll("[data-course-unenroll]").forEach(button => {
+    button.addEventListener("click", async event => {
+      const control = event.currentTarget;
+      const slug = control.dataset.courseSlug;
+      if (!window.confirm("Leave this course? Your progress will remain saved if you re-enroll later.")) return;
+      control.disabled = true;
+      try {
+        await api("/api/courses/" + encodeURIComponent(slug) + "/enroll", { method: "DELETE" });
+        state.dashboard = await api("/api/dashboard");
+        showToast("Left course.");
+        navigateTo("/my-courses");
       } catch (error) { showToast(error.message); control.disabled = false; }
     });
   });

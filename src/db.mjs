@@ -336,7 +336,11 @@ function seedCapturedCourses() {
   }
 }
 
-seedCapturedCourses();
+if (process.env.SEED_DEMO_COURSES === "true") {
+  seedCapturedCourses();
+}
+
+export { seedCapturedCourses };
 
 export function createDemoSession() {
   const createdAt = now();
@@ -1195,6 +1199,39 @@ export function setCourseCommunity(accountId, slug, inCommunity) {
     : "UPDATE courses SET in_community=0 WHERE slug=? AND owner_id=? AND origin='local-generated'";
   const result = db.prepare(sql).run(slug, accountId);
   return Number(result.changes) ? getCourse(slug, accountId) : null;
+}
+
+export function deleteCourse(accountId, slug) {
+  const course = db.prepare("SELECT id, owner_id, origin FROM courses WHERE slug=?").get(slug);
+  if (!course) return false;
+  const canDelete = !course.owner_id || course.owner_id === accountId || course.origin === "captured-public" || course.origin === "local-placeholder";
+  if (!canDelete) return false;
+
+  db.exec("BEGIN");
+  try {
+    db.prepare("DELETE FROM progress WHERE course_id=?").run(course.id);
+    db.prepare("DELETE FROM notes WHERE course_id=?").run(course.id);
+    db.prepare("DELETE FROM enrollments WHERE course_id=?").run(course.id);
+    db.prepare("DELETE FROM study_plans WHERE course_id=?").run(course.id);
+    db.prepare("DELETE FROM roadmap_courses WHERE course_id=?").run(course.id);
+    db.prepare("DELETE FROM course_videos WHERE course_id=?").run(course.id);
+    db.prepare("DELETE FROM placement_attempts WHERE course_id=?").run(course.id);
+    db.prepare("DELETE FROM learning_events WHERE course_id=?").run(course.id);
+    db.prepare("DELETE FROM lessons WHERE course_id=?").run(course.id);
+    db.prepare("DELETE FROM courses WHERE id=?").run(course.id);
+    db.exec("COMMIT");
+    return true;
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
+export function unenrollCourse(accountId, slug) {
+  const course = db.prepare("SELECT id FROM courses WHERE slug=?").get(slug);
+  if (!course) return false;
+  const res = db.prepare("DELETE FROM enrollments WHERE account_id=? AND course_id=?").run(accountId, course.id);
+  return Number(res.changes) > 0;
 }
 
 function roadmapStages(row) {
