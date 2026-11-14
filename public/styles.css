@@ -874,61 +874,105 @@ html[data-theme="dark"] .theme-icon-light {
   border-top: 1px solid var(--color-rule);
 }
 
-/* Telemetry Quota Card */
+/* Telemetry Quota Card (Stageshow Bento Sidebar Widget) */
 .sidebar-usage-card,
 .sidebar-hours-card {
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--color-paper-2);
+  padding: 10px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--color-paper);
   border: 1px solid var(--color-rule);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 7px;
+  box-shadow: 0 1px 3px var(--color-shadow);
+  transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.sidebar-usage-card:hover,
+.sidebar-hours-card:hover {
+  border-color: var(--color-rule-strong);
+  box-shadow: 0 2px 6px var(--color-shadow);
 }
 .usage-card-header,
 .sidebar-hours-header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  font-size: 0.6875rem; /* 11px */
   line-height: 1.2;
 }
 .usage-label,
 .sidebar-hours-header span {
-  color: var(--color-muted);
-  font-weight: 500;
+  color: var(--color-ink-2);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 .usage-value,
 .sidebar-hours-header strong {
   font-family: var(--font-mono);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-ink);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+}
+.usage-value .usage-limit,
+.usage-value-limit {
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--color-muted);
 }
 .usage-progress-bar,
 .sidebar-hours-track {
-  height: 4px;
+  height: 6px;
   width: 100%;
-  border-radius: 2px;
-  background: var(--color-paper-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-rule);
   overflow: hidden;
 }
 .usage-progress-fill,
 .sidebar-hours-track span {
   display: block;
   height: 100%;
-  border-radius: 2px;
+  border-radius: var(--radius-pill);
   background: var(--color-accent);
   transition: width var(--dur-short) var(--ease-out);
 }
 .usage-progress-fill.is-warning { background: var(--color-peach-border); }
 .usage-progress-fill.is-danger { background: var(--color-danger); }
+.usage-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.usage-builds-text,
 .usage-card-footer small,
 .sidebar-hours-card small {
   display: block;
   color: var(--color-muted);
-  font-size: 0.65rem; /* 10.4px */
+  font-size: 0.68rem;
   line-height: 1.2;
+  font-weight: 500;
+}
+.usage-build-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.usage-build-pip {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-paper-3);
+  border: 1px solid var(--color-rule-strong);
+  transition: all var(--dur-micro) var(--ease-out);
+}
+.usage-build-pip.is-used {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
 }
 
 /* User Profile Row */

@@ -498,13 +498,28 @@ function appSidebar(active) {
   const planName = "Free plan";
 
   const buildUsage = state.dashboard?.buildUsage || {};
-  const freeLimits = state.config?.freeLimits || { maxVideoHoursPerMonth: 30, maxBuildsPerMonth: 5 };
-  const usedHours = Math.round(((buildUsage.videoSecondsTotal || 0) / 3600) * 10) / 10;
-  const limitHours = freeLimits.maxVideoHoursPerMonth || 30;
-  const usedBuilds = buildUsage.buildCount || 0;
-  const limitBuilds = freeLimits.maxBuildsPerMonth || 5;
-  const hoursPct = Math.min(100, Math.round((usedHours / limitHours) * 100));
+  const freeLimits = state.config?.freeLimits || {};
+  const usedSeconds = Number(buildUsage.videoSecondsUsed ?? buildUsage.videoSecondsTotal ?? ((buildUsage.videoHoursUsed || 0) * 3600));
+  const limitHours = Number(buildUsage.videoHoursLimit ?? freeLimits.maxVideoHoursPerMonth ?? 30);
+  const usedBuilds = Number(buildUsage.buildsUsed ?? buildUsage.buildCount ?? 0);
+  const limitBuilds = Number(buildUsage.buildsLimit ?? freeLimits.maxBuildsPerMonth ?? 5);
+
+  let usedTimeDisplay = "0h";
+  if (usedSeconds >= 3600) {
+    const hrs = Math.round((usedSeconds / 3600) * 10) / 10;
+    usedTimeDisplay = hrs + "h";
+  } else if (usedSeconds > 0) {
+    const mins = Math.max(1, Math.round(usedSeconds / 60));
+    usedTimeDisplay = mins + "m";
+  }
+
+  const limitSeconds = limitHours * 3600;
+  const hoursPct = limitSeconds ? Math.min(100, Math.max(usedSeconds > 0 ? 3 : 0, Math.round((usedSeconds / limitSeconds) * 100))) : 0;
   const usageClass = hoursPct > 90 ? " is-danger" : hoursPct > 70 ? " is-warning" : "";
+
+  const buildPips = Array.from({ length: limitBuilds }, (_, i) => {
+    return '<span class="usage-build-pip' + (i < usedBuilds ? ' is-used' : '') + '"></span>';
+  }).join("");
 
   return '<aside class="app-sidebar">' +
     '<div class="sidebar-header">' +
@@ -548,16 +563,17 @@ function appSidebar(active) {
       '</div>' : '') +
     '</div>' +
     '<div class="sidebar-footer-group">' +
-      '<div class="sidebar-usage-card" role="region" aria-label="Account usage">' +
+      '<div class="sidebar-usage-card" role="region" aria-label="Studio video quota">' +
         '<div class="usage-card-header">' +
-          '<span class="usage-label">Video hours</span>' +
-          '<strong class="usage-value">' + usedHours + 'h / ' + limitHours + 'h</strong>' +
+          '<span class="usage-label">Video quota</span>' +
+          '<strong class="usage-value">' + usedTimeDisplay + ' <span class="usage-limit">/ ' + limitHours + 'h</span></strong>' +
         '</div>' +
-        '<div class="usage-progress-bar" role="progressbar" aria-valuenow="' + hoursPct + '" aria-valuemin="0" aria-valuemax="100">' +
+        '<div class="usage-progress-bar" role="progressbar" aria-valuenow="' + hoursPct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Video quota used: ' + usedTimeDisplay + ' of ' + limitHours + ' hours">' +
           '<span class="usage-progress-fill' + usageClass + '" style="width: ' + hoursPct + '%;"></span>' +
         '</div>' +
         '<div class="usage-card-footer">' +
-          '<small>' + usedBuilds + ' of ' + limitBuilds + ' monthly builds used</small>' +
+          '<span class="usage-builds-text">' + usedBuilds + ' of ' + limitBuilds + ' builds used</span>' +
+          '<div class="usage-build-pips" aria-hidden="true">' + buildPips + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="sidebar-profile-wrap">' +

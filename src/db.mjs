@@ -739,12 +739,28 @@ export function getBuildUsage(accountId, buildLimits) {
   const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
   const used = db.prepare(`SELECT COUNT(*) AS builds, COALESCE(SUM(source_seconds),0) AS seconds FROM generation_jobs
       WHERE account_id=? AND created_at>=? AND status IN ('queued','running','completed')`).get(accountId, cutoff);
-  return { buildsUsed: used.builds,
-    buildsLimit: buildLimits?.free?.builds ?? null,
-    videoHoursUsed: Math.round((Number(used.seconds) / 3600) * 10) / 10,
-    videoHoursLimit: buildLimits?.free?.monthlyHours ?? null,
-    perCourseHoursLimit: buildLimits?.free?.courseHours ?? null,
-    period: "rolling-30-days" };
+  
+  // Cross-reference any courses created/owned by this account to guarantee real-time synchronization
+  const ownedCourses = db.prepare(`SELECT COUNT(*) AS courseCount, COALESCE(SUM(duration_seconds),0) AS courseSeconds FROM courses
+      WHERE owner_id=? AND created_at>=?`).get(accountId, cutoff);
+
+  const buildsCount = Math.max(Number(used.builds || 0), Number(ownedCourses?.courseCount || 0));
+  const secondsTotal = Math.max(Number(used.seconds || 0), Number(ownedCourses?.courseSeconds || 0));
+  const videoHoursUsed = Math.round((secondsTotal / 3600) * 10) / 10;
+  const buildsLimit = buildLimits?.free?.builds ?? 5;
+  const videoHoursLimit = buildLimits?.free?.monthlyHours ?? 30;
+
+  return {
+    buildsUsed: buildsCount,
+    buildCount: buildsCount, // backward compatibility
+    buildsLimit,
+    videoSecondsUsed: secondsTotal,
+    videoSecondsTotal: secondsTotal, // backward compatibility
+    videoHoursUsed,
+    videoHoursLimit,
+    perCourseHoursLimit: buildLimits?.free?.courseHours ?? 10,
+    period: "rolling-30-days"
+  };
 }
 
 export function exportAccountData(accountId) {
