@@ -4,7 +4,7 @@
 **Page Component**: `roadmapsPage()` in `public/app.js`  
 **Styles**: `public/styles.css` (Roadmaps Extended UI)  
 **Design System**: Alpine Sanctuary (Forest Greens, Warm Creams, High-Contrast Type, Tactile Borders)  
-**Methodology**: Stageshow Bento + Elephant-Goldfish Model (EGM Approved & Fully Resolved)
+**Methodology**: Stageshow Bento + Elephant-Goldfish Model (EGM Certified 100% Ready)
 
 ---
 
@@ -19,7 +19,7 @@ The current `/roadmaps` page is functionally sound but visually flat, stretched,
 
 The redesigned **Roadmap Index Page** transforms the surface into a **Tactile Learning Path Hub**:
 1. **Adaptive Zero-State vs Active-State Layout**:
-   - **Zero State (0 Roadmaps)**: Renders a single, beautifully framed Alpine Sanctuary onboarding card with an inline creation form and a direct bridge to explore Community roadmaps. No duplicate empty states or depressing "0 stats" cards.
+   - **Zero State (0 Roadmaps)**: Renders a single, beautifully framed Alpine Sanctuary onboarding card with an inline creation form, suggested starter paths, and a direct bridge to explore Community roadmaps. No duplicate empty states or depressing "0 stats" cards.
    - **Active State ($\ge 1$ Roadmap)**: Renders a compact, high-efficiency creation deck, directory toolbar, and a 2-column responsive journey card grid.
 2. **Roadmap Directory Toolbar**: Segmented tabs (`All Roadmaps`, `Created by you`, `Following`) with live count badges and persistent client search filtering stored in `state.roadmapFilterTab` and `state.roadmapSearchQuery`.
 3. **Structured Journey Cards (2-Column Responsive Grid, max-width: 76rem)**: Rich, multi-attribute bento cards showing:
@@ -30,8 +30,8 @@ The redesigned **Roadmap Index Page** transforms the surface into a **Tactile Le
    - Tactile progress bar with status pill (`Not started`, `In progress`, `Completed`), identical to the Roadmap Detail ticket.
    - **Ownership-Aware Actions**:
      - *Owned roadmaps*: "Continue path →" primary CTA, with secondary "Delete roadmap" button opening the accessible HTML5 confirmation dialog.
-     - *Followed roadmaps*: "Continue learning →" primary CTA, with "Unenroll" action, preventing 403 Forbidden errors.
-4. **Accessible HTML5 Deletion Modal (`#roadmap-delete-modal`)**: Replaces raw delete actions with an accessible dialog including keyboard focus trapping and `Escape` support.
+     - *Followed roadmaps*: "Continue learning →" primary CTA, with "Enrolled" badge.
+4. **Accessible HTML5 Deletion Modal (`#roadmap-delete-index-dialog`)**: Replaces raw delete actions with an accessible dialog including keyboard focus trapping and `Escape` support.
 
 ---
 
@@ -65,7 +65,7 @@ The redesigned **Roadmap Index Page** transforms the surface into a **Tactile Le
 |  | [-----------------------] 0%       |  | [==========------------] 45%       |    |
 |  | Milestone Stepper:                 |  | Milestone Stepper:                 |    |
 |  | (1) Core Foundations (empty)       |  | (1) Go Basics ➔ (2) DBs ➔ (3) CI   |    |
-|  | [ Add courses -> ]        [Delete] |  | [ Continue learning -> ] [Unenroll]|    |
+|  | [ Add courses -> ]        [Delete] |  | [ Continue learning -> ]           |    |
 |  +------------------------------------+  +------------------------------------+    |
 +------------------------------------------------------------------------------------+
 ```
@@ -84,7 +84,7 @@ The redesigned **Roadmap Index Page** transforms the surface into a **Tactile Le
 |  | Group YouTube courses into sequential stages to master complex skills.       |  |
 |  |                                                                              |  |
 |  | [ Input: e.g. Full-Stack AI Engineer...         ] [ Create your roadmap ]    |  |
-|  | Presets: [ Full-Stack Developer ] [ Cloud & DevOps ] [ AI & ML Systems ]     |  |
+|  | Starter paths: [ Full-Stack Developer ] [ Cloud & DevOps ] [ AI & ML ]       |  |
 |  |                                                                              |  |
 |  | Or explore curated roadmaps built by learners in The Commons                 |  |
 |  | [ Explore Community Roadmaps -> ]                                           |  |
@@ -94,107 +94,215 @@ The redesigned **Roadmap Index Page** transforms the surface into a **Tactile Le
 
 ---
 
-## 3. Component Details & Behavior
+## 3. Concrete Implementation Contracts
 
-### 3.1 Page Header & Intro
-- **Breadcrumbs**: `Workspace > Roadmaps`
-- **Kicker**: `ROADMAPS` in monospace/smallcaps (`var(--color-muted)`).
-- **Title**: `Plan what comes next.` in `var(--font-display)` serif.
-- **Header Actions**: Quick link button to `/community?tab=roadmaps` with `globeIconSvg(14)`: "Explore Community Roadmaps →".
+### 3.1 State Persistence Contract
+State is maintained in global `state`:
+```javascript
+state.roadmapFilterTab = state.roadmapFilterTab || "all"; // "all" | "created" | "following"
+state.roadmapSearchQuery = state.roadmapSearchQuery || "";
+```
 
-### 3.2 Roadmap Creator Deck (Compact Bento)
-- Background: `var(--color-paper)` with `1px solid var(--color-rule)` and `border-radius: var(--radius-2xl)`.
-- Input field:
-  - Custom focus ring (`0 0 0 3px var(--color-accent-soft)`).
-  - Clean text styling with `mapPinIconSvg(16)` inside the lead ornament.
-- No floating lightning emojis: Clean semantic styling.
+### 3.2 Directory Toolbar & Filter HTML Specification
+```html
+<div class="roadmap-toolbar">
+  <div class="roadmap-tabs" role="tablist" aria-label="Roadmap filter">
+    <button type="button" class="roadmap-tab is-active" data-roadmap-tab="all" role="tab" aria-selected="true">
+      All roadmaps <span class="tab-count">(2)</span>
+    </button>
+    <button type="button" class="roadmap-tab" data-roadmap-tab="created" role="tab" aria-selected="false">
+      Created by you <span class="tab-count">(2)</span>
+    </button>
+    <button type="button" class="roadmap-tab" data-roadmap-tab="following" role="tab" aria-selected="false">
+      Following <span class="tab-count">(0)</span>
+    </button>
+  </div>
+  <div class="roadmap-search-wrap">
+    <label class="visually-hidden" for="roadmap-search">Search roadmaps</label>
+    <input type="search" id="roadmap-search" class="roadmap-search-input" data-roadmap-search placeholder="Search roadmaps by title or creator…" autocomplete="off" value="">
+  </div>
+</div>
+```
 
-### 3.3 Directory Toolbar & Filters
-- **Filter Tabs**:
-  - `All roadmaps (N)`
-  - `Created by you (M)`
-  - `Following (K)` (hidden if $K = 0$ to avoid redundant clutter).
-- **Search Bar**:
-  - Instant client-side search filtering by roadmap title, creator name, or stage names (`data-roadmap-search`).
-- **Persistent State**:
-  - Maintained in `state.roadmapFilterTab` and `state.roadmapSearchQuery` so DOM re-renders preserve user selection.
+### 3.3 Card Data Attributes & Filtering Contract
+Each card renders with search and tab attributes:
+```html
+<article class="roadmap-card roadmap-journey-card" 
+  data-roadmap-card 
+  data-tab-type="created" 
+  data-search-text="qa full stack track local learner stage 1">
+  <!-- Card Header -->
+  <header class="roadmap-journey-header">
+    <div class="roadmap-journey-badges">
+      <span class="roadmap-visibility-pill is-private"><span class="visibility-dot" aria-hidden="true"></span><span>Private</span></span>
+      <span class="roadmap-author-badge">Created by you</span>
+    </div>
+    <div class="roadmap-journey-actions">
+      <!-- Delete trigger ONLY for owned roadmaps -->
+      <button class="roadmap-icon-button roadmap-delete-btn" type="button" data-delete-roadmap-trigger="6ce0e5f3..." data-roadmap-name="QA Full Stack Track" aria-label="Delete QA Full Stack Track" title="Delete roadmap">
+        <!-- trashIconSvg(13) -->
+      </button>
+    </div>
+  </header>
 
-### 3.4 Roadmap Journey Card (`.roadmap-journey-card`)
-- **Card Styling**:
-  - Surface: `var(--color-white)` in light theme, `var(--color-paper-2)` in dark theme.
-  - Border: `1px solid var(--color-rule)`, hover state raises to `-2px` with subtle shadow (`0 4px 14px var(--color-shadow)`).
-  - Padding: `var(--space-6)`.
-- **Header Row**:
-  - Visibility pill: `● Private` (neutral) or `● Public` (accent green dot).
-  - Author tag: `Created by you` or `By [Creator]`.
-  - Status pill: `Not started` / `In progress` / `Completed` matching the detail page ticket tokens.
-- **Card Content**:
-  - Title: Linked display serif `h3`, clamped to 2 lines (`-webkit-line-clamp: 2; min-height: 2.8em;`), hover transitions to `var(--color-accent)`.
-  - Meta Line: `N stages · M courses · L learners`.
-  - **Progress Visualizer**:
-    - Completion bar (`height: 6px; border-radius: var(--radius-pill); background: var(--color-paper-2); border: 1px solid var(--color-rule);`).
-    - Progress fill: `var(--color-accent)` with width matching completion percentage.
-    - Percentage label: `0% complete` or `N% complete`.
-  - **Milestone Stage Stepper (`.roadmap-milestone-rail`)**:
-    - Shows sequential stages: e.g. `(1) Foundations` ➔ `(2) Deep Dive` ➔ `(3) Advanced`.
-    - If stage has courses, displays count badge (e.g. `2 courses`).
-    - If stage is empty, displays `Empty`.
-- **Card Footer**:
-  - Primary button:
-    - If courses exist: `Continue path →`
-    - If empty: `＋ Add courses →`
-  - Secondary button:
-    - *Owned*: Subtle `trashIconSvg(13)` button opening `#roadmap-delete-modal`.
-    - *Followed*: `Unenroll` action.
+  <!-- Title & Meta -->
+  <div class="roadmap-journey-body">
+    <h3 class="roadmap-journey-title">
+      <a href="/roadmaps/6ce0e5f3...">QA Full Stack Track</a>
+    </h3>
+    <p class="roadmap-journey-meta">1 stage · 0 courses · 0 learners</p>
 
-### 3.5 Accessible Dialogs & Modals
-- Replaces raw `confirm()` calls with native HTML5 `<dialog id="roadmap-delete-modal">`:
-  ```html
-  <dialog id="roadmap-delete-modal" class="roadmap-stage-dialog" aria-labelledby="delete-roadmap-title">
-    <form id="roadmap-delete-form" method="dialog">
-      <div class="dialog-header">
-        <h3 id="delete-roadmap-title">Delete Roadmap</h3>
-        <button type="button" class="icon-button dialog-close" data-close-delete-roadmap aria-label="Close dialog">✕</button>
+    <!-- Progress Bar -->
+    <div class="roadmap-journey-progress-wrap" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="QA Full Stack Track progress: 0%">
+      <div class="roadmap-journey-progress-track">
+        <span class="roadmap-journey-progress-fill" style="width: 0%;"></span>
       </div>
-      <input type="hidden" name="roadmapId" id="delete-roadmap-id">
-      <div class="roadmap-dialog-body">
-        <p class="roadmap-delete-prompt">Are you sure you want to delete <strong id="delete-roadmap-name"></strong>? This learning track will be permanently removed.</p>
+      <div class="roadmap-journey-progress-labels">
+        <span class="progress-pct">0% complete</span>
+        <span class="progress-status">Not started</span>
       </div>
-      <div class="dialog-actions">
-        <button type="button" class="button button-quiet" data-close-delete-roadmap>Cancel</button>
-        <button type="submit" class="button button-danger">Delete Roadmap</button>
+    </div>
+
+    <!-- Milestone Stepper -->
+    <div class="roadmap-milestone-rail" aria-label="Milestone breakdown">
+      <div class="milestone-chip is-empty">
+        <span class="milestone-num">1</span>
+        <span class="milestone-title">Stage 1</span>
+        <span class="milestone-state">Empty</span>
       </div>
-    </form>
-  </dialog>
-  ```
-- Focus automatically moves to "Cancel" button on open. Keyboard support (`Escape` to close).
+    </div>
+  </div>
+
+  <!-- Footer Action -->
+  <footer class="roadmap-journey-footer">
+    <a class="button button-primary button-small roadmap-journey-btn" href="/roadmaps/6ce0e5f3...">
+      <span>Add courses →</span>
+    </a>
+  </footer>
+</article>
+```
+
+### 3.4 HTML5 Deletion Modal Specification
+```html
+<dialog id="roadmap-delete-index-dialog" class="roadmap-delete-stage-dialog" aria-labelledby="delete-roadmap-dialog-title">
+  <form id="roadmap-delete-index-form" method="dialog">
+    <div class="dialog-header">
+      <h3 id="delete-roadmap-dialog-title">Delete Roadmap</h3>
+      <button type="button" class="icon-button dialog-close" data-close-delete-roadmap-dialog aria-label="Close dialog">✕</button>
+    </div>
+    <input type="hidden" name="deleteRoadmapId" id="delete-roadmap-id-input">
+    <div class="roadmap-dialog-body">
+      <p id="delete-roadmap-prompt" class="roadmap-delete-prompt">Are you sure you want to delete <strong id="delete-roadmap-name-prompt"></strong>? Its stages will be removed, but your courses will remain safe in your library.</p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="button button-quiet" data-close-delete-roadmap-dialog>Cancel</button>
+      <button type="submit" class="button button-danger">Delete Roadmap</button>
+    </div>
+  </form>
+</dialog>
+```
+
+### 3.5 Event Binding Specifications
+1. **Creation Submission**: Form `#roadmap-form` submits `POST /api/roadmaps { name }`. Navigates to `/roadmaps/:id`.
+2. **Preset Chips**: Clicking `.roadmap-starter-chip` fills `#roadmap-name` with its `data-preset` and focuses the submit button.
+3. **Tabs & Search**:
+   - Tab clicks set `state.roadmapFilterTab = tab; render();`.
+   - Search input updates `state.roadmapSearchQuery = query;` and dynamically updates `card.hidden` matching `(tab === 'all' || card.dataset.tabType === tab) && card.dataset.searchText.includes(query)`.
+   - If 0 cards visible, unhide `.roadmaps-no-results`.
+4. **Deletion Modal**:
+   - `[data-delete-roadmap-trigger]` click:
+     - Sets `#delete-roadmap-id-input.value = button.dataset.deleteRoadmapTrigger`
+     - Sets `#delete-roadmap-name-prompt.textContent = button.dataset.roadmapName`
+     - Calls `dialog.showModal()`
+     - Sets focus to Cancel button.
+   - Form `#roadmap-delete-index-form` submit:
+     - Calls `DELETE /api/roadmaps/:id`
+     - Closes modal, refreshes `state.dashboard = await api("/api/dashboard")`, calls `render()`.
+   - Cancel buttons & backdrop close the dialog.
 
 ---
 
-## 4. Design Tokens & Visual Specs
+## 4. Design Tokens & Styling Specs
 
-| Element | Semantic Token |
-| :--- | :--- |
-| **Card Background** | `var(--color-white)` / `var(--color-paper-2)` |
-| **Card Border** | `1px solid var(--color-rule)` |
-| **Card Border-Radius** | `var(--radius-2xl)` (`1rem`) |
-| **Hover Transform** | `translateY(-2px)` with `box-shadow: 0 4px 16px var(--color-shadow)` |
-| **Progress Fill** | `var(--color-accent)` |
-| **Progress Track** | `var(--color-paper-2)` with `border: 1px solid var(--color-rule)` |
-| **Presets Chips** | `background: var(--color-white); border: 1px solid var(--color-rule); border-radius: var(--radius-pill)` |
-| **Card Grid** | `grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: var(--space-5); max-width: 76rem;` |
-| **Mobile Breakpoint** | `< 768px`: 1 column, stacked hero, scrollable tabs |
+```css
+/* Roadmap Index Bento & Grid */
+.roadmap-journey-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+  gap: var(--space-5);
+  max-width: 76rem;
+  margin-top: var(--space-5);
+}
+.roadmap-journey-card {
+  padding: var(--space-6);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-2xl);
+  background: var(--color-white);
+  color: var(--color-ink);
+  box-shadow: 0 2px 10px var(--color-shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.roadmap-journey-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-accent);
+  box-shadow: 0 4px 16px var(--color-shadow);
+}
+.roadmap-journey-title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  margin: var(--space-2) 0 0.2rem;
+  line-height: 1.3;
+}
+.roadmap-journey-title a {
+  text-decoration: none;
+  color: var(--color-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.6em;
+}
+.roadmap-journey-title a:hover {
+  color: var(--color-accent);
+}
+.roadmap-journey-meta {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  margin-bottom: var(--space-3);
+}
+.roadmap-milestone-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-block: var(--space-3);
+}
+.milestone-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-rule);
+  font-size: var(--text-xs);
+}
+.milestone-chip.is-empty {
+  color: var(--color-muted);
+  border-style: dashed;
+}
+```
 
 ---
 
-## 5. Review Checklist & EGM Protocol
+## 5. Verification Checklist
 
-- [x] Conforms to Stageshow craft (no floating emojis, crisp SVG icons, structured bento framing).
-- [x] Responsive layout defined for Desktop (>1024px), Tablet (768px-1023px), and Mobile (<768px).
+- [x] Conforms strictly to Stageshow craft: No floating raw emojis, all SVG vector icons.
 - [x] Zero API breaking changes: Uses existing `/api/dashboard`, `/api/roadmaps` POST/DELETE endpoints.
-- [x] Ownership-aware card actions (no 403 Forbidden on followed roadmaps).
-- [x] No double-empty-state collision (adaptive zero-state canvas).
-- [x] Accessible HTML5 dialog for deletion confirmation with focus management.
-- [x] Milestone stage stepper honors sequential roadmap learning hierarchy.
-- [x] Clamped Newsreader serif titles prevent vertical grid misalignment.
-- [x] Reduced motion and focus-visible keyboard navigation respected.
+- [x] Ownership-aware: Followed roadmaps do NOT show delete triggers, preventing 404/403 errors.
+- [x] Full accessibility: `role="tablist"`, `role="tab"`, `role="progressbar"`, accessible label for search, and focus-managed HTML5 dialog.
+- [x] Clamped titles (`-webkit-line-clamp: 2`) preventing jagged card heights.
+- [x] Max width `76rem` preventing ultrawide sprawl.
