@@ -2432,8 +2432,14 @@ html[data-theme="dark"] .cadence-status-pill.is-pending {
   flex-shrink: 0;
 }
 .roadmap-action-community-btn .community-icon {
-  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   line-height: 1;
+  flex-shrink: 0;
+}
+.roadmap-action-community-btn .community-icon svg {
+  display: block;
 }
 
 .roadmap-detail-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 24rem); gap: var(--space-6); align-items: start; }
@@ -2564,8 +2570,19 @@ html[data-theme="dark"] .cadence-status-pill.is-pending {
   color: var(--color-ink);
 }
 .roadmap-aside-icon {
-  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: var(--radius-md);
+  background: var(--color-paper-2);
+  color: var(--color-ink-2);
   line-height: 1;
+  flex-shrink: 0;
+}
+.roadmap-aside-icon svg {
+  display: block;
 }
 .roadmap-count-badge {
   font-size: var(--text-xs);
@@ -2624,10 +2641,20 @@ html[data-theme="dark"] .cadence-status-pill.is-pending {
   border-radius: var(--radius-xl);
 }
 .roadmap-aside-empty-icon {
-  font-size: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-paper-2);
+  color: var(--color-muted);
   line-height: 1;
   flex-shrink: 0;
-  margin-top: 0.1rem;
+  margin-top: 0.05rem;
+}
+.roadmap-aside-empty-icon svg {
+  display: block;
 }
 .roadmap-aside-empty p {
   font-size: var(--text-xs);
@@ -3680,10 +3707,20 @@ html[data-theme="dark"] .cadence-status-pill.is-pending {
   margin-bottom: var(--space-3);
 }
 .roadmap-stage-empty-icon {
-  font-size: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
   line-height: 1;
   flex-shrink: 0;
-  margin-top: 0.1rem;
+  margin-top: 0.05rem;
+}
+.roadmap-stage-empty-icon svg {
+  display: block;
 }
 .roadmap-stage-empty-text strong {
   display: block;
@@ -3761,8 +3798,15 @@ html[data-theme="dark"] .cadence-status-pill.is-pending {
   color: var(--color-ink-2);
 }
 .roadmap-channel-label .channel-icon {
-  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-accent);
   line-height: 1;
+  flex-shrink: 0;
+}
+.roadmap-channel-label .channel-icon svg {
+  display: block;
 }
 .roadmap-channel-row {
   display: flex;

@@ -62,6 +62,30 @@ const editIconSvg = (size = 13) =>
 const trashIconSvg = (size = 13) =>
   '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>';
 
+const globeIconSvg = (size = 14, strokeWidth = 2, cls = "roadmap-icon-svg") =>
+  '<svg class="' + cls + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + strokeWidth + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>';
+
+const mapPinIconSvg = (size = 15, strokeWidth = 2, cls = "roadmap-icon-svg") =>
+  '<svg class="' + cls + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + strokeWidth + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+
+const bookIconSvg = (size = 14, strokeWidth = 2, cls = "roadmap-icon-svg") =>
+  '<svg class="' + cls + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + strokeWidth + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>';
+
+const linkIconSvg = (size = 14, strokeWidth = 2, cls = "roadmap-icon-svg") =>
+  '<svg class="' + cls + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + strokeWidth + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+
+const creatorIconSvg = (size = 14, strokeWidth = 2, cls = "roadmap-icon-svg") =>
+  '<svg class="' + cls + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + strokeWidth + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 10 4.553-2.276A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14v-4z"/><rect width="11" height="12" x="2" y="6" rx="2"/></svg>';
+
+const usersIconSvg = (size = 15, strokeWidth = 2, cls = "roadmap-icon-svg") =>
+  '<svg class="' + cls + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + strokeWidth + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+
+const capIconSvg = (size = 14, strokeWidth = 2, cls = "roadmap-icon-svg") =>
+  '<svg class="' + cls + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + strokeWidth + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>';
+
+const sproutIconSvg = (size = 15, strokeWidth = 2, cls = "roadmap-icon-svg") =>
+  '<svg class="' + cls + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + strokeWidth + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-13"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>';
+
 function heroLandscapeSvg() {
   return '<div class="hero-landscape-wrap" aria-hidden="true">' +
     '<svg class="hero-landscape-svg" viewBox="0 0 1440 480" fill="none" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">' +
@@ -1116,7 +1140,7 @@ function roadmapDetailPage(roadmap, error = "") {
     const courses = stage.courses.map(course => roadmapCourseRow(course, owner)).join("");
     const emptyForLearner = '<p class="roadmap-stage-empty">No courses scheduled in this stage yet.</p>';
     const emptyForOwner = '<div class="roadmap-stage-empty-guidance">' +
-      '<span class="roadmap-stage-empty-icon">📍</span>' +
+      '<span class="roadmap-stage-empty-icon">' + mapPinIconSvg(15) + '</span>' +
       '<div class="roadmap-stage-empty-text">' +
         '<strong>Stage ' + stage.number + ' is currently empty</strong>' +
         '<p>Add your first course below to establish this milestone in your roadmap.</p>' +
@@ -1137,7 +1161,7 @@ function roadmapDetailPage(roadmap, error = "") {
             (shelfOptions ? (
               '<div class="roadmap-add-channel roadmap-channel-shelf">' +
                 '<label class="roadmap-channel-label" for="roadmap-shelf-' + stage.number + '">' +
-                  '<span class="channel-icon">📚</span>' +
+                  '<span class="channel-icon">' + bookIconSvg(14) + '</span>' +
                   '<span>From your course library</span>' +
                 '</label>' +
                 '<div class="roadmap-channel-row">' +
@@ -1159,7 +1183,7 @@ function roadmapDetailPage(roadmap, error = "") {
             ) : '') +
             '<div class="roadmap-add-channel roadmap-channel-url">' +
               '<label class="roadmap-channel-label" for="roadmap-course-' + stage.number + '">' +
-                '<span class="channel-icon">🔗</span>' +
+                '<span class="channel-icon">' + linkIconSvg(14) + '</span>' +
                 '<span>Import YouTube course or playlist</span>' +
               '</label>' +
               '<div class="roadmap-channel-row">' +
@@ -1210,21 +1234,21 @@ function roadmapDetailPage(roadmap, error = "") {
   const actions = '<div class="roadmap-detail-actions">' + (owner
     ? (roadmap.visibility === 'public'
       ? copyRoadmapLink + '<button class="button button-quiet button-small" type="button" data-roadmap-visibility="private">Remove from community</button>'
-      : '<button class="button button-primary roadmap-action-community-btn" type="button" data-roadmap-community-share><span class="community-icon">🌐</span><span>Share in community</span></button>') + editButton
+      : '<button class="button button-primary roadmap-action-community-btn" type="button" data-roadmap-community-share><span class="community-icon">' + globeIconSvg(14) + '</span><span>Share in community</span></button>') + editButton
     : copyRoadmapLink + (!state.session ? '<a class="button button-primary" href="/login?callbackUrl=' + encodeURIComponent(location.pathname + location.search) + '">Sign in to enroll</a>' : !roadmap.isEnrolled ? '<button class="button button-primary" type="button" data-enroll-roadmap="' + escapeHTML(roadmap.id) + '">＋ Enroll in roadmap</button>' : '<span class="roadmap-enrolled-label">' + tickIconSvg(12, 2.2) + ' Enrolled</span>')) + '</div>';
   const creatorsMarkup = creators.length ? (
     '<ul class="roadmap-creators-list">' +
       creators.map(creator => '<li><span class="roadmap-creator-avatar">' + escapeHTML(creator.slice(0, 1).toUpperCase()) + '</span><span class="roadmap-creator-name">' + escapeHTML(creator) + '</span></li>').join('') +
     '</ul>'
   ) : (
-    '<div class="roadmap-aside-empty"><span class="roadmap-aside-empty-icon">👥</span><p>Course creators will appear here automatically as you add courses.</p></div>'
+    '<div class="roadmap-aside-empty"><span class="roadmap-aside-empty-icon">' + usersIconSvg(16) + '</span><p>Course creators will appear here automatically as you add courses.</p></div>'
   );
   const learnersMarkup = roadmap.learners?.length ? (
     '<ul class="roadmap-learners-list">' +
       roadmap.learners.map(learner => '<li><span class="roadmap-learner-avatar">' + (learner.avatarUrl ? '<img src="' + escapeHTML(learner.avatarUrl) + '" alt="">' : escapeHTML((learner.displayName || 'L').slice(0, 1).toUpperCase())) + '</span><span class="roadmap-learner-name">' + escapeHTML(learner.displayName || 'Learner') + '</span></li>').join('') +
     '</ul>'
   ) : (
-    '<div class="roadmap-aside-empty"><span class="roadmap-aside-empty-icon">🌱</span><p>' + (roadmap.isEnrolled || owner ? 'No other learners following this path yet. Share it with your community!' : 'Enroll to join learners following this roadmap.') + '</p></div>'
+    '<div class="roadmap-aside-empty"><span class="roadmap-aside-empty-icon">' + sproutIconSvg(16) + '</span><p>' + (roadmap.isEnrolled || owner ? 'No other learners following this path yet. Share it with your community!' : 'Enroll to join learners following this roadmap.') + '</p></div>'
   );
   const enrollHint = state.session && !owner && !roadmap.isEnrolled ? '<article class="roadmap-enroll-card"><strong>Follow this learning path</strong><p>Enrolling adds its public courses to your learning shelf and tracks your progress here.</p><button class="button button-primary" type="button" data-enroll-roadmap="' + escapeHTML(roadmap.id) + '">Enroll in roadmap</button></article>' : '';
   const stageAction = owner ? (
@@ -1320,14 +1344,14 @@ function roadmapDetailPage(roadmap, error = "") {
         '</article>' +
         '<article class="roadmap-aside-card roadmap-creators-card">' +
           '<div class="roadmap-aside-head">' +
-            '<div class="roadmap-aside-title"><span class="roadmap-aside-icon">🎙</span><h2>Creators</h2></div>' +
+            '<div class="roadmap-aside-title"><span class="roadmap-aside-icon">' + creatorIconSvg(15) + '</span><h2>Creators</h2></div>' +
             '<span class="roadmap-count-badge">' + creators.length + '</span>' +
           '</div>' +
           creatorsMarkup +
         '</article>' +
         '<article class="roadmap-aside-card roadmap-learners-card">' +
           '<div class="roadmap-aside-head">' +
-            '<div class="roadmap-aside-title"><span class="roadmap-aside-icon">🎓</span><h2>Learners</h2></div>' +
+            '<div class="roadmap-aside-title"><span class="roadmap-aside-icon">' + capIconSvg(15) + '</span><h2>Learners</h2></div>' +
             '<span class="roadmap-count-badge">' + Number(roadmap.learnerCount || 0) + '</span>' +
           '</div>' +
           learnersMarkup +
