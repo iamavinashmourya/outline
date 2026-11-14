@@ -239,21 +239,35 @@ function courseCard(course, showProgress = false) {
   const src = course.videoId ? 'https://i.ytimg.com/vi/' + encodeURIComponent(course.videoId) + '/hqdefault.jpg' : "";
   const completion = showProgress ? courseCompletion(course) : null;
   const badgeText = course.isLocalPreview ? "Local sample" : (course.isGenerated ? (course.visibility === "public" ? "Public course" : "Private course") : "");
+  const badgeClass = course.visibility === "public" ? "is-public" : (course.isLocalPreview ? "is-sample" : "is-private");
   const statusAttr = completion ? (completion.done ? "completed" : "in-progress") : "all";
   const searchTxt = escapeHTML([course.title, course.creator || ""].join(" ").toLowerCase());
+  const creatorInitial = course.creator ? escapeHTML(course.creator.trim().charAt(0).toUpperCase()) : "C";
+  const percent = completion ? (completion.total ? Math.round(completion.completed / completion.total * 100) : 0) : 0;
+
   return '<a class="course-card" href="/courses/' + escapeHTML(course.slug) + '" data-my-course-card data-status="' + statusAttr + '" data-search-text="' + searchTxt + '">' +
     '<div class="course-card-image">' +
-      (src ? '<img src="' + src + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : "") +
-      (course.duration ? '<span class="card-duration-badge">' + escapeHTML(course.duration) + '</span>' : '') +
+      (src ? '<img src="' + src + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<div class="course-card-empty-thumb"></div>') +
+      '<div class="card-play-overlay" aria-hidden="true"><span class="card-play-btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg></span></div>' +
+      (course.duration ? '<span class="card-duration-badge">' + clockIconSvg(11, 2, "card-duration-icon") + '<span>' + escapeHTML(course.duration) + '</span></span>' : '') +
     '</div>' +
     '<div class="course-card-body">' +
       '<div class="course-card-topmeta">' +
-        (badgeText ? '<span class="local-badge">' + escapeHTML(badgeText) + '</span>' : '<span></span>') +
-        (course.lessonCount ? '<span class="course-lesson-count">' + escapeHTML(course.lessonCount) + ' lessons</span>' : '') +
+        (badgeText ? '<span class="local-badge ' + badgeClass + '">' + escapeHTML(badgeText) + '</span>' : '<span></span>') +
+        (course.lessonCount ? '<span class="course-lesson-count">' + bookIconSvg(12, 2, "course-meta-icon") + '<span>' + escapeHTML(course.lessonCount) + ' lessons</span></span>' : '') +
       '</div>' +
       '<h3 class="course-card-title">' + escapeHTML(course.title) + '</h3>' +
-      (course.creator ? '<div class="course-creator"><span>' + escapeHTML(course.creator) + '</span></div>' : '') +
-      (completion ? '<div class="course-card-completion' + (completion.done ? ' is-complete' : '') + '"><div class="course-card-progress-label"><span>' + (completion.done ? tickIconSvg(12, 2.2) + ' Course completed' : completion.completed + ' of ' + completion.total + ' lessons completed') + '</span><strong>' + (completion.total ? Math.round(completion.completed / completion.total * 100) : 0) + '%</strong></div><span class="course-card-progress-track"><span style="width:' + (completion.total ? Math.round(completion.completed / completion.total * 100) : 0) + '%"></span></span></div>' : '') +
+      (course.creator ? '<div class="course-creator"><span class="creator-avatar" aria-hidden="true">' + creatorInitial + '</span><span class="course-creator-name">' + escapeHTML(course.creator) + '</span></div>' : '') +
+      (completion
+        ? '<div class="course-card-completion' + (completion.done ? ' is-complete' : '') + '">' +
+            '<div class="course-card-progress-label">' +
+              '<span>' + (completion.done ? tickIconSvg(12, 2.2, "progress-tick-svg") + '<span>Course completed</span>' : completion.completed + ' of ' + completion.total + ' lessons completed') + '</span>' +
+              '<strong class="progress-percent-val">' + percent + '%</strong>' +
+            '</div>' +
+            '<span class="course-card-progress-track"><span class="course-card-progress-fill" style="width:' + percent + '%"></span></span>' +
+          '</div>'
+        : '<div class="course-card-footer-action"><span>Explore curriculum</span><span class="footer-action-arrow">→</span></div>'
+      ) +
     '</div></a>';
 }
 
