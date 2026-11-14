@@ -1179,7 +1179,18 @@ function roadmapDetailPage(roadmap, error = "") {
       '<div class="roadmap-stage-courses">' + coursesContent + '</div>' + addForm +
     '</section>';
   }).join("");
-  const nameControl = editing ? '<form class="roadmap-rename-form" id="roadmap-name-form"><label class="visually-hidden" for="roadmap-name-edit">Roadmap name</label><input id="roadmap-name-edit" name="name" maxlength="100" required value="' + escapeHTML(roadmap.name) + '"><button class="button button-quiet button-small" type="submit">Save name</button></form>' : '';
+  const nameControl = editing ? (
+    '<form class="roadmap-rename-form" id="roadmap-name-form">' +
+      '<div class="roadmap-rename-input-wrap">' +
+        '<label class="visually-hidden" for="roadmap-name-edit">Roadmap name</label>' +
+        '<input id="roadmap-name-edit" class="roadmap-rename-input" name="name" maxlength="100" required value="' + escapeHTML(roadmap.name) + '" autofocus>' +
+      '</div>' +
+      '<div class="roadmap-rename-actions">' +
+        '<button class="button button-primary roadmap-rename-save-btn" type="submit">Save name</button>' +
+        '<button class="button button-quiet roadmap-rename-cancel-btn" type="button" data-roadmap-rename-cancel>Cancel</button>' +
+      '</div>' +
+    '</form>'
+  ) : '';
   const copyRoadmapLink = roadmap.visibility === 'public' ? '<button class="button button-quiet" type="button" data-roadmap-share>↗ Copy share link</button>' : '';
   const actions = '<div class="roadmap-detail-actions">' + (owner
     ? (roadmap.visibility === 'public'
@@ -1226,7 +1237,7 @@ function roadmapDetailPage(roadmap, error = "") {
       '</form>' +
     '</dialog>'
   ) : '';
-  const detail = '<main id="main" class="roadmap-detail-page"><a class="roadmap-back-link" href="' + (state.session ? '/roadmaps' : '/community?tab=roadmaps') + '">← ' + (state.session ? 'All roadmaps' : 'Community roadmaps') + '</a><div class="roadmap-title-row"><div><p class="eyebrow">ROADMAP · ' + (owner ? 'BY YOU' : 'BY ' + escapeHTML(roadmap.ownerName || 'A LEARNER')) + '</p><span class="roadmap-visibility-pill ' + (roadmap.visibility === 'public' ? 'is-public' : '') + '">● ' + (roadmap.visibility === 'public' ? 'Public' : 'Private') + '</span>' + (nameControl || '<h1>' + escapeHTML(roadmap.name) + '</h1>') + '</div>' + actions + '</div><div class="roadmap-detail-grid"><section class="roadmap-stages">' + stages + stageAction + '</section><aside class="roadmap-aside">' + enrollHint + '<article class="roadmap-progress-ticket"><span>ROADMAP PROGRESS</span><strong>' + progressPercent + '%</strong><small>' + completedCourses + ' of ' + totalCourses + (totalCourses === 1 ? ' course' : ' courses') + ' · ' + roadmap.stages.length + (roadmap.stages.length === 1 ? ' stage' : ' stages') + '</small></article><article class="roadmap-creators-card"><h2>Creators</h2><ul>' + creatorsMarkup + '</ul></article><article class="roadmap-learners-card"><h2>Learners <span>' + Number(roadmap.learnerCount || 0) + '</span></h2><ul>' + learnersMarkup + '</ul></article>' + (!state.session ? '<article class="roadmap-signin-card"><p>Sign in to enroll, save course progress, take quizzes, and add notes.</p><a class="button button-primary" href="/login?callbackUrl=' + encodeURIComponent(location.pathname + location.search) + '">Sign in to learn</a></article>' : '') + '</aside></div>' + stageDialogs + '</main>';
+  const detail = '<main id="main" class="roadmap-detail-page"><a class="roadmap-back-link" href="' + (state.session ? '/roadmaps' : '/community?tab=roadmaps') + '">← ' + (state.session ? 'All roadmaps' : 'Community roadmaps') + '</a><div class="roadmap-title-row"><div class="roadmap-title-main"><p class="eyebrow">ROADMAP · ' + (owner ? 'BY YOU' : 'BY ' + escapeHTML(roadmap.ownerName || 'A LEARNER')) + '</p><span class="roadmap-visibility-pill ' + (roadmap.visibility === 'public' ? 'is-public' : '') + '">● ' + (roadmap.visibility === 'public' ? 'Public' : 'Private') + '</span>' + (nameControl || '<h1>' + escapeHTML(roadmap.name) + '</h1>') + '</div>' + actions + '</div><div class="roadmap-detail-grid"><section class="roadmap-stages">' + stages + stageAction + '</section><aside class="roadmap-aside">' + enrollHint + '<article class="roadmap-progress-ticket"><span>ROADMAP PROGRESS</span><strong>' + progressPercent + '%</strong><small>' + completedCourses + ' of ' + totalCourses + (totalCourses === 1 ? ' course' : ' courses') + ' · ' + roadmap.stages.length + (roadmap.stages.length === 1 ? ' stage' : ' stages') + '</small></article><article class="roadmap-creators-card"><h2>Creators</h2><ul>' + creatorsMarkup + '</ul></article><article class="roadmap-learners-card"><h2>Learners <span>' + Number(roadmap.learnerCount || 0) + '</span></h2><ul>' + learnersMarkup + '</ul></article>' + (!state.session ? '<article class="roadmap-signin-card"><p>Sign in to enroll, save course progress, take quizzes, and add notes.</p><a class="button button-primary" href="/login?callbackUrl=' + encodeURIComponent(location.pathname + location.search) + '">Sign in to learn</a></article>' : '') + '</aside></div>' + stageDialogs + '</main>';
   const breadcrumbs = [
     { label: "Workspace", href: "/dashboard" },
     { label: "Roadmaps", href: "/roadmaps" },
@@ -3290,12 +3301,17 @@ function bindInteractions() {
       showToast("Roadmap removed from the community.");
     } catch (error) { showToast(error.message); }
   });
+  document.querySelector("[data-roadmap-rename-cancel]")?.addEventListener("click", () => {
+    state.roadmapEditing = false;
+    render();
+  });
   document.getElementById("roadmap-name-form")?.addEventListener("submit", async event => {
     event.preventDefault();
     try {
       const result = await api("/api/roadmaps/" + encodeURIComponent(state.roadmapView.id), {
         method: "PUT", body: jsonBody({ name: new FormData(event.currentTarget).get("name") })
       });
+      state.roadmapEditing = false;
       updateRoadmapInState(result.roadmap);
       state.dashboard = await api("/api/dashboard");
       updateRoadmapInState(result.roadmap);

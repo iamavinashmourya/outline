@@ -3745,7 +3745,73 @@ html[data-theme="dark"] .cadence-status-pill.is-pending {
 .settings-actions { display: flex; gap: var(--space-3); margin-top: var(--space-4); }
 .build-ready-plan-link { font-size: var(--text-sm); color: var(--color-accent); text-decoration: none; font-weight: 600; }
 .build-ready-stat { padding: var(--space-4); border: 1px solid var(--color-rule); border-radius: var(--radius-lg); background: var(--color-paper); }
-.roadmap-rename-form { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+
+/* Roadmap In-Place Rename Form (Stageshow Headline Editor) */
+.roadmap-title-main {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.roadmap-rename-form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  width: 100%;
+  max-width: 48rem;
+  flex-wrap: wrap;
+}
+.roadmap-rename-input-wrap {
+  position: relative;
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+.roadmap-rename-input {
+  width: 100%;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3.2vw, 2.35rem);
+  font-weight: 600;
+  color: var(--color-ink);
+  line-height: 1.2;
+  padding: 0.35rem 0.85rem;
+  border: 1.5px solid var(--color-rule-strong);
+  border-radius: var(--radius-xl);
+  background: var(--color-white);
+  box-shadow: 0 1px 4px var(--color-shadow);
+  transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.roadmap-rename-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+.roadmap-rename-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+.roadmap-rename-save-btn {
+  min-height: 2.65rem;
+  padding: 0.45rem 1.15rem;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+}
+.roadmap-rename-cancel-btn {
+  min-height: 2.65rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--radius-pill);
+}
+
+@media (max-width: 640px) {
+  .roadmap-rename-form {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+  }
+  .roadmap-rename-actions {
+    justify-content: flex-start;
+  }
+}
 .roadmap-icon-button { width: 2rem; height: 2rem; display: grid; place-items: center; border: 1px solid var(--color-rule); border-radius: var(--radius-md); background: var(--color-white); color: var(--color-muted); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
 .roadmap-icon-button:hover { border-color: var(--color-ink); color: var(--color-ink); background: var(--color-paper-2); }
 .roadmap-icon-button.roadmap-delete-btn:hover { border-color: var(--color-danger); color: var(--color-danger); background: var(--color-danger-soft); }
