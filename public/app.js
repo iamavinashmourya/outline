@@ -89,6 +89,18 @@ const sproutIconSvg = (size = 15, strokeWidth = 2, cls = "roadmap-icon-svg") =>
 const sparkleIconSvg = (size = 14, cls = "settings-icon-svg") =>
   '<svg class="' + cls + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>';
 
+const clockIconSvg = (size = 13, strokeWidth = 2, cls = "settings-nav-icon") =>
+  '<svg class="' + cls + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + strokeWidth + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+
+const chartBarIconSvg = (size = 13, strokeWidth = 2, cls = "settings-nav-icon") =>
+  '<svg class="' + cls + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + strokeWidth + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>';
+
+const bellIconSvg = (size = 13, strokeWidth = 2, cls = "settings-nav-icon") =>
+  '<svg class="' + cls + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + strokeWidth + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+
+const userShieldIconSvg = (size = 13, strokeWidth = 2, cls = "settings-nav-icon") =>
+  '<svg class="' + cls + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + strokeWidth + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+
 function heroLandscapeSvg() {
   return '<div class="hero-landscape-wrap" aria-hidden="true">' +
     '<svg class="hero-landscape-svg" viewBox="0 0 1440 480" fill="none" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">' +
@@ -1810,11 +1822,10 @@ function settingsPage() {
 
   // Anchor Navigation
   const anchorNav = '<nav class="settings-anchor-nav" role="navigation" aria-label="Settings section anchors">' +
-    '<a class="settings-anchor-pill" href="#section-cadence">⏱ Study Cadence</a>' +
-    '<a class="settings-anchor-pill" href="#section-quota">📊 Quota & Plan</a>' +
-    '<a class="settings-anchor-pill" href="#section-notifications">🔔 Notifications</a>' +
-    '<a class="settings-anchor-pill" href="#section-account">🛡 Account Profile</a>' +
-    '<a class="settings-anchor-pill" href="#section-diagnostics">🔌 Diagnostics</a>' +
+    '<a class="settings-anchor-pill" href="#section-cadence">' + clockIconSvg(13) + '<span>Study Cadence</span></a>' +
+    '<a class="settings-anchor-pill" href="#section-quota">' + chartBarIconSvg(13) + '<span>Quota & Plan</span></a>' +
+    '<a class="settings-anchor-pill" href="#section-notifications">' + bellIconSvg(13) + '<span>Notifications</span></a>' +
+    '<a class="settings-anchor-pill" href="#section-account">' + userShieldIconSvg(13) + '<span>Account Profile</span></a>' +
   '</nav>';
 
   // Tier 1 - Card A: Daily Learning Pace
@@ -1946,7 +1957,7 @@ function settingsPage() {
     '</div>' +
     '<div class="settings-verification-bar">' +
       '<span class="verification-status-pill ' + (account.emailVerified ? 'is-verified' : 'is-unverified') + '">' +
-        (account.emailVerified ? '● Verified email' : '○ Unverified email') +
+        (account.emailVerified ? tickIconSvg(11, 2.4, "verification-tick-svg") + '<span>Verified email</span>' : '<span class="status-dot is-optional"></span><span>Unverified email</span>') +
       '</span>' +
       (!account.emailVerified && account.email ? '<button class="button button-quiet button-sm" type="button" data-resend-verification>Resend verification link</button>' : '') +
     '</div>' +
@@ -1975,28 +1986,17 @@ function settingsPage() {
     '</div>' +
   '</section>';
 
-  // Tier 3 - Card E: Operator & Service Diagnostics (Span 12)
-  const operatorMarkup = '<section class="settings-card settings-span-12" id="section-diagnostics">' +
-    '<div class="settings-card-head">' +
-      '<span class="settings-card-kicker">SYSTEM HEALTH</span>' +
-      '<h2>Operator & Service Diagnostics</h2>' +
-      '<p>Environment configuration status for AI synthesis, video transcripts, web search, and authentication.</p>' +
-    '</div>' +
-    '<div class="integration-matrix-wrap" id="integration-list"><p class="integration-loading">Loading service configuration…</p></div>' +
-  '</section>';
-
   // Deletion Dialog
   const deleteDialog = '<dialog id="delete-account-dialog" class="settings-delete-dialog"><form id="delete-account-form"><p class="eyebrow">ACCOUNT</p><h2>Delete your account?</h2><p>This permanently removes your account, courses you built, progress, notes, and roadmaps.</p><label for="delete-reason">Why are you leaving?</label><select id="delete-reason" name="reasonCode" required><option value="">Choose a reason</option><option value="not_using">I’m not using CourseIt</option><option value="found_alternative">I found another learning tool</option><option value="technical_issues">I had technical problems</option><option value="privacy">I have privacy concerns</option><option value="too_many_emails">I don’t want these emails</option><option value="other">Other reason</option></select><small>Your reason is stored without your account identity to help improve the service.</small><label class="delete-confirm-check"><input type="checkbox" name="confirmDelete" required><span>I understand this cannot be undone.</span></label><div class="settings-actions"><button class="button button-quiet" type="button" data-close-delete>Cancel</button><button class="button button-danger" type="submit">Delete account and data</button></div></form></dialog>';
 
   const content = '<main id="main" class="workspace-page settings-page">' +
-    appPageIntro("Settings", 'Learn at <em>your pace.</em>', "Manage your daily learning pace, studio fair-use quota, and service health.") +
+    appPageIntro("Settings", 'Learn at <em>your pace.</em>', "Manage your daily learning pace, studio fair-use quota, and account security.") +
     anchorNav +
     '<div class="settings-bento-grid">' +
       paceMarkup +
       accessMarkup +
       emailMarkup +
       accountMarkup +
-      operatorMarkup +
     '</div>' +
     deleteDialog +
   '</main>';

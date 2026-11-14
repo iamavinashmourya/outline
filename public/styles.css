@@ -2771,6 +2771,18 @@ html[data-theme="dark"] .cadence-status-pill.is-pending {
   box-shadow: 0 1px 3px var(--color-shadow);
 }
 
+.settings-anchor-pill svg,
+.settings-nav-icon {
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: -1px;
+}
+
+.settings-anchor-pill:hover svg,
+.settings-anchor-pill:hover .settings-nav-icon {
+  stroke: var(--color-ink);
+}
+
 .settings-bento-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -3160,6 +3172,10 @@ html[data-theme="dark"] .cadence-status-pill.is-pending {
   border-radius: var(--radius-pill);
   font-size: var(--text-xs);
   font-weight: 600;
+}
+
+.verification-status-pill svg {
+  flex-shrink: 0;
 }
 
 .verification-status-pill.is-verified {
