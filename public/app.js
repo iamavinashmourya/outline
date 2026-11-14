@@ -1227,7 +1227,17 @@ function roadmapDetailPage(roadmap, error = "") {
     '<div class="roadmap-aside-empty"><span class="roadmap-aside-empty-icon">🌱</span><p>' + (roadmap.isEnrolled || owner ? 'No other learners following this path yet. Share it with your community!' : 'Enroll to join learners following this roadmap.') + '</p></div>'
   );
   const enrollHint = state.session && !owner && !roadmap.isEnrolled ? '<article class="roadmap-enroll-card"><strong>Follow this learning path</strong><p>Enrolling adds its public courses to your learning shelf and tracks your progress here.</p><button class="button button-primary" type="button" data-enroll-roadmap="' + escapeHTML(roadmap.id) + '">Enroll in roadmap</button></article>' : '';
-  const stageAction = owner ? '<button class="button add-roadmap-stage" type="button" data-roadmap-add-stage><span class="add-stage-plus">＋</span> Add a new stage to roadmap</button>' : '';
+  const stageAction = owner ? (
+    '<button class="add-roadmap-stage" type="button" data-roadmap-add-stage>' +
+      '<span class="add-stage-circle" aria-hidden="true">' +
+        '<span class="add-stage-plus">＋</span>' +
+      '</span>' +
+      '<div class="add-stage-text">' +
+        '<strong>Add Stage ' + (roadmap.stages.length + 1) + '</strong>' +
+        '<small>Create the next learning milestone in this roadmap</small>' +
+      '</div>' +
+    '</button>'
+  ) : '';
   const stageDialogs = owner ? (
     '<dialog id="roadmap-stage-dialog" class="roadmap-stage-dialog" aria-labelledby="stage-dialog-title">' +
       '<form id="roadmap-stage-form" method="dialog">' +
