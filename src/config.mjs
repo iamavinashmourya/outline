@@ -23,9 +23,13 @@ export function loadEnvFile(filePath = path.join(projectRoot, ".env")) {
   if (!fs.existsSync(filePath)) return;
   for (const line of fs.readFileSync(filePath, "utf8").split(/\r?\n/)) {
     const entry = parseEnvLine(line);
-    if (entry && process.env[entry[0]] === undefined) process.env[entry[0]] = entry[1];
+    if (entry && (process.env[entry[0]] === undefined || process.env[entry[0]] === "")) {
+      process.env[entry[0]] = entry[1];
+    }
   }
 }
+
+loadEnvFile();
 
 const value = (name, fallback = "") => process.env[name]?.trim() || fallback;
 const boolean = (name, fallback = false) => {
@@ -51,11 +55,15 @@ export function readConfig() {
     secureCookies: boolean("SECURE_COOKIES", production),
     allowDemoAuth: boolean("ALLOW_DEMO_AUTH", !production),
     maxBodyBytes: int("MAX_BODY_BYTES", 1_048_576, 1024, 10_485_760),
-    requestTimeoutMs: int("PROVIDER_TIMEOUT_MS", 90_000, 5_000, 300_000),
-    maxPlaylistVideos: int("MAX_PLAYLIST_VIDEOS", 20, 1, 100),
-    maxCourseHours: int("MAX_COURSE_HOURS", 10, 1, 100),
+    requestTimeoutMs: int("PROVIDER_TIMEOUT_MS", 180_000, 5_000, 300_000),
+    maxPlaylistVideos: int("MAX_PLAYLIST_VIDEOS", 50, 1, 500),
+    maxCourseHours: int("MAX_COURSE_HOURS", 100, 1, 500),
     buildLimits: {
-      free: { builds: int("FREE_MONTHLY_COURSE_LIMIT", 5, 1, 1000), monthlyHours: int("FREE_MONTHLY_VIDEO_HOURS", 30, 1, 10000), courseHours: int("FREE_COURSE_HOURS", 10, 1, 1000) }
+      free: {
+        builds: int("FREE_MONTHLY_COURSE_LIMIT", production ? 5 : 500, 1, 100000),
+        monthlyHours: int("FREE_MONTHLY_VIDEO_HOURS", production ? 30 : 1000, 1, 1000000),
+        courseHours: int("FREE_COURSE_HOURS", production ? 25 : 100, 1, 100000)
+      }
     },
     defaultMinutesPerDay: int("DEFAULT_MINUTES_PER_DAY", 30, 15, 240),
     youtube: {

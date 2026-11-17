@@ -10,7 +10,7 @@ const configuredDbPath = path.isAbsolute(config.dbPath) ? config.dbPath : path.r
 fs.mkdirSync(path.dirname(configuredDbPath), { recursive: true });
 
 export const db = new DatabaseSync(configuredDbPath);
-db.exec("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;");
+db.exec("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;");
 db.exec(`
   CREATE TABLE IF NOT EXISTS accounts (
     id TEXT PRIMARY KEY,
@@ -241,6 +241,7 @@ ensureColumn("courses", "duration_seconds", "INTEGER NOT NULL DEFAULT 0");
 ensureColumn("courses", "thumbnail_url", "TEXT");
 ensureColumn("courses", "placement_json", "TEXT NOT NULL DEFAULT '[]'");
 ensureColumn("courses", "further_reading_json", "TEXT NOT NULL DEFAULT '[]'");
+ensureColumn("generation_jobs", "source_meta_json", "TEXT");
 ensureColumn("lessons", "video_id", "TEXT");
 ensureColumn("lessons", "start_second", "INTEGER NOT NULL DEFAULT 0");
 ensureColumn("lessons", "end_second", "INTEGER NOT NULL DEFAULT 0");
@@ -258,6 +259,15 @@ ensureColumn("roadmaps", "visibility", "TEXT NOT NULL DEFAULT 'private'");
 ensureColumn("roadmaps", "stages_json", "TEXT NOT NULL DEFAULT '[]'");
 ensureColumn("roadmap_courses", "stage_number", "INTEGER NOT NULL DEFAULT 1");
 ensureColumn("courses", "in_community", "INTEGER NOT NULL DEFAULT 0");
+ensureColumn("courses", "build_status", "TEXT NOT NULL DEFAULT 'completed'");
+ensureColumn("courses", "completed_lessons_count", "INTEGER NOT NULL DEFAULT 0");
+ensureColumn("lessons", "synthesis_state", "TEXT NOT NULL DEFAULT 'completed'");
+ensureColumn("generation_jobs", "checkpoint_json", "TEXT NOT NULL DEFAULT '{}'");
+ensureColumn("generation_jobs", "priority_video_id", "TEXT");
+ensureColumn("generation_jobs", "course_id", "TEXT");
+
+db.exec("CREATE INDEX IF NOT EXISTS idx_lessons_course_video ON lessons(course_id, video_id);");
+db.exec("CREATE INDEX IF NOT EXISTS idx_generation_jobs_course ON generation_jobs(course_id);");
 db.exec("UPDATE courses SET in_community=1 WHERE origin='captured-public'");
 // Preserve learning access for accounts that started public courses before enrollment was explicit.
 db.exec(`INSERT OR IGNORE INTO enrollments(account_id, course_id, enrolled_at)
@@ -354,7 +364,8 @@ export function createDemoSession() {
 function getAccount(id) {
   const row = db.prepare("SELECT id, display_name, email, contact_email, email_verified, avatar_url, auth_mode, daily_minutes, email_announcements, created_at FROM accounts WHERE id=?").get(id);
   const email = row?.contact_email || (row?.email.endsWith(".invalid") ? "" : row?.email);
-  return row ? { id: row.id, displayName: row.display_name, email, emailVerified: Boolean(row.email_verified), avatarUrl: row.avatar_url, authMode: row.auth_mode, dailyMinutes: row.daily_minutes, emailAnnouncements: Boolean(row.email_announcements), createdAt: row.created_at } : null;
+  const fallbackAvatar = row?.avatar_url || (row?.id ? ("seed:" + row.id.slice(0, 8)) : null);
+  return row ? { id: row.id, displayName: row.display_name, email, emailVerified: Boolean(row.email_verified), avatarUrl: fallbackAvatar, authMode: row.auth_mode, dailyMinutes: row.daily_minutes, emailAnnouncements: Boolean(row.email_announcements), createdAt: row.created_at } : null;
 }
 
 export function createSession(accountId) {
@@ -447,13 +458,23 @@ export function accountById(accountId) {
   return getAccount(accountId);
 }
 
-export function updateAccountPreferences(accountId, { dailyMinutes, emailAnnouncements } = {}) {
+export function updateAccountPreferences(accountId, { dailyMinutes, emailAnnouncements, syncCourses = true } = {}) {
   const account = getAccount(accountId);
   if (!account) return null;
   const nextDailyMinutes = dailyMinutes === undefined ? account.dailyMinutes : dailyMinutes;
   const nextEmailAnnouncements = emailAnnouncements === undefined ? account.emailAnnouncements : emailAnnouncements;
   db.prepare("UPDATE accounts SET daily_minutes=?, email_announcements=? WHERE id=?")
     .run(nextDailyMinutes, nextEmailAnnouncements ? 1 : 0, accountId);
+  if (dailyMinutes !== undefined && syncCourses) {
+    db.prepare("DELETE FROM study_plans WHERE account_id=?").run(accountId);
+  }
+  return getAccount(accountId);
+}
+
+export function updateAccountAvatar(accountId, avatarUrl) {
+  const account = getAccount(accountId);
+  if (!account) return null;
+  db.prepare("UPDATE accounts SET avatar_url=? WHERE id=?").run(avatarUrl, accountId);
   return getAccount(accountId);
 }
 
@@ -490,7 +511,7 @@ export function deleteSession(token) {
 
 function lessonRows(courseId) {
   return db.prepare(`SELECT id, number, day_number, title, summary, duration,
-      duration_seconds, video_id, start_second, end_second, generated_placeholder
+      duration_seconds, video_id, start_second, end_second, generated_placeholder, synthesis_state
       FROM lessons WHERE course_id=? ORDER BY day_number, number`).all(courseId);
 }
 
@@ -538,12 +559,16 @@ function toCourse(row, includeLessons = true, accountId = null) {
         videoId: lesson.video_id || row.video_id,
         startSeconds: lesson.start_second || 0,
         endSeconds: lesson.end_second || 0,
-        generatedPlaceholder: Boolean(lesson.generated_placeholder)
+        generatedPlaceholder: Boolean(lesson.generated_placeholder),
+        synthesisState: lesson.synthesis_state || "completed"
       });
     }
   }
   return {
+    id: row.id,
     slug: row.slug, title: row.title, creator: row.creator, duration: row.duration,
+    buildStatus: row.build_status || "completed",
+    completedLessonsCount: Number(row.completed_lessons_count || 0) || allLessons.filter(l => (l.synthesis_state || "completed") === "completed").length,
     lessonCount: allLessons.length || row.lesson_count,
     activeLessonCount: activeLessons.length,
     activeDurationSeconds: activeLessons.reduce((total, lesson) => total + lessonDurationSeconds(lesson), 0),
@@ -601,7 +626,8 @@ export function getLesson(slug, number, accountId) {
     startSeconds: row.start_second || 0, endSeconds: row.end_second || 0,
     contentMarkdown: row.content_markdown || "", quiz,
     courseSlug: row.slug, courseTitle: row.course_title,
-    generatedPlaceholder: Boolean(row.generated_placeholder)
+    generatedPlaceholder: Boolean(row.generated_placeholder),
+    synthesisState: row.synthesis_state || "completed"
   };
 }
 
@@ -612,7 +638,7 @@ function shortDuration(seconds) {
   return hours ? hours + "h " + minutes + "m" : minutes + "m";
 }
 
-export function createGeneratedCourse({ accountId, sourceKind, sourceId, sourceUrl, title, creator, description = "", videos, lessons, furtherReading = [], minutesPerDay = config.defaultMinutesPerDay }) {
+export function createGeneratedCourse({ accountId, sourceKind, sourceId, sourceUrl, title, creator, description = "", videos, lessons, furtherReading = [], minutesPerDay = config.defaultMinutesPerDay, buildStatus = "completed" }) {
   if (!Array.isArray(videos) || !videos.length || !Array.isArray(lessons) || !lessons.length) throw new Error("Generated course must contain videos and lessons.");
   const id = randomUUID();
   const safeSourceId = String(sourceId || videos[0].id || "source").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 72);
@@ -643,28 +669,34 @@ export function createGeneratedCourse({ accountId, sourceKind, sourceId, sourceU
   const courseTitle = String(title || videos[0].title || "Your video course").trim().slice(0, 180);
   const courseCreator = String(creator || videos[0].creator || "YouTube creator").trim().slice(0, 180);
   const time = now();
+  const initialCompleted = formattedLessons.filter(l => (l.synthesisState || (buildStatus === "completed" ? "completed" : "scaffold")) === "completed").length;
   db.exec("BEGIN");
   try {
     db.prepare(`INSERT INTO courses(id, slug, owner_id, title, creator, duration, lesson_count, plan_days,
         minutes_per_day, first_day_count, first_day_duration, learners, video_id, source_kind, source_url,
-        duration_seconds, description, thumbnail_url, placement_json, further_reading_json, visibility, origin, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, '[]', ?, 'private', 'local-generated', ?)`)
+        duration_seconds, description, thumbnail_url, placement_json, further_reading_json, visibility, origin, created_at,
+        build_status, completed_lessons_count)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, '[]', ?, 'private', 'local-generated', ?, ?, ?)`)
       .run(id, slug, accountId, courseTitle, courseCreator, shortDuration(totalSeconds), formattedLessons.length,
         planDays, paceMinutes, firstDayLessons, shortDuration(firstDayDurationSeconds),
         videos[0].id, sourceKind, sourceUrl, totalSeconds, String(description || "").slice(0, 5000), videos[0].thumbnailUrl || null,
-        JSON.stringify(furtherReading), time);
+        JSON.stringify(furtherReading), time, buildStatus, initialCompleted);
     const addVideo = db.prepare(`INSERT INTO course_videos(id, course_id, position, video_id, title, creator,
         duration_seconds, source_url, thumbnail_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`);
     videos.forEach((video, position) => addVideo.run(randomUUID(), id, position, video.id,
       String(video.title || "Untitled video").slice(0, 240), String(video.creator || "").slice(0, 180),
       Math.max(0, Number(video.durationSeconds) || 0), video.sourceUrl, video.thumbnailUrl || null));
     const addLesson = db.prepare(`INSERT INTO lessons(id, course_id, number, day_number, title, summary,
-        duration, duration_seconds, video_id, start_second, end_second, content_markdown, quiz_json, generated_placeholder)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`);
-    formattedLessons.forEach(lesson => addLesson.run(randomUUID(), id, lesson.number, lesson.dayNumber,
-      String(lesson.title || "Lesson " + lesson.number).slice(0, 180), String(lesson.summary || "").slice(0, 1200),
-      shortDuration(lesson.durationSeconds), lesson.durationSeconds, lesson.videoId, lesson.startSeconds,
-      lesson.endSeconds, String(lesson.contentMarkdown || "").slice(0, 16000), JSON.stringify(lesson.quiz || {})));
+        duration, duration_seconds, video_id, start_second, end_second, content_markdown, quiz_json, generated_placeholder, synthesis_state)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`);
+    formattedLessons.forEach(lesson => {
+      const state = lesson.synthesisState || (buildStatus === "completed" ? "completed" : "scaffold");
+      addLesson.run(randomUUID(), id, lesson.number, lesson.dayNumber,
+        String(lesson.title || "Lesson " + lesson.number).slice(0, 180), String(lesson.summary || "").slice(0, 1200),
+        shortDuration(lesson.durationSeconds), lesson.durationSeconds, lesson.videoId, lesson.startSeconds,
+        lesson.endSeconds, String(lesson.contentMarkdown || "").slice(0, 16000), JSON.stringify(lesson.quiz || {}),
+        state);
+    });
     db.prepare("INSERT OR IGNORE INTO enrollments(account_id, course_id, enrolled_at) VALUES (?, ?, ?)")
       .run(accountId, id, time);
     db.exec("COMMIT");
@@ -673,6 +705,84 @@ export function createGeneratedCourse({ accountId, sourceKind, sourceId, sourceU
     throw error;
   }
   return getCourse(slug, accountId);
+}
+
+export function runTransaction(fn) {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const result = fn();
+    db.exec("COMMIT");
+    return result;
+  } catch (err) {
+    try { db.exec("ROLLBACK"); } catch {}
+    throw err;
+  }
+}
+
+export function updateVideoLessonsInDb(courseId, videoId, synthesizedLessons) {
+  const existingLessons = db.prepare(
+    "SELECT id, number, day_number, start_second, end_second FROM lessons WHERE course_id=? AND video_id=? ORDER BY number"
+  ).all(courseId, videoId);
+
+  if (!existingLessons.length) return 0;
+
+  const updateStmt = db.prepare(`
+    UPDATE lessons
+    SET title = ?, summary = ?, content_markdown = ?, quiz_json = ?, duration = ?, duration_seconds = ?, synthesis_state = 'completed'
+    WHERE id = ?
+  `);
+
+  let updatedCount = 0;
+  for (let i = 0; i < existingLessons.length; i++) {
+    const existing = existingLessons[i];
+    const syn = synthesizedLessons[i] || synthesizedLessons[synthesizedLessons.length - 1];
+    if (syn) {
+      const durSec = syn.durationSeconds || (existing.end_second - existing.start_second) || 300;
+      updateStmt.run(
+        String(syn.title || "Lesson " + existing.number).slice(0, 180),
+        String(syn.summary || "").slice(0, 1200),
+        String(syn.contentMarkdown || "").slice(0, 16000),
+        JSON.stringify(syn.quiz || {}),
+        shortDuration(durSec),
+        durSec,
+        existing.id
+      );
+      updatedCount++;
+    }
+  }
+
+  const totalCompleted = db.prepare(
+    "SELECT COUNT(*) AS total FROM lessons WHERE course_id=? AND synthesis_state='completed'"
+  ).get(courseId).total;
+
+  db.prepare("UPDATE courses SET completed_lessons_count=? WHERE id=?").run(totalCompleted, courseId);
+  return updatedCount;
+}
+
+export function updateCourseBuildStatus(courseId, buildStatus) {
+  db.prepare("UPDATE courses SET build_status=? WHERE id=?").run(buildStatus, courseId);
+}
+
+export function updateCourseFurtherReading(courseId, furtherReading) {
+  db.prepare("UPDATE courses SET further_reading_json=? WHERE id=?").run(JSON.stringify(furtherReading || []), courseId);
+}
+
+export function getCourseBuildStatus(slug) {
+  return db.prepare(`
+    SELECT c.id, c.slug, c.build_status AS buildStatus, c.lesson_count AS totalCount,
+           c.completed_lessons_count AS completedCount, j.priority_video_id AS priorityVideoId,
+           j.id AS jobId
+    FROM courses c
+    LEFT JOIN generation_jobs j ON j.course_id = c.id
+    WHERE c.slug = ?
+  `).get(slug);
+}
+
+export function setJobPriorityVideo(courseSlug, videoId) {
+  const course = db.prepare("SELECT id FROM courses WHERE slug=?").get(courseSlug);
+  if (!course) return false;
+  db.prepare("UPDATE generation_jobs SET priority_video_id=? WHERE course_id=?").run(videoId, course.id);
+  return true;
 }
 
 export function createLocalCourse({ accountId, videoId = null, sourceKind = "video", sourceId, sourceUrl, title, creator }) {
@@ -699,7 +809,7 @@ export function createLocalCourse({ accountId, videoId = null, sourceKind = "vid
 export function saveJob(job, buildLimits, minutesPerDay = config.defaultMinutesPerDay) {
   const time = now();
   const limit = buildLimits?.free;
-  if (limit) {
+  if (limit && config.production) {
     const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
     const used = db.prepare(`SELECT COUNT(*) AS builds FROM generation_jobs
         WHERE account_id=? AND created_at>=? AND status IN ('queued','running','completed')`)
@@ -721,7 +831,7 @@ export function reserveBuildSourceSeconds(jobId, accountId, sourceSeconds, build
   if (!job) throw new Error("Course build job was not found.");
   const limit = buildLimits?.free;
   if (!limit) return { seconds };
-  if (seconds > limit.courseHours * 3600) {
+  if (config.production && seconds > limit.courseHours * 3600) {
     const error = new Error("This source exceeds the " + limit.courseHours + " hour per-course fair-use limit.");
     error.status = 422;
     throw error;
@@ -730,7 +840,7 @@ export function reserveBuildSourceSeconds(jobId, accountId, sourceSeconds, build
   const used = db.prepare(`SELECT COALESCE(SUM(source_seconds), 0) AS seconds FROM generation_jobs
       WHERE account_id=? AND created_at>=? AND status IN ('queued','running','completed') AND id<>?`)
     .get(accountId, cutoff, jobId).seconds;
-  if (Number(used) + seconds > limit.monthlyHours * 3600) {
+  if (config.production && Number(used) + seconds > limit.monthlyHours * 3600) {
     const error = new Error("This source exceeds your remaining video-hour fair-use allowance for the last 30 days.");
     error.status = 429;
     throw error;
@@ -751,8 +861,8 @@ export function getBuildUsage(accountId, buildLimits) {
   const buildsCount = Math.max(Number(used.builds || 0), Number(ownedCourses?.courseCount || 0));
   const secondsTotal = Math.max(Number(used.seconds || 0), Number(ownedCourses?.courseSeconds || 0));
   const videoHoursUsed = Math.round((secondsTotal / 3600) * 10) / 10;
-  const buildsLimit = buildLimits?.free?.builds ?? 5;
-  const videoHoursLimit = buildLimits?.free?.monthlyHours ?? 30;
+  const buildsLimit = buildLimits?.free?.builds ?? (config.production ? 5 : 500);
+  const videoHoursLimit = buildLimits?.free?.monthlyHours ?? (config.production ? 30 : 1000);
 
   return {
     buildsUsed: buildsCount,
@@ -762,7 +872,7 @@ export function getBuildUsage(accountId, buildLimits) {
     videoSecondsTotal: secondsTotal, // backward compatibility
     videoHoursUsed,
     videoHoursLimit,
-    perCourseHoursLimit: buildLimits?.free?.courseHours ?? 10,
+    perCourseHoursLimit: buildLimits?.free?.courseHours ?? (config.production ? 10 : 100),
     period: "rolling-30-days"
   };
 }
@@ -812,27 +922,42 @@ export function exportAccountData(accountId) {
 }
 
 export function updateJob(job) {
-  const courseId = job.courseSlug ? db.prepare("SELECT id FROM courses WHERE slug=?").get(job.courseSlug)?.id : null;
-  db.prepare(`UPDATE generation_jobs SET course_id=?, status=?, steps_json=?, error=?, updated_at=? WHERE id=?`)
-    .run(courseId || null, job.status, JSON.stringify(job.steps), job.error || null, now(), job.id);
+  const courseId = job.courseId || (job.courseSlug ? db.prepare("SELECT id FROM courses WHERE slug=?").get(job.courseSlug)?.id : null);
+  const sourceMetaJson = job.sourceMeta ? JSON.stringify(job.sourceMeta) : null;
+  const checkpointJson = job.checkpoint ? JSON.stringify(job.checkpoint) : null;
+  db.prepare(`UPDATE generation_jobs SET course_id=COALESCE(?, course_id), status=?, steps_json=?, error=?,
+      source_meta_json=COALESCE(?, source_meta_json), checkpoint_json=COALESCE(?, checkpoint_json),
+      priority_video_id=COALESCE(?, priority_video_id), updated_at=? WHERE id=?`)
+    .run(courseId || null, job.status, JSON.stringify(job.steps), job.error || null, sourceMetaJson, checkpointJson, job.priorityVideoId || null, now(), job.id);
 }
 
 export function getJob(jobId, accountId) {
   const row = db.prepare("SELECT * FROM generation_jobs WHERE id=? AND account_id=?").get(jobId, accountId);
   if (!row) return null;
+  let sourceMeta = null;
+  try { if (row.source_meta_json) sourceMeta = JSON.parse(row.source_meta_json); } catch {}
+  let checkpoint = {};
+  try { if (row.checkpoint_json) checkpoint = JSON.parse(row.checkpoint_json); } catch {}
   return {
     id: row.id, status: row.status, sourceUrl: row.source_url,
     providerMode: row.provider_mode, steps: JSON.parse(row.steps_json),
     error: row.error, course: row.course_id ? getCourseById(row.course_id, accountId) : null,
+    sourceMeta, checkpoint, priorityVideoId: row.priority_video_id,
     createdAt: row.created_at, updatedAt: row.updated_at
   };
 }
 
 export function listPendingJobs() {
-  return db.prepare("SELECT id, account_id, source_url, status, provider_mode, steps_json, error, source_seconds, minutes_per_day FROM generation_jobs WHERE status IN ('queued', 'running') ORDER BY created_at")
-    .all().map(row => ({ id: row.id, accountId: row.account_id, sourceUrl: row.source_url,
-      status: row.status, providerMode: row.provider_mode, steps: JSON.parse(row.steps_json), error: row.error,
-      sourceSeconds: row.source_seconds, minutesPerDay: row.minutes_per_day }));
+  return db.prepare("SELECT id, account_id, source_url, status, provider_mode, steps_json, error, source_seconds, minutes_per_day, source_meta_json, checkpoint_json, course_id FROM generation_jobs WHERE status IN ('queued', 'running') ORDER BY created_at")
+    .all().map(row => {
+      let sourceMeta = null;
+      try { if (row.source_meta_json) sourceMeta = JSON.parse(row.source_meta_json); } catch {}
+      let checkpoint = {};
+      try { if (row.checkpoint_json) checkpoint = JSON.parse(row.checkpoint_json); } catch {}
+      return { id: row.id, accountId: row.account_id, sourceUrl: row.source_url,
+        status: row.status, providerMode: row.provider_mode, steps: JSON.parse(row.steps_json), error: row.error,
+        sourceSeconds: row.source_seconds, minutesPerDay: row.minutes_per_day, sourceMeta, checkpoint, courseId: row.course_id };
+    });
 }
 
 export function markJobFailed(jobId, message) {
@@ -840,20 +965,37 @@ export function markJobFailed(jobId, message) {
     .run(String(message).slice(0, 1000), now(), jobId);
 }
 
-export function listJobs(accountId, limit = 20) {
+export function deleteJob(jobId, accountId) {
+  const res = db.prepare("DELETE FROM generation_jobs WHERE id=? AND account_id=?").run(jobId, accountId);
+  return Number(res.changes) > 0;
+}
+
+export function clearFailedJobs(accountId) {
+  const res = db.prepare("DELETE FROM generation_jobs WHERE account_id=? AND status='failed'").run(accountId);
+  return Number(res.changes);
+}
+
+export function listJobs(accountId, limit = 50) {
   const rows = db.prepare(`SELECT j.id, j.source_url, j.status, j.provider_mode,
-      j.steps_json, j.error, j.created_at, j.updated_at, c.slug, c.title, c.lesson_count, c.duration
+      j.steps_json, j.source_meta_json, j.error, j.created_at, j.updated_at, c.slug, c.title, c.lesson_count, c.duration, c.thumbnail_url, c.video_id
       FROM generation_jobs j LEFT JOIN courses c ON c.id=j.course_id
       WHERE j.account_id=? ORDER BY j.created_at DESC LIMIT ?`).all(accountId, limit);
-  return rows.map(row => ({ id: row.id, sourceUrl: row.source_url, status: row.status,
-    providerMode: row.provider_mode, steps: JSON.parse(row.steps_json), error: row.error,
-    course: row.slug ? {
-      slug: row.slug,
-      title: row.title,
-      lessonCount: row.lesson_count,
-      duration: row.duration
-    } : null,
-    createdAt: row.created_at, updatedAt: row.updated_at }));
+  return rows.map(row => {
+    let sourceMeta = null;
+    try { if (row.source_meta_json) sourceMeta = JSON.parse(row.source_meta_json); } catch {}
+    return { id: row.id, sourceUrl: row.source_url, status: row.status,
+      providerMode: row.provider_mode, steps: JSON.parse(row.steps_json), error: row.error,
+      sourceMeta,
+      course: row.slug ? {
+        slug: row.slug,
+        title: row.title,
+        lessonCount: row.lesson_count,
+        duration: row.duration,
+        thumbnailUrl: row.thumbnail_url,
+        videoId: row.video_id
+      } : null,
+      createdAt: row.created_at, updatedAt: row.updated_at };
+  });
 }
 
 function getCourseById(id, accountId = null) {
@@ -869,21 +1011,28 @@ export function savePlan(accountId, slug, minutesPerDay) {
       WHERE l.course_id=? AND NOT EXISTS (
         SELECT 1 FROM progress p WHERE p.account_id=? AND p.lesson_id=l.id AND p.status='skipped'
       ) ORDER BY l.number`).all(row.id, accountId);
+  const accountDailyMinutes = db.prepare("SELECT daily_minutes FROM accounts WHERE id=?").get(accountId)?.daily_minutes || config.defaultMinutesPerDay;
+  const isInherit = minutesPerDay === null || minutesPerDay === "inherit";
+  const targetMinutes = isInherit ? accountDailyMinutes : Number(minutesPerDay);
   let days = 1;
   let secondsToday = 0;
   for (const lesson of lessons) {
     const lessonSeconds = lessonDurationSeconds(lesson);
-    if (secondsToday && secondsToday + lessonSeconds > minutesPerDay * 60) {
+    if (secondsToday && secondsToday + lessonSeconds > targetMinutes * 60) {
       days += 1;
       secondsToday = 0;
     }
     secondsToday += lessonSeconds;
   }
-  db.prepare(`INSERT INTO study_plans(account_id, course_id, minutes_per_day, plan_days, updated_at)
-      VALUES (?, ?, ?, ?, ?) ON CONFLICT(account_id, course_id) DO UPDATE SET
-      minutes_per_day=excluded.minutes_per_day, plan_days=excluded.plan_days, updated_at=excluded.updated_at`)
-    .run(accountId, row.id, minutesPerDay, days, now());
-  return { courseSlug: slug, minutesPerDay, planDays: days };
+  if (isInherit) {
+    db.prepare("DELETE FROM study_plans WHERE account_id=? AND course_id=?").run(accountId, row.id);
+  } else {
+    db.prepare(`INSERT INTO study_plans(account_id, course_id, minutes_per_day, plan_days, updated_at)
+        VALUES (?, ?, ?, ?, ?) ON CONFLICT(account_id, course_id) DO UPDATE SET
+        minutes_per_day=excluded.minutes_per_day, plan_days=excluded.plan_days, updated_at=excluded.updated_at`)
+      .run(accountId, row.id, targetMinutes, days, now());
+  }
+  return { courseSlug: slug, minutesPerDay: targetMinutes, planDays: days, isDefault: isInherit };
 }
 
 function formatDurationLocal(seconds) {
@@ -1043,11 +1192,15 @@ export function applyPlacementAttempt(accountId, attemptId, includedNumbers, min
       if (included.has(lesson.number)) clearSkipped.run(accountId, lesson.id);
       else markSkipped.run(accountId, row.course_id, lesson.id, timestamp);
     }
-    if (minutesPerDay !== null) {
+    const accountPace = db.prepare("SELECT daily_minutes FROM accounts WHERE id=?").get(accountId)?.daily_minutes;
+    const isCustomPace = minutesPerDay !== null && minutesPerDay !== "inherit" && Number(minutesPerDay) !== Number(accountPace);
+    if (isCustomPace) {
       db.prepare(`INSERT INTO study_plans(account_id, course_id, minutes_per_day, plan_days, updated_at)
           VALUES (?, ?, ?, 1, ?) ON CONFLICT(account_id, course_id) DO UPDATE SET
           minutes_per_day=excluded.minutes_per_day, updated_at=excluded.updated_at`)
-        .run(accountId, row.course_id, minutesPerDay, timestamp);
+        .run(accountId, row.course_id, Number(minutesPerDay), timestamp);
+    } else {
+      db.prepare("DELETE FROM study_plans WHERE account_id=? AND course_id=?").run(accountId, row.course_id);
     }
     db.prepare("UPDATE placement_attempts SET included_lessons_json=?, status='applied', updated_at=? WHERE id=? AND account_id=?")
       .run(JSON.stringify([...included].sort((a, b) => a - b)), timestamp, attemptId, accountId);
@@ -1056,7 +1209,10 @@ export function applyPlacementAttempt(accountId, attemptId, includedNumbers, min
     db.exec("ROLLBACK");
     throw error;
   }
-  if (minutesPerDay !== null) savePlan(accountId, row.slug, minutesPerDay);
+  const accountPaceAfter = db.prepare("SELECT daily_minutes FROM accounts WHERE id=?").get(accountId)?.daily_minutes;
+  const isCustomPaceAfter = minutesPerDay !== null && minutesPerDay !== "inherit" && Number(minutesPerDay) !== Number(accountPaceAfter);
+  if (isCustomPaceAfter) savePlan(accountId, row.slug, minutesPerDay);
+  else savePlan(accountId, row.slug, null);
   const firstLessonNumber = lessons.find(lesson => included.has(lesson.number))?.number || null;
   return { attempt: getPlacementAttempt(accountId, attemptId), firstLessonNumber };
 }
@@ -1101,7 +1257,7 @@ export function saveLessonActivity(accountId, slug, number, { videoCompleted, qu
     recordLearningEvent(accountId, course.id, lesson.id, "watch", watchSeconds, null, timestamp);
   }
   if (quizCompleted && !current?.quiz_completed) recordLearningEvent(accountId, course.id, lesson.id, "quiz", 0, null, timestamp);
-  if (nextVideo && (!requiresQuiz || nextQuiz)) saveProgress(accountId, slug, number, "completed");
+  if (nextVideo || nextQuiz) saveProgress(accountId, slug, number, "completed");
   return getProgress(accountId, slug).find(row => row.lessonNumber === Number(number)) || null;
 }
 
@@ -1450,7 +1606,43 @@ function dashboardLearningStats(accountId) {
     prior.setUTCDate(prior.getUTCDate() - 1);
     activeDay = prior.toISOString().slice(0, 10);
   }
-  return { streakDays, activeToday: daySet.has(today), lessonsThisWeek: lessonRows.length,
+
+  const activityCounts = db.prepare(`SELECT day, COUNT(*) AS count FROM (
+      SELECT substr(created_at, 1, 10) AS day FROM learning_events WHERE account_id=?
+      UNION ALL SELECT substr(updated_at, 1, 10) AS day FROM progress WHERE account_id=? AND status='completed'
+      UNION ALL SELECT substr(updated_at, 1, 10) AS day FROM lesson_activity WHERE account_id=? AND (video_completed=1 OR quiz_completed=1)
+      UNION ALL SELECT substr(created_at, 1, 10) AS day FROM quiz_attempts WHERE account_id=?
+    ) WHERE day<>'' GROUP BY day`).all(accountId, accountId, accountId, accountId);
+  const heatmap = {};
+  let totalContributions = 0;
+  for (const r of activityCounts) {
+    heatmap[r.day] = Number(r.count);
+    totalContributions += Number(r.count);
+  }
+
+  const sortedDays = Array.from(daySet).sort();
+  let bestStreakDays = 0;
+  let run = 0;
+  let prevDay = null;
+  for (const d of sortedDays) {
+    if (!prevDay) {
+      run = 1;
+    } else {
+      const prevDate = new Date(prevDay + "T00:00:00.000Z");
+      prevDate.setUTCDate(prevDate.getUTCDate() + 1);
+      if (prevDate.toISOString().slice(0, 10) === d) {
+        run += 1;
+      } else {
+        run = 1;
+      }
+    }
+    if (run > bestStreakDays) bestStreakDays = run;
+    prevDay = d;
+  }
+  bestStreakDays = Math.max(bestStreakDays, streakDays);
+
+  return { streakDays, bestStreakDays, activeDaysCount: daySet.size, totalContributions, activityHeatmap: heatmap,
+    activeToday: daySet.has(today), lessonsThisWeek: lessonRows.length,
     quizScore: Number(quizSummary.attempts) ? Math.round(Number(quizSummary.score)) : null,
     quizAttempts: Number(quizSummary.attempts), watchedSecondsThisWeek: Number(watchedSeconds) || 0 };
 }

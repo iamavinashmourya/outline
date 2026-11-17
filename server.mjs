@@ -7,15 +7,16 @@ import {
   createNote, createRoadmap,
   applyPlacementAttempt, createPlacementAttempt, getLatestPlacementAttempt, getPlacementAttempt, getPlacementSource,
   savePlacementAnswer,
-  consumeEmailVerification, dashboard, db, deleteAccount, deleteCourse, deleteNote, deleteRoadmap, deleteSession, exportAccountData, getBuildUsage,
-  enroll, enrollRoadmap, getCourse, getJob, getLesson, getProgress, getRoadmap,
+  consumeEmailVerification, dashboard, db, deleteAccount, deleteCourse, deleteJob, deleteNote, deleteRoadmap, deleteSession, exportAccountData, getBuildUsage,
+  clearFailedJobs, enroll, enrollRoadmap, getCourse, getCourseBuildStatus, getJob, getLesson, getProgress, getRoadmap,
   hasActiveBuilds, listAllNotes, listCommunityRoadmaps, listCourses, listEnrolledRoadmaps, listJobs, listNotes, listRoadmaps,
   saveEmailVerification, savePlan, saveProgress, saveLessonActivity,
-  saveQuizAttempt, setCourseVisibility, setCourseCommunity, setPendingEmail, setRoadmapStages, setRoadmapVisibility, unenrollCourse, updateAccountPreferences
+  saveQuizAttempt, setCourseVisibility, setCourseCommunity, setPendingEmail, setRoadmapStages, setRoadmapVisibility, unenrollCourse, updateAccountPreferences, updateAccountAvatar
 } from "./src/db.mjs";
+import { PRESET_ARCHETYPES, resolveAvatarSrc } from "./public/avatar.js";
 import { clearedSessionCookie, sessionCookie, sessionForRequest, startDemoSession } from "./src/auth.mjs";
 import { safeReturnTo, startOAuth, finishOAuth } from "./src/oauth.mjs";
-import { beginCourseBuild, parseYouTubeSource, resumeCourseBuilds } from "./src/course-pipeline.mjs";
+import { beginCourseBuild, parseYouTubeSource, prioritizeVideoInJob, resumeCourseBuilds } from "./src/course-pipeline.mjs";
 import { configuredIntegrations, config } from "./src/config.mjs";
 import { generatePlacementQuestions, sendEmail } from "./src/providers.mjs";
 
@@ -39,6 +40,9 @@ const integrations = configuredIntegrations().map(item => ({ ...item,
 const rateLimits = new Map();
 const placementBuilds = new Map();
 function allowRequest(key, maximum, windowMs) {
+  if (!config.production && (key.startsWith("build:") || key.startsWith("placement:"))) {
+    return true;
+  }
   const time = Date.now();
   const record = rateLimits.get(key);
   if (!record || time - record.started >= windowMs) { rateLimits.set(key, { started: time, count: 1 }); return true; }
@@ -131,6 +135,18 @@ async function handleApi(request, response, url, session) {
       id: attempt.id, courseSlug: attempt.courseSlug, status: attempt.status,
       score: attempt.score, knownLessonCount: attempt.knownLessonCount
     } : null });
+  }
+  if (method === "GET" && parts.length === 4 && parts[1] === "courses" && parts[3] === "status") {
+    const status = getCourseBuildStatus(parts[2]);
+    return status ? sendJson(response, 200, status) : sendJson(response, 404, { error: "Course not found." });
+  }
+  if (method === "POST" && parts.length === 4 && parts[1] === "courses" && parts[3] === "prioritize-video") {
+    if (!account) return authRequired(response);
+    const body = await readJson(request);
+    const videoId = String(body?.videoId || "").trim();
+    if (!videoId) return sendJson(response, 400, { error: "videoId is required" });
+    const ok = prioritizeVideoInJob(parts[2], videoId);
+    return ok ? sendJson(response, 200, { prioritized: true, videoId }) : sendJson(response, 404, { error: "Course not found." });
   }
   if (method === "GET" && parts.length === 3 && parts[1] === "courses") {
     const course = getCourse(parts[2], account?.id);
@@ -252,7 +268,8 @@ async function handleApi(request, response, url, session) {
     const minutesPerDay = body.minutesPerDay ?? account.dailyMinutes ?? config.defaultMinutesPerDay;
     if (!intInRange(minutesPerDay, 5, 480)) return sendJson(response, 400, { error: "Daily study time must be a whole number from 5 to 480." });
     if (body.takePlacementTest !== undefined && typeof body.takePlacementTest !== "boolean") return sendJson(response, 400, { error: "Choose whether to take the optional placement test." });
-    if (!allowRequest("build:" + account.id, 3, 60 * 60 * 1000)) return sendJson(response, 429, { error: "Build limit reached for this hour. Try again later." });
+    const hourlyLimit = config.production ? 10 : 1000;
+    if (!allowRequest("build:" + account.id, hourlyLimit, 60 * 60 * 1000)) return sendJson(response, 429, { error: "Build limit reached for this hour. Try again later." });
     const jobId = beginCourseBuild({ accountId: account.id, sourceUrl: parsed.canonicalUrl, parsed, title, creator, minutesPerDay });
     return sendJson(response, 202, { jobId, status: "queued", providerMode: "configured-providers" });
   }
@@ -260,6 +277,11 @@ async function handleApi(request, response, url, session) {
     if (!account) return authRequired(response);
     const job = getJob(parts[2], account.id);
     return job ? sendJson(response, 200, { job }) : sendJson(response, 404, { error: "Build job not found." });
+  }
+  if (method === "DELETE" && parts.length === 3 && parts[1] === "generation-jobs") {
+    if (!account) return authRequired(response);
+    const ok = deleteJob(parts[2], account.id);
+    return ok ? sendJson(response, 200, { ok: true, deletedId: parts[2] }) : sendJson(response, 404, { error: "Build job not found." });
   }
   if (method === "GET" && parts.length === 2 && parts[1] === "roadmaps") {
     if (!account) return authRequired(response);
@@ -345,9 +367,56 @@ async function handleApi(request, response, url, session) {
     if (body.dailyMinutes === undefined && body.emailAnnouncements === undefined) return sendJson(response, 400, { error: "Choose a setting to update." });
     const updated = updateAccountPreferences(account.id, {
       dailyMinutes: body.dailyMinutes,
-      emailAnnouncements: body.emailAnnouncements
+      emailAnnouncements: body.emailAnnouncements,
+      syncCourses: body.syncCourses !== false
     });
     return updated ? sendJson(response, 200, { account: updated }) : sendJson(response, 404, { error: "Account not found." });
+  }
+  if (method === "GET" && url.pathname === "/api/avatars/presets") {
+    return sendJson(response, 200, {
+      presets: PRESET_ARCHETYPES.map(p => ({
+        id: p.id,
+        name: p.name,
+        category: p.category,
+        kicker: p.kicker,
+        src: resolveAvatarSrc("preset:" + p.id)
+      }))
+    });
+  }
+  if (method === "POST" && url.pathname === "/api/account/avatar") {
+    if (!account) return authRequired(response);
+    const body = await readJson(request);
+    let avatarVal = null;
+    if (typeof body.presetId === "string" && body.presetId.trim()) {
+      const pid = body.presetId.trim();
+      if (!PRESET_ARCHETYPES.some(p => p.id === pid)) {
+        return sendJson(response, 400, { error: "Unknown archetype preset." });
+      }
+      avatarVal = "preset:" + pid;
+    } else if (typeof body.seed === "string" && body.seed.trim()) {
+      const s = body.seed.trim().slice(0, 32);
+      avatarVal = "seed:" + s;
+    } else if (typeof body.monogram === "string" && body.monogram.trim()) {
+      const m = body.monogram.trim().slice(0, 2).toUpperCase();
+      avatarVal = "monogram:" + m;
+    } else if (typeof body.customUrl === "string" && body.customUrl.trim()) {
+      const u = body.customUrl.trim();
+      if (u.length > 65536) return sendJson(response, 400, { error: "Custom image payload is too large (max 64KB)." });
+      const isHttps = u.startsWith("https://") || u.startsWith("http://");
+      const isSafeRaster = /^data:image\/(png|jpeg|jpg|webp);base64,/i.test(u);
+      if (!isHttps && !isSafeRaster) {
+        return sendJson(response, 400, { error: "Custom photo must be an HTTP(S) URL or a PNG/JPEG/WebP image." });
+      }
+      avatarVal = u;
+    } else if (body.roll === true) {
+      const rollSeed = randomBytes(4).toString("hex");
+      avatarVal = "seed:" + rollSeed;
+    } else {
+      return sendJson(response, 400, { error: "Choose a preset, roll an avatar, or provide a photo URL." });
+    }
+
+    const updated = updateAccountAvatar(account.id, avatarVal);
+    return updated ? sendJson(response, 200, { user: updated }) : sendJson(response, 404, { error: "Account not found." });
   }
   if (method === "POST" && url.pathname === "/api/account/email") {
     if (!account) return authRequired(response);
@@ -371,6 +440,11 @@ async function handleApi(request, response, url, session) {
   if (method === "GET" && url.pathname === "/api/inbox") {
     if (!account) return authRequired(response);
     return sendJson(response, 200, { items: listJobs(account.id) });
+  }
+  if (method === "POST" && url.pathname === "/api/inbox/clear-failed") {
+    if (!account) return authRequired(response);
+    const clearedCount = clearFailedJobs(account.id);
+    return sendJson(response, 200, { ok: true, clearedCount });
   }
   if (method === "GET" && url.pathname === "/api/notes") {
     if (!account) return authRequired(response);
@@ -410,6 +484,10 @@ async function handleApi(request, response, url, session) {
   if (parts[1] === "courses" && parts.length === 4 && parts[3] === "plan" && method === "PUT") {
     if (!account) return authRequired(response);
     const body = await readJson(request);
+    if (body.minutesPerDay === "inherit" || body.minutesPerDay === null) {
+      const plan = savePlan(account.id, parts[2], null);
+      return plan ? sendJson(response, 200, { plan }) : sendJson(response, 404, { error: "Course not found." });
+    }
     if (!intInRange(body.minutesPerDay, 5, 480)) return sendJson(response, 400, { error: "Minutes per day must be a whole number from 5 to 480." });
     const plan = savePlan(account.id, parts[2], body.minutesPerDay);
     return plan ? sendJson(response, 200, { plan }) : sendJson(response, 404, { error: "Course not found." });
@@ -456,20 +534,22 @@ async function handleApi(request, response, url, session) {
 }
 
 function isProtectedRoute(pathname) {
-  return ["/new", "/dashboard", "/my-courses", "/roadmaps", "/notes", "/inbox", "/settings"].includes(pathname) ||
-    /^\/build\/[^/]+\/?$/.test(pathname) ||
-    /^\/build\/[^/]+\/test\/?$/.test(pathname) ||
-    /^\/courses\/[^/]+\/\d+\/?$/.test(pathname);
+  const normalized = (pathname || "").replace(/\/+$/, "") || "/";
+  return ["/new", "/dashboard", "/my-courses", "/roadmaps", "/notes", "/inbox", "/settings", "/profile"].includes(normalized) ||
+    /^\/build\/[^/]+\/?$/.test(normalized) ||
+    /^\/build\/[^/]+\/test\/?$/.test(normalized) ||
+    /^\/courses\/[^/]+\/\d+\/?$/.test(normalized);
 }
 
 function routeExists(pathname) {
-  return pathname === "/" ||
-    ["/login", "/pricing", "/about", "/privacy", "/terms", "/new", "/dashboard", "/my-courses", "/roadmaps", "/notes", "/inbox", "/settings", "/community"].includes(pathname) ||
-    /^\/roadmaps\/[^/]+\/?$/.test(pathname) ||
-    /^\/courses\/[^/]+\/?$/.test(pathname) ||
-    /^\/build\/[^/]+\/?$/.test(pathname) ||
-    /^\/build\/[^/]+\/test\/?$/.test(pathname) ||
-    /^\/courses\/[^/]+\/\d+\/?$/.test(pathname);
+  const normalized = (pathname || "").replace(/\/+$/, "") || "/";
+  return normalized === "/" ||
+    ["/login", "/pricing", "/about", "/privacy", "/terms", "/new", "/dashboard", "/my-courses", "/roadmaps", "/notes", "/inbox", "/settings", "/profile", "/community"].includes(normalized) ||
+    /^\/roadmaps\/[^/]+\/?$/.test(normalized) ||
+    /^\/courses\/[^/]+\/?$/.test(normalized) ||
+    /^\/build\/[^/]+\/?$/.test(normalized) ||
+    /^\/build\/[^/]+\/test\/?$/.test(normalized) ||
+    /^\/courses\/[^/]+\/\d+\/?$/.test(normalized);
 }
 
 const server = http.createServer(async (request, response) => {
