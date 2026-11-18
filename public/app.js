@@ -765,34 +765,172 @@ function rememberRecent(slug) {
     try { localStorage.setItem(key, JSON.stringify(state.recentCourses)); } catch {}
   }
 }
-const brand = () => '<a class="brand" href="/" aria-label="CourseIt home"><span class="brand-mark">' + iconCap + '</span><span>CourseIt</span></a>';
+const brand = () => '<a class="brand header-brand" href="/" aria-label="CourseIt home"><span class="brand-crest" aria-hidden="true">' + iconCap + '<span class="crest-glow"></span></span><span class="brand-wordmark">CourseIt</span><span class="brand-sub-badge">v2.4</span></a>';
 
 function header() {
-  return '<header class="site-header floating-pill-header">' +
-    brand() +
-    '<nav class="main-nav" aria-label="Main navigation">' +
-      '<a href="/#features">Features</a><a href="/#courses">Courses</a><a href="/#how-it-works">How it works</a><a href="/pricing">Pricing</a>' +
-    '</nav>' +
-    '<div class="header-right-actions">' +
-      '<button class="header-icon-button theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">' +
-        '<svg class="theme-icon-light" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>' +
-        '<svg class="theme-icon-dark" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' +
-      '</button>' +
-      '<a class="button button-primary header-action" href="' + (state.session ? '/dashboard' : '/login') + '">' + (state.session ? 'Dashboard' : 'Start learning') + '</a>' +
+  const currentPath = typeof window !== "undefined" ? window.location.pathname : "/";
+  const isAuth = Boolean(state.session);
+  const accountName = state.dashboard?.account?.displayName || state.session?.displayName || "Learner";
+
+  return '<header class="site-header architectural-header" role="banner">' +
+    '<div class="header-container container">' +
+      '<div class="header-brand-group">' +
+        brand() +
+      '</div>' +
+      '<nav class="main-nav architectural-nav" aria-label="Main navigation">' +
+        '<a class="nav-link' + (currentPath === '/' ? ' is-active' : '') + '" href="/#features">Features</a>' +
+        '<a class="nav-link" href="/#how-it-works">How It Works</a>' +
+        '<a class="nav-link" href="/#courses">Courses</a>' +
+        '<a class="nav-link' + (currentPath === '/pricing' ? ' is-active' : '') + '" href="/pricing">Pricing</a>' +
+        '<a class="nav-link' + (currentPath === '/community' ? ' is-active' : '') + '" href="/community">Community</a>' +
+      '</nav>' +
+      '<div class="header-right-actions">' +
+        '<div class="header-telemetry-pill" title="NVIDIA Nemotron 70B Orchestration Active" aria-hidden="true">' +
+          '<span class="telemetry-dot live-radar"><span class="radar-ping"></span></span>' +
+          '<span class="telemetry-text">Nemotron 70B</span>' +
+        '</div>' +
+        '<button class="header-icon-button theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">' +
+          '<svg class="theme-icon-light" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>' +
+          '<svg class="theme-icon-dark" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' +
+        '</button>' +
+        (isAuth
+          ? '<a class="header-avatar-btn" href="/dashboard" aria-label="Go to Workspace">' +
+              renderAvatarMarkup(state.dashboard?.account || state.session?.user || state.session, "sm", "header-avatar-inner") +
+              '<span class="header-user-name">' + escapeHTML(accountName.split(' ')[0]) + '</span>' +
+            '</a>'
+          : '<a class="header-nav-ghost-btn" href="/login">Sign In</a>' +
+            '<a class="button button-primary header-cta-btn" href="/login?callbackUrl=/new">Start Learning Free</a>'
+        ) +
+        '<button class="header-icon-button mobile-nav-toggle" id="mobile-nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">' +
+          '<svg class="hamburger-open-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/></svg>' +
+          '<svg class="hamburger-close-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" hidden><line x1="4" y1="4" x2="16" y2="16"/><line x1="16" y1="4" x2="4" y2="16"/></svg>' +
+        '</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="mobile-nav-drawer" id="mobile-nav-drawer" hidden aria-hidden="true">' +
+      '<div class="mobile-nav-backdrop" id="mobile-nav-backdrop"></div>' +
+      '<div class="mobile-nav-content">' +
+        '<div class="mobile-nav-header">' +
+          '<div class="mobile-nav-brand">' +
+            '<span class="brand-crest" aria-hidden="true">' + iconCap + '</span>' +
+            '<span class="brand-wordmark">CourseIt</span>' +
+          '</div>' +
+          '<button class="mobile-nav-close-btn" id="mobile-nav-close" type="button" aria-label="Close navigation">' +
+            '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="4" x2="16" y2="16"/><line x1="16" y1="4" x2="4" y2="16"/></svg>' +
+          '</button>' +
+        '</div>' +
+        '<nav class="mobile-nav-links" aria-label="Mobile main navigation">' +
+          '<a class="mobile-nav-link" href="/#features">Features</a>' +
+          '<a class="mobile-nav-link" href="/#how-it-works">How It Works</a>' +
+          '<a class="mobile-nav-link" href="/#courses">Courses</a>' +
+          '<a class="mobile-nav-link" href="/pricing">Pricing</a>' +
+          '<a class="mobile-nav-link" href="/community">Community</a>' +
+          '<a class="mobile-nav-link" href="/about">About CourseIt</a>' +
+        '</nav>' +
+        '<div class="mobile-nav-footer">' +
+          (isAuth
+            ? '<a class="button button-primary button-full" href="/dashboard">Open Workspace</a>'
+            : '<a class="button button-quiet button-full" href="/login">Sign In</a>' +
+              '<a class="button button-primary button-full" href="/login?callbackUrl=/new">Start Learning Free</a>'
+          ) +
+        '</div>' +
+      '</div>' +
     '</div>' +
   '</header>';
 }
 
 function footer() {
-  return '<footer class="site-footer"><div class="container">' +
-    '<div class="footer-main">' +
-      '<div><a class="footer-brand" href="/">' + iconCap + '<span>CourseIt</span></a><p class="footer-copy">Turn a public YouTube video or playlist into focused lessons, a daily plan, quizzes and notes pinned to the video.</p><a class="button button-primary button-small" href="' + (state.session ? '/new' : '/login?callbackUrl=/new') + '">Build your first course</a></div>' +
-      '<div class="footer-col"><h3>Product</h3><a href="/#features">Features</a><a href="/#courses">Courses</a><a href="/#how-it-works">How it works</a><a href="/community">Community</a><a href="/pricing">Free access</a></div>' +
-      '<div class="footer-col"><h3>Company</h3><a href="/about">About</a>' + (state.config?.supportEmail ? '<a href="mailto:' + escapeHTML(state.config.supportEmail) + '">Contact us</a>' : '') + '</div>' +
-      '<div class="footer-col"><h3>Legal</h3><a href="' + policyHref("privacy", "/privacy") + '"' + (state.config?.legalPolicies?.privacy ? ' target="_blank" rel="noreferrer"' : '') + '>Privacy</a><a href="' + policyHref("terms", "/terms") + '"' + (state.config?.legalPolicies?.terms ? ' target="_blank" rel="noreferrer"' : '') + '>Terms</a></div>' +
+  const currentYear = new Date().getFullYear();
+  const privacyLink = policyHref("privacy", "/privacy");
+  const termsLink = policyHref("terms", "/terms");
+  const privacyTarget = state.config?.legalPolicies?.privacy ? ' target="_blank" rel="noreferrer"' : '';
+  const termsTarget = state.config?.legalPolicies?.terms ? ' target="_blank" rel="noreferrer"' : '';
+  const supportEmail = state.config?.supportEmail ? escapeHTML(state.config.supportEmail) : null;
+
+  return '<footer class="site-footer editorial-footer" role="contentinfo">' +
+    '<div class="footer-bg-motion" aria-hidden="true">' +
+      '<div class="footer-aurora-glow footer-aurora-1"></div>' +
+      '<div class="footer-aurora-glow footer-aurora-2"></div>' +
+      '<div class="footer-aurora-glow footer-aurora-3"></div>' +
+      '<div class="footer-kinetic-mesh">' +
+        '<svg class="footer-motion-wave-svg" viewBox="0 0 1440 220" fill="none" preserveAspectRatio="none">' +
+          '<path class="footer-wave-drift-1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,154.7C1248,149,1344,107,1392,85.3L1440,64L1440,220L1392,220C1344,220,1248,220,1152,220C1056,220,960,220,864,220C768,220,672,220,576,220C480,220,384,220,288,220C192,220,96,220,48,220L0,220Z"/>' +
+          '<path class="footer-wave-drift-2" d="M0,160L48,149.3C96,139,192,117,288,122.7C384,128,480,160,576,165.3C672,171,768,149,864,138.7C960,128,1056,128,1152,138.7C1248,149,1344,171,1392,181.3L1440,192L1440,220L1392,220C1344,220,1248,220,1152,220C1056,220,960,220,864,220C768,220,672,220,576,220C480,220,384,220,288,220C192,220,96,220,48,220L0,220Z"/>' +
+        '</svg>' +
+      '</div>' +
+      '<div class="footer-ambient-particles">' +
+        '<span class="footer-particle p-1"></span>' +
+        '<span class="footer-particle p-2"></span>' +
+        '<span class="footer-particle p-3"></span>' +
+        '<span class="footer-particle p-4"></span>' +
+        '<span class="footer-particle p-5"></span>' +
+      '</div>' +
     '</div>' +
-    '<div class="footer-bottom"><span>© 2026 CourseIt learning workspace.</span><span>Videos play in YouTube’s own player. Creators keep their views.</span></div>' +
-  '</div></footer>';
+    '<div class="footer-top-grid container">' +
+      '<div class="footer-brand-col">' +
+        '<a class="footer-brand" href="/" aria-label="CourseIt home">' +
+          '<span class="brand-crest" aria-hidden="true">' + iconCap + '<span class="crest-glow"></span></span>' +
+          '<span class="brand-wordmark">CourseIt</span>' +
+        '</a>' +
+        '<p class="footer-mission-statement">' +
+          'The autonomous video-to-mastery workspace. CourseIt transforms public YouTube videos and lectures into structured curriculums, active-recall quizzes, and habit-forming daily study passes.' +
+        '</p>' +
+        '<div class="footer-telemetry-pill" aria-label="System status">' +
+          '<span class="telemetry-dot live-radar"><span class="radar-ping"></span></span>' +
+          '<span class="telemetry-label">Nemotron 70B Engine Online</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="footer-nav-col">' +
+        '<h4 class="footer-col-title">Product</h4>' +
+        '<ul class="footer-nav-list">' +
+          '<li><a href="/#features"><span class="nav-link-text">Curriculum Builder</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
+          '<li><a href="/#features"><span class="nav-link-text">Adaptive Placement</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
+          '<li><a href="/#features"><span class="nav-link-text">Timestamp Quizzes</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
+          '<li><a href="/#courses"><span class="nav-link-text">Course Library</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
+          '<li><a href="/pricing"><span class="nav-link-text">Free Access Plan</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="footer-nav-col">' +
+        '<h4 class="footer-col-title">Platform &amp; Legal</h4>' +
+        '<ul class="footer-nav-list">' +
+          '<li><a href="' + privacyLink + '"' + privacyTarget + '><span class="nav-link-text">Privacy Policy</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
+          '<li><a href="' + termsLink + '"' + termsTarget + '><span class="nav-link-text">Terms of Service</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
+          '<li><a href="/about"><span class="nav-link-text">Security Architecture</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
+          '<li><a href="/community"><span class="nav-link-text">Open Community</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="footer-nav-col">' +
+        '<h4 class="footer-col-title">Connect</h4>' +
+        '<ul class="footer-nav-list">' +
+          '<li><a href="/about"><span class="nav-link-text">About CourseIt</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
+          (supportEmail ? '<li><a href="mailto:' + supportEmail + '"><span class="nav-link-text">Contact Support</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' : '') +
+          '<li><a href="/community"><span class="nav-link-text">Community Roadmaps</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
+          '<li><a href="https://github.com" target="_blank" rel="noreferrer"><span class="nav-link-text">GitHub Repository</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
+        '</ul>' +
+      '</div>' +
+    '</div>' +
+    '<div class="footer-bottom-bar container">' +
+      '<div class="footer-bottom-inner">' +
+        '<p class="footer-copyright">© ' + currentYear + ' CourseIt Learning Workspace. Built for autonomous lifelong mastery.</p>' +
+        '<div class="footer-disclaimer-badges">' +
+          '<span class="footer-disclaimer-pill">Videos play via YouTube Embedded Player API. Creators retain all views &amp; monetization.</span>' +
+          '<span class="footer-disclaimer-pill highlight">Zero tracking cookies · Local SQLite data sovereignty</span>' +
+          '<button class="footer-back-to-top-btn" id="footer-back-to-top" type="button" aria-label="Scroll back to top">' +
+            '<span class="btn-text">Back to top</span>' +
+            '<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4 10l6-6 6 6"/></svg>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+  '</footer>';
+}
+
+function getCourseCategory(slug) {
+  if (!slug) return "all";
+  if (slug.includes("agentic") || slug.includes("python-for-ai")) return "ai";
+  if (slug.includes("full-stack") || slug.includes("backend")) return "web";
+  if (slug.includes("excel")) return "productivity";
+  return "cs";
 }
 
 function courseCard(course, showProgress = false) {
@@ -805,7 +943,7 @@ function courseCard(course, showProgress = false) {
   const creatorInitial = course.creator ? escapeHTML(course.creator.trim().charAt(0).toUpperCase()) : "C";
   const percent = completion ? (completion.total ? Math.round(completion.completed / completion.total * 100) : 0) : 0;
 
-  return '<a class="course-card" href="/courses/' + escapeHTML(course.slug) + '" data-my-course-card data-status="' + statusAttr + '" data-search-text="' + searchTxt + '">' +
+  return '<a class="course-card" href="/courses/' + escapeHTML(course.slug) + '" data-my-course-card data-status="' + statusAttr + '" data-search-text="' + searchTxt + '" data-category="' + getCourseCategory(course.slug) + '">' +
     '<div class="course-card-image">' +
       (src ? '<img src="' + src + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<div class="course-card-empty-thumb"></div>') +
       '<div class="card-play-overlay" aria-hidden="true"><span class="card-play-btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg></span></div>' +
@@ -831,81 +969,404 @@ function courseCard(course, showProgress = false) {
     '</div></a>';
 }
 
+let homeTimers = [];
+
+function clearHomeTimers() {
+  if (homeTimers && homeTimers.length) {
+    homeTimers.forEach(id => clearTimeout(id));
+    homeTimers = [];
+  }
+}
+
 function homePage() {
   const cards = courses.map(course => courseCard(course, false)).join("");
   return header() +
-  '<main id="main">' +
-    '<section class="hero">' +
-      '<div class="hero-content">' +
-        '<div class="hero-kicker"><span class="nemotron-badge"><span class="nemotron-dot" aria-hidden="true"></span>Powered by NVIDIA Nemotron</span></div>' +
-        '<h1>Turn any YouTube video into<br>a course you <span class="hero-serif-highlight">actually finish.</span></h1>' +
-        '<p class="hero-copy">Paste a link. Get lessons, quizzes and a plan that fits your day.</p>' +
-        '<div class="hero-actions"><a class="button button-primary" href="' + (state.session ? '/dashboard' : '/login') + '">' + (state.session ? 'Go to your dashboard' : 'Start learning') + '</a><a class="button button-quiet" href="/login">Paste a link</a></div>' +
+  '<main id="main" class="special-home-page">' +
+    // Section 1: Hero & Interactive Course Launcher
+    '<section class="special-hero">' +
+      '<div class="special-hero-glow" aria-hidden="true"></div>' +
+      '<div class="container special-hero-inner">' +
+        '<div class="hero-kicker">' +
+          '<span class="nemotron-badge">' +
+            '<span class="nemotron-dot" aria-hidden="true"></span>' +
+            'Autonomous Video-to-Mastery · Powered by NVIDIA Nemotron' +
+          '</span>' +
+        '</div>' +
+        '<h1 class="special-hero-title">' +
+          'Turn any YouTube video into<br>' +
+          'a course you <span class="hero-serif-highlight">actually finish.</span>' +
+        '</h1>' +
+        '<p class="special-hero-subtitle">' +
+          'Paste any YouTube link or playlist. CourseIt generates structured lessons, AI study notes, diagnostic placement tests, and a daily pace that fits your real schedule.' +
+        '</p>' +
+        '<div class="special-launcher-card studio-command-console">' +
+        '<div class="launcher-mode-tabs" role="tablist" aria-label="Course generation mode">' +
+        '<button class="launcher-mode-tab is-active" data-launcher-mode="full" type="button" role="tab" aria-selected="true">' +
+        '<span class="mode-tab-icon">⚡</span>' +
+        '<span class="mode-tab-text">Full Curriculum</span>' +
+        '<span class="mode-tab-badge">Comprehensive</span>' +
+        '</button>' +
+        '<button class="launcher-mode-tab" data-launcher-mode="placement" type="button" role="tab" aria-selected="false">' +
+        '<span class="mode-tab-icon">🎯</span>' +
+        '<span class="mode-tab-text">Diagnostic Skip</span>' +
+        '<span class="mode-tab-badge save">Save 50%+</span>' +
+        '</button>' +
+        '<button class="launcher-mode-tab" data-launcher-mode="paced" type="button" role="tab" aria-selected="false">' +
+        '<span class="mode-tab-icon">⏱️</span>' +
+        '<span class="mode-tab-text">Daily Paced Habit</span>' +
+        '<span class="mode-tab-badge">15-30m/day</span>' +
+        '</button>' +
+        '</div>' +
+        '<form class="special-launcher-form studio-command-form" id="special-launcher-form">' +
+        '<div class="studio-command-bar">' +
+        '<div class="studio-command-prefix" aria-hidden="true">' +
+        '<svg class="special-yt-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">' +
+        '<path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>' +
+        '</svg>' +
+        '<span class="prefix-label">YouTube URL</span>' +
+        '</div>' +
+        '<input id="special-launcher-input" class="studio-command-input" type="url" placeholder="Paste YouTube video or playlist URL (e.g. https://www.youtube.com/playlist?list=...)" required autocomplete="off" spellcheck="false" />' +
+        '<button class="studio-command-clear" id="special-launcher-clear" type="button" aria-label="Clear URL" hidden>✕</button>' +
+        '<button class="button button-primary studio-command-submit" id="special-launcher-submit" type="submit">' +
+        '<span class="submit-text">Build My Course</span>' +
+        '<svg class="submit-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
+        '</button>' +
+        '</div>' +
+        '</form>' +
+        '<div class="special-launcher-starters-deck">' +
+        '<span class="starter-label">Or explore curated masterclasses:</span>' +
+        '<div class="starter-chips-cluster">' +
+        '<button class="starter-chip" data-url="https://www.youtube.com/playlist?list=PLu0W_9lII9agwh1XjRt242xIpHhPT2llg" type="button">' +
+        '<span class="starter-chip-icon python">🐍</span>' +
+        '<span class="starter-chip-title">Python 3 Masterclass</span>' +
+        '<span class="starter-chip-tag">100 Days</span>' +
+        '</button>' +
+        '<button class="starter-chip" data-url="https://www.youtube.com/playlist?list=PLlasXeu85E9cQ32gLCvAvr9vNaUccPVNP" type="button">' +
+        '<span class="starter-chip-icon react">⚛️</span>' +
+        '<span class="starter-chip-title">React &amp; Next.js 15</span>' +
+        '<span class="starter-chip-tag">Modern</span>' +
+        '</button>' +
+        '<button class="starter-chip" data-url="https://www.youtube.com/playlist?list=PL9ooVrP1hQOEfIeKk8ehnpDgnr_mvg_pB" type="button">' +
+        '<span class="starter-chip-icon docker">🐳</span>' +
+        '<span class="starter-chip-title">Docker &amp; Kubernetes</span>' +
+        '<span class="starter-chip-tag">DevOps</span>' +
+        '</button>' +
+        '</div>' +
+        '</div>' +
+        '</div>' +
       '</div>' +
-      heroLandscapeSvg() +
     '</section>' +
-    '<section class="section tour-showcase-section" id="tour">' +
+
+    // Section 2: Stageshow Interactive Showcase Triad (id="features")
+    '<section class="section special-stageshow-section" id="features">' +
       '<div class="container">' +
         '<div class="section-head text-center">' +
-          '<h2 class="section-title">Everything you need to <span class="highlight-serif">finish that 6-hour playlist.</span></h2>' +
+          '<p class="eyebrow">Stageshow Interactive Preview</p>' +
+          '<h2 class="section-title">The three superpowers that make you <span class="hero-serif-highlight">actually finish.</span></h2>' +
+          '<p class="section-copy">Click through CourseIt\'s signature learning innovations in real time.</p>' +
         '</div>' +
-        '<div class="tour-showcase-grid">' +
-          '<article class="tour-card tour-time-card">' +
-            '<div class="tour-time-header">' +
-              '<del class="tour-strike-time">6h 02m</del>' +
-              '<span class="tour-fast-time">2h 40m</span>' +
+        '<div class="stageshow-switcher-deck" role="tablist" aria-label="CourseIt signature learning superpowers">' +
+          '<button class="stageshow-tile is-active" data-stage-tab="placement" type="button" role="tab" aria-selected="true" id="tab-stage-placement" aria-controls="stage-view-placement">' +
+            '<div class="stageshow-tile-header">' +
+              '<span class="stageshow-tile-num">01</span>' +
+              '<span class="stageshow-tile-badge save">SAVE 50%</span>' +
             '</div>' +
-            '<div class="tour-syllabus-list">' +
-              '<div class="syllabus-item"><span>JSX basics</span><span class="status-pill status-known">● Known</span></div>' +
-              '<div class="syllabus-item"><span>Components and props</span><span class="status-pill status-known">● Known</span></div>' +
-              '<div class="syllabus-item"><span>State with useState</span><span class="status-pill status-tolearn">● To learn</span></div>' +
-              '<div class="syllabus-item"><span>Effects with useEffect</span><span class="status-pill status-tolearn">● To learn</span></div>' +
+            '<div class="stageshow-tile-content">' +
+              '<strong class="stageshow-tile-title">Adaptive Placement</strong>' +
+              '<span class="stageshow-tile-benefit">Skip what you already know</span>' +
             '</div>' +
-            '<div class="tour-card-footer">' +
-              '<h3>This 6-hour course is 2h 40m for you.</h3>' +
-              '<p>A 2-minute placement test finds what you already know and takes those lessons out of your plan.</p>' +
+            '<div class="stageshow-tile-indicator"></div>' +
+          '</button>' +
+          '<button class="stageshow-tile" data-stage-tab="player" type="button" role="tab" aria-selected="false" id="tab-stage-player" aria-controls="stage-view-player">' +
+            '<div class="stageshow-tile-header">' +
+              '<span class="stageshow-tile-num">02</span>' +
+              '<span class="stageshow-tile-badge focus">AD-FREE</span>' +
             '</div>' +
-          '</article>' +
-          '<div class="tour-right-col">' +
-            '<article class="tour-card tour-video-card">' +
-              '<div class="tour-media-tabs segmented" role="group" aria-label="Format">' +
-                '<button class="segment format-button" data-format="video" aria-pressed="true">Video</button>' +
-                '<button class="segment format-button" data-format="article" aria-pressed="false">Article</button>' +
+            '<div class="stageshow-tile-content">' +
+              '<strong class="stageshow-tile-title">Bounded Video Player</strong>' +
+              '<span class="stageshow-tile-benefit">Zero algorithmic rabbit holes</span>' +
+            '</div>' +
+            '<div class="stageshow-tile-indicator"></div>' +
+          '</button>' +
+          '<button class="stageshow-tile" data-stage-tab="quiz" type="button" role="tab" aria-selected="false" id="tab-stage-quiz" aria-controls="stage-view-quiz">' +
+            '<div class="stageshow-tile-header">' +
+              '<span class="stageshow-tile-num">03</span>' +
+              '<span class="stageshow-tile-badge recall">RETENTION</span>' +
+            '</div>' +
+            '<div class="stageshow-tile-content">' +
+              '<strong class="stageshow-tile-title">Timestamp Replay Quiz</strong>' +
+              '<span class="stageshow-tile-benefit">Active recall with 1-click jump</span>' +
+            '</div>' +
+            '<div class="stageshow-tile-indicator"></div>' +
+          '</button>' +
+        '</div>' +
+        '<div class="stageshow-stage-window" id="stageshow-stage-window">' +
+          '<div class="stage-browser-chrome">' +
+            '<div class="stage-chrome-dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>' +
+            '<div class="stage-chrome-pill">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>' +
+              '<span id="stage-chrome-url">courseit.xyz/courses/react-mastery/placement</span>' +
+            '</div>' +
+            '<div class="stage-telemetry-pill">' +
+              '<span class="stage-live-dot"></span>' +
+              '<span>1080p · Synchronized</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="stage-canvas-wrap" id="stage-canvas-wrap">' +
+            // View 1: Placement Test
+            '<div class="stage-view stage-view-placement is-active" id="stage-view-placement">' +
+              '<div class="stage-placement-grid">' +
+                '<div class="stage-syllabus-rail">' +
+                  '<div class="stage-syllabus-delta">' +
+                    '<del class="tour-strike-time">6h 02m</del>' +
+                    '<strong class="tour-fast-time" id="stage-fast-time">2h 40m for you</strong>' +
+                  '</div>' +
+                  '<div class="stage-syllabus-items">' +
+                    '<div class="stage-syl-item is-known" id="stage-syl-item-1"><span>JSX Fundamentals</span><span class="status-pill status-known">● Known</span></div>' +
+                    '<div class="stage-syl-item is-known" id="stage-syl-item-2"><span>Components &amp; Props</span><span class="status-pill status-known">● Known</span></div>' +
+                    '<div class="stage-syl-item is-tolearn" id="stage-syl-item-3"><span>State with useState</span><span class="status-pill status-tolearn">● To Learn</span></div>' +
+                    '<div class="stage-syl-item is-skeleton"><span class="stage-bar stage-bar-lg"></span><span class="stage-bar stage-bar-sm"></span></div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="stage-placement-card">' +
+                  '<span class="stage-card-eyebrow">DIAGNOSTIC TEST · QUESTION 2 OF 3</span>' +
+                  '<h3 class="stage-placement-question">Which keyword pauses execution until the promise settles?</h3>' +
+                  '<div class="stage-placement-options">' +
+                    '<button class="stage-opt-btn" data-correct="false" type="button"><span class="opt-key">A</span><span>defer</span></button>' +
+                    '<button class="stage-opt-btn is-correct" data-correct="true" type="button"><span class="opt-key">B</span><span>await</span><span class="opt-tag" id="stage-saved-tag">✓ SAVED 45m</span></button>' +
+                    '<button class="stage-opt-btn" data-correct="false" type="button"><span class="opt-key">C</span><span>yield</span></button>' +
+                  '</div>' +
+                  '<p class="stage-placement-footnote">Takes those lessons out of your syllabus so you skip straight to what you need.</p>' +
+                '</div>' +
               '</div>' +
-              '<div class="mock-video-player">' +
-                '<span class="mock-play-button" aria-hidden="true">▶</span>' +
-                '<div class="mock-progress-track"><span style="width: 52%"></span></div>' +
+            '</div>' +
+
+            // View 2: Bounded Player
+            '<div class="stage-view stage-view-player" id="stage-view-player">' +
+              '<div class="stage-player-surface">' +
+                '<div class="stage-player-hud">' +
+                  '<span class="stage-hud-badge">Lesson 4 · State &amp; Lifecycle</span>' +
+                  '<span class="stage-hud-time" id="stage-player-hud-time">04:18 / 12:45</span>' +
+                '</div>' +
+                '<div class="stage-player-captions" id="stage-player-captions">' +
+                  '<div class="speech-waveform-bars" aria-hidden="true">' +
+                    '<span class="s-bar s-1"></span><span class="s-bar s-2"></span><span class="s-bar s-3"></span><span class="s-bar s-4"></span>' +
+                  '</div>' +
+                  '<span class="caption-text-content">"React schedules a re-render whenever you invoke the state setter function..."</span>' +
+                '</div>' +
+                '<div class="stage-player-controls-bar">' +
+                  '<button class="stage-player-btn-play" id="stage-player-play-btn" type="button" aria-label="Play/Pause">▶</button>' +
+                  '<div class="stage-player-track"><div class="stage-player-fill" id="stage-player-track-fill" style="width: 38%"><span class="stage-player-playhead"></span></div></div>' +
+                  '<span class="stage-player-speed">1.25x</span>' +
+                  '<div class="stage-player-format-toggle">' +
+                    '<button class="format-btn is-active" id="format-btn-video" type="button">Video</button>' +
+                    '<button class="format-btn" id="format-btn-notes" type="button">AI Notes</button>' +
+                  '</div>' +
+                '</div>' +
               '</div>' +
-              '<div class="tour-card-footer">' +
-                '<h3>Watch it, then read it.</h3>' +
-                '<p>Distraction-free video for each lesson, plus study notes Nemotron writes from what was said.</p>' +
+            '</div>' +
+
+            // View 3: Timestamp Replay Checkpoint Quiz
+            '<div class="stage-view stage-view-quiz" id="stage-view-quiz">' +
+              '<div class="stage-quiz-workspace">' +
+                '<div class="stage-quiz-card">' +
+                  '<span class="stage-card-eyebrow">CHECKPOINT QUIZ · LESSON 4</span>' +
+                  '<h3 class="stage-quiz-question">Why does the same prompt give different answers?</h3>' +
+                  '<div class="stage-quiz-choices">' +
+                    '<div class="stage-quiz-choice is-wrong" id="stage-quiz-choice-1">' +
+                      '<span class="choice-marker">✕</span>' +
+                      '<span>The model forgets earlier tokens in the context window</span>' +
+                    '</div>' +
+                    '<div class="stage-quiz-choice" id="stage-quiz-choice-2">' +
+                      '<span class="choice-marker">○</span>' +
+                      '<span>Non-zero temperature introduces probabilistic sampling</span>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="stage-replay-banner">' +
+                    '<p class="replay-copy">Missed it? Jump directly to the exact lesson moment:</p>' +
+                    '<button class="button button-primary button-small stage-replay-action-btn" id="stage-replay-jump-btn" type="button">' +
+                      '<span aria-hidden="true">▶</span> Replay 03:12 that explains it' +
+                    '</button>' +
+                  '</div>' +
+                '</div>' +
               '</div>' +
-            '</article>' +
-            '<article class="tour-card tour-quiz-card">' +
-              '<div class="tour-quiz-snippet">' +
-                '<p class="quiz-question-text">Why does the same prompt give different answers?</p>' +
-                '<div class="quiz-wrong-choice"><span>The model forgets the prompt</span></div>' +
-                '<button class="button button-primary button-small replay-quiz-button" type="button"><span aria-hidden="true">▶</span> Replay 3:12 that explains it</button>' +
-              '</div>' +
-              '<div class="tour-card-footer">' +
-                '<h3>Miss one, replay the moment.</h3>' +
-                '<p>Every lesson ends with a quiz. A wrong answer jumps the video to the moment that explains it.</p>' +
-              '</div>' +
-            '</article>' +
+            '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="tour-controls-bar">' +
-          '<div class="pace-control" role="group" aria-label="Minutes per day"><span>Minutes per day</span><button class="pace-button" data-pace="30" aria-pressed="false">30</button><button class="pace-button" data-pace="60" aria-pressed="false">60</button><button class="pace-button" data-pace="90" aria-pressed="true">90</button><button class="pace-button" data-pace="120" aria-pressed="false">120</button></div>' +
-          '<p class="demo-summary" id="demo-summary" aria-live="polite">4h course · 3 days</p>' +
-        '</div>' +
-      '</div></section>' +
-    '<section class="section catalog-section" id="courses"><div class="container"><div class="section-head text-center"><p class="eyebrow">Starter catalog</p><h2 class="section-title">Start with a course that is ready to explore.</h2><p>These curated courses are ready to study right now.</p></div><div class="course-grid">' + cards + '</div></div></section>' +
-    '<section class="section container how-section" id="how-it-works"><div class="section-head text-center"><p class="eyebrow">How it works</p><h2 class="section-title">From a long video to a plan you finish.</h2></div>' +
-      '<div class="steps-list"><article class="step-item"><h3>Paste a video or playlist</h3><p>Connect YouTube and the configured transcript and AI providers to build lessons, study notes and quizzes.</p></article><article class="step-item"><h3>Learn at your pace</h3><p>Take a short placement test to skip lessons you already know. Set 30 to 120 minutes a day and the app schedules the lessons you want to study.</p></article><article class="step-item"><h3>Review and remember</h3><p>Use each lesson quiz to check your understanding, replay its video segment and save notes at the current timestamp.</p></article></div>' +
+      '</div>' +
     '</section>' +
-    '<section class="section-tight closing-band"><div class="container closing-layout"><div><h2>Your next course starts today.</h2><p>Paste a video or playlist and start lesson 1 while the rest of the course builds.</p></div><a class="button button-primary" href="/login">Start learning</a></div></section>' +
+
+    // Section 3: Tactile Daily Pace & Streak Simulator
+    '<section class="section special-pace-section">' +
+      '<div class="container">' +
+        '<div class="special-pace-box">' +
+          '<div class="special-pace-info">' +
+            '<span class="special-kicker"><svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" class="kicker-icon" aria-hidden="true"><circle cx="10" cy="10" r="7"/><polyline points="10 6 10 10 13 12"/></svg> HABIT TELEMETRY</span>' +
+            '<h2 class="special-title">A plan tailored to <span class="hero-serif-highlight">your available time.</span></h2>' +
+            '<p class="special-copy">Choose how much you want to study each day. CourseIt schedules the exact lessons you need.</p>' +
+          '</div>' +
+          '<div class="special-pace-interactive">' +
+            '<div class="pace-control" role="group" aria-label="Minutes per day">' +
+              '<span class="pace-label">Minutes per day</span>' +
+              '<button class="pace-button" data-pace="15" type="button" aria-pressed="false">15m</button>' +
+              '<button class="pace-button" data-pace="30" type="button" aria-pressed="false">30m</button>' +
+              '<button class="pace-button is-selected" data-pace="45" type="button" aria-pressed="true">45m</button>' +
+              '<button class="pace-button" data-pace="60" type="button" aria-pressed="false">60m</button>' +
+              '<button class="pace-button" data-pace="90" type="button" aria-pressed="false">90m</button>' +
+            '</div>' +
+            '<div class="special-pace-summary" id="demo-summary" aria-live="polite">' +
+              '<span class="summary-highlight" id="pace-preview-calc">4h course · finished in 5 days</span>' +
+              '<span class="summary-streak" id="pace-preview-streak">🔥 5-day active study streak</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</section>' +
+
+    // Section 4: The 4 Pillars Bento Grid (id="how-it-works")
+    '<section class="section special-bento-section" id="how-it-works">' +
+      '<div class="container">' +
+        '<div class="section-head text-center">' +
+          '<p class="eyebrow">The 4 Pillars</p>' +
+          '<h2 class="section-title">Built entirely around how humans <span class="hero-serif-highlight">actually learn.</span></h2>' +
+        '</div>' +
+        '<div class="special-bento-grid">' +
+          '<article class="special-bento-card special-span-7">' +
+            '<div class="card-kicker">DISTRACTION-FREE FOCUS</div>' +
+            '<h3>Bounded Custom Player with AI Notes</h3>' +
+            '<p>No comment sections, no recommended video traps, no banner advertisements. Watch the lecture, follow along with synchronized notes Nemotron writes from the spoken audio, and stay in flow.</p>' +
+            '<div class="bento-badge-strip">' +
+              '<span class="bento-chip">Zero YouTube Ads</span>' +
+              '<span class="bento-chip">Frosted Controls</span>' +
+              '<span class="bento-chip">Synchronized Transcripts</span>' +
+            '</div>' +
+          '</article>' +
+          '<article class="special-bento-card special-span-5">' +
+            '<div class="card-kicker">ACTIVE RECALL</div>' +
+            '<h3>Miss One, Replay the Exact Moment</h3>' +
+            '<p>End-of-lesson checkpoint quizzes test your core understanding. If you get a question wrong, one click jumps the video straight to the exact 10 seconds that explains it.</p>' +
+            '<div class="bento-badge-strip">' +
+              '<span class="bento-chip">Instant Video Jump</span>' +
+              '<span class="bento-chip">Verifiable Mastery</span>' +
+            '</div>' +
+          '</article>' +
+          '<article class="special-bento-card special-span-5">' +
+            '<div class="card-kicker">TIME SOVEREIGNTY</div>' +
+            '<h3>Skip What You Already Know</h3>' +
+            '<p>Don\'t re-watch JavaScript syntax if you already know it. A 2-minute diagnostic test strikes mastered concepts off your plan, slashing a 6-hour playlist down to 2.5 hours.</p>' +
+            '<div class="bento-badge-strip">' +
+              '<span class="bento-chip">50%+ Time Saved</span>' +
+              '<span class="bento-chip">Adaptive Syllabus</span>' +
+            '</div>' +
+          '</article>' +
+          '<article class="special-bento-card special-span-7">' +
+            '<div class="card-kicker">DATA SOVEREIGNTY</div>' +
+            '<h3>100% Private, Local-First &amp; Exportable</h3>' +
+            '<p>Your notes, quizzes, roadmaps, and progress are stored in your own local SQLite database. No tracking cookies, no monetization algorithms, and 1-click full JSON export anytime.</p>' +
+            '<div class="bento-badge-strip">' +
+              '<span class="bento-chip">SQLite Architecture</span>' +
+              '<span class="bento-chip">1-Click JSON Export</span>' +
+              '<span class="bento-chip">Zero Tracking</span>' +
+            '</div>' +
+          '</article>' +
+        '</div>' +
+      '</div>' +
+    '</section>' +
+
+    // Section 5: Filterable Starter Catalog (id="courses")
+    '<section class="section special-catalog-section" id="courses">' +
+      '<div class="container">' +
+        '<div class="section-head text-center">' +
+          '<p class="eyebrow">Curated Curriculums</p>' +
+          '<h2 class="section-title">Jump into a ready-to-learn masterclass.</h2>' +
+          '<p class="section-copy">Handcrafted playlists with lessons, quizzes, and AI study notes already built.</p>' +
+        '</div>' +
+        '<div class="special-catalog-filters" role="tablist" aria-label="Curriculum categories">' +
+          '<button class="special-cat-filter is-active" data-cat-filter="all" type="button">All Curriculums</button>' +
+          '<button class="special-cat-filter" data-cat-filter="ai" type="button">AI &amp; LLMs</button>' +
+          '<button class="special-cat-filter" data-cat-filter="web" type="button">Web &amp; Full-Stack</button>' +
+          '<button class="special-cat-filter" data-cat-filter="cs" type="button">CS &amp; Systems</button>' +
+          '<button class="special-cat-filter" data-cat-filter="productivity" type="button">Productivity</button>' +
+        '</div>' +
+        '<div class="course-grid" id="special-course-grid">' +
+          cards +
+        '</div>' +
+      '</div>' +
+    '</section>' +
+
+    // Section 6: CourseIt vs Passive YouTube Comparison Matrix
+    '<section class="section special-comparison-section">' +
+      '<div class="container">' +
+        '<div class="section-head text-center">' +
+          '<p class="eyebrow">The Difference</p>' +
+          '<h2 class="section-title">Why video learners switch to <span class="hero-serif-highlight">CourseIt.</span></h2>' +
+        '</div>' +
+        '<div class="special-matrix-wrapper">' +
+          '<table class="special-matrix-table">' +
+            '<thead>' +
+              '<tr>' +
+                '<th>Learning Dimension</th>' +
+                '<th>Passive YouTube</th>' +
+                '<th>Traditional MOOCs</th>' +
+                '<th class="matrix-highlight-col">CourseIt</th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody>' +
+              '<tr>' +
+                '<td><strong>Focus Environment</strong></td>' +
+                '<td>Sidebar algorithmic rabbit holes &amp; ads</td>' +
+                '<td>Clunky forums, rigid lockouts</td>' +
+                '<td class="matrix-highlight-col"><strong>Bounded player, zero ads, frosted UI</strong></td>' +
+              '</tr>' +
+              '<tr>' +
+                '<td><strong>Diagnostic Skips</strong></td>' +
+                '<td>Manual scrubbing through hours of video</td>' +
+                '<td>Locked behind weekly drip releases</td>' +
+                '<td class="matrix-highlight-col"><strong>Adaptive test cuts duration 50%+</strong></td>' +
+              '</tr>' +
+              '<tr>' +
+                '<td><strong>Active Recall</strong></td>' +
+                '<td>None (passive binge watching)</td>' +
+                '<td>Generic quizzes with zero video context</td>' +
+                '<td class="matrix-highlight-col"><strong>Miss a quiz → 1-click video replay jump</strong></td>' +
+              '</tr>' +
+              '<tr>' +
+                '<td><strong>Study Notes</strong></td>' +
+                '<td>Manual pen &amp; paper or fragmented apps</td>' +
+                '<td>Static downloadable PDFs</td>' +
+                '<td class="matrix-highlight-col"><strong>AI synchronized notes from spoken words</strong></td>' +
+              '</tr>' +
+              '<tr>' +
+                '<td><strong>Data Sovereignty</strong></td>' +
+                '<td>Tracked &amp; monetized via ad profile</td>' +
+                '<td>Trapped behind subscription paywalls</td>' +
+                '<td class="matrix-highlight-col"><strong>100% Local SQLite + full JSON export</strong></td>' +
+              '</tr>' +
+            '</tbody>' +
+          '</table>' +
+        '</div>' +
+      '</div>' +
+    '</section>' +
+
+    // Section 7: Editorial Closing Invitation Hero
+    '<section class="section special-closing-section">' +
+      '<div class="container special-closing-box">' +
+        '<div class="special-closing-content">' +
+          '<h2 class="closing-title">Your next course starts today.</h2>' +
+          '<p class="closing-copy">Paste any YouTube video or playlist and start lesson 1 while the rest of the course builds in the background.</p>' +
+        '</div>' +
+        '<div class="special-closing-action">' +
+          '<a class="button button-primary button-large special-closing-btn" href="' + (state.session ? '/new' : '/login?callbackUrl=/new') + '">' +
+            '<span>Start Learning Free</span>' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
+          '</a>' +
+          '<span class="closing-subtext">Free tier · Instant local setup · No credit card</span>' +
+        '</div>' +
+      '</div>' +
+    '</section>' +
   '</main>' + footer() + '<div class="toast" id="toast" role="status" hidden></div>';
 }
+
 
 function pricingPage() {
   const limits = state.config?.freeLimits || { builds: 5, monthlyHours: 30, courseHours: 10 };
@@ -1083,6 +1544,7 @@ function appSidebar(active) {
   ) : '';
 
   const name = state.dashboard?.account?.displayName || "Local Learner";
+  const email = state.dashboard?.account?.email || state.session?.email || "";
   const planName = "Free plan";
 
   const buildUsage = state.dashboard?.buildUsage || {};
@@ -1185,9 +1647,30 @@ function appSidebar(active) {
           '<svg class="profile-chevron-svg" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>' +
         '</button>' +
         '<div class="sidebar-profile-menu" hidden>' +
-          '<a class="profile-menu-link" href="/profile">My Profile</a><a class="profile-menu-link" href="/settings">Settings & Pace</a>' +
+          '<div class="sidebar-profile-identity">' +
+            '<div class="profile-identity-avatar">' +
+              renderAvatarMarkup(state.dashboard?.account || state.session?.user || state.session, "sm", "profile-popover-avatar") +
+            '</div>' +
+            '<div class="profile-identity-meta">' +
+              '<strong class="profile-identity-name">' + escapeHTML(name) + '</strong>' +
+              (email ? '<span class="profile-identity-email">' + escapeHTML(email) + '</span>' : '') +
+              '<span class="profile-identity-badge">' + escapeHTML(planName) + '</span>' +
+            '</div>' +
+          '</div>' +
           '<div class="profile-menu-divider"></div>' +
-          '<button class="profile-menu-link is-danger" type="button" data-logout>Sign out</button>' +
+          '<a class="profile-menu-link" href="/profile">' +
+            '<svg class="profile-menu-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' +
+            '<span>My Profile</span>' +
+          '</a>' +
+          '<a class="profile-menu-link" href="/settings">' +
+            '<svg class="profile-menu-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>' +
+            '<span>Settings &amp; Pace</span>' +
+          '</a>' +
+          '<div class="profile-menu-divider"></div>' +
+          '<button class="profile-menu-link is-danger" type="button" data-logout>' +
+            '<svg class="profile-menu-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>' +
+            '<span>Sign out</span>' +
+          '</button>' +
         '</div>' +
       '</div>' +
     '</div>' +
@@ -2741,55 +3224,57 @@ function profilePage() {
   const content = '<main id="main" class="workspace-page profile-page-container">' +
     '<!-- Profile Hero Card -->' +
     '<section class="profile-hero-card">' +
-      '<div class="profile-hero-main">' +
-        '<div class="profile-avatar-wrap">' +
-          '<div class="profile-avatar-large" aria-hidden="true">' + renderAvatarMarkup(account, "xl", "profile-hero-avatar-img") + '</div>' +
-          '<span class="profile-avatar-status" title="Active Learner"></span>' +
+      '<div class="profile-hero-top">' +
+        '<div class="profile-hero-main">' +
+          '<div class="profile-avatar-wrap">' +
+            '<div class="profile-avatar-large" aria-hidden="true">' + renderAvatarMarkup(account, "xl", "profile-hero-avatar-img") + '</div>' +
+            '<span class="profile-avatar-status" title="Active Learner"></span>' +
+          '</div>' +
+          '<div class="profile-hero-details">' +
+            '<div class="profile-hero-name-row">' +
+              '<h1 class="profile-hero-name">' + escapeHTML(name) + '</h1>' +
+              '<span class="profile-tier-badge">Learner · Free Access</span>' +
+            '</div>' +
+            '<p class="profile-meta">' +
+              '<span class="profile-meta-email">' + escapeHTML(email) + '</span>' +
+              '<span class="profile-meta-sep">·</span>' +
+              '<span>Member since ' + joinDate + '</span>' +
+            '</p>' +
+          '</div>' +
         '</div>' +
-        '<div class="profile-hero-details">' +
-          '<div class="profile-hero-name-row">' +
-            '<h1 class="profile-hero-name">' + escapeHTML(name) + '</h1>' +
-            '<span class="profile-tier-badge">Learner · Free Access</span>' +
-          '</div>' +
-          '<p class="profile-meta">' +
-            '<span class="profile-meta-email">' + escapeHTML(email) + '</span>' +
-            '<span class="profile-meta-sep">·</span>' +
-            '<span>Member since ' + joinDate + '</span>' +
-          '</p>' +
-          '<div class="profile-badges-row">' +
-            '<span class="profile-badge-pill">' +
-              '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>' +
-              '<span><strong>' + completedCount + ' ' + (completedCount === 1 ? 'lesson' : 'lessons') + '</strong> completed</span>' +
-            '</span>' +
-            '<span class="profile-badge-pill">' +
-              '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>' +
-              '<span><strong>' + quizAttempts + '</strong> ' + (quizAttempts === 1 ? 'quiz' : 'quizzes') + (quizScore ? ' (' + quizScore + '%)' : '') + '</span>' +
-            '</span>' +
-            '<span class="profile-badge-pill">' +
-              '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>' +
-              '<span><strong>' + noteCount + '</strong> ' + (noteCount === 1 ? 'note' : 'notes') + '</span>' +
-            '</span>' +
-            '<span class="profile-badge-pill">' +
-              '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' +
-              '<span><strong>' + studyMinsThisWeek + 'm</strong> this week</span>' +
-            '</span>' +
-            '<span class="profile-badge-pill">' +
-              '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>' +
-              '<span>Goal: <strong>' + dailyMins + ' min/day</strong></span>' +
-            '</span>' +
-            '<span class="profile-badge-pill is-streak">' +
-              '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 23c-4.97 0-9-3.8-9-8.5C3 9.4 6.7 4.9 9.3 2.5c.4-.4 1-.2 1.2.3.8 1.9 2 4.1 3.5 5.2.4.3 1 .1 1.1-.4.4-1.8.8-3.6 1.4-4.8.2-.4.8-.5 1.1-.2 2.8 2.6 5.5 7.1 5.5 11.9 0 4.7-4.03 8.5-9 8.5zm0-15c-1.5 1.5-2.5 3.4-2.8 5.4-.1.7.5 1.3 1.2 1.2 1.3-.2 2.6.2 3.5 1.1.5.5 1.4.1 1.4-.6 0-2.3-1.3-5.2-3.3-7.1z"/></svg>' +
-              '<span>Streak: <strong>' + streak + ' ' + (streak === 1 ? 'day' : 'days') + '</strong> (Best: ' + bestStreak + ')</span>' +
-            '</span>' +
-          '</div>' +
+        '<div class="profile-hero-actions">' +
+          '<a class="button button-quiet button-small" href="/settings">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>' +
+            '<span>Settings &amp; Pace</span>' +
+          '</a>' +
+          '<a class="button button-primary button-small" href="/new">Build Course</a>' +
         '</div>' +
       '</div>' +
-      '<div class="profile-hero-actions">' +
-        '<a class="button button-quiet button-small" href="/settings">' +
-          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>' +
-          '<span>Settings & Pace</span>' +
-        '</a>' +
-        '<a class="button button-primary button-small" href="/new">Build Course</a>' +
+      '<div class="profile-badges-row profile-hero-metrics">' +
+        '<span class="profile-badge-pill">' +
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>' +
+          '<span><strong>' + completedCount + ' ' + (completedCount === 1 ? 'lesson' : 'lessons') + '</strong> completed</span>' +
+        '</span>' +
+        '<span class="profile-badge-pill">' +
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>' +
+          '<span><strong>' + quizAttempts + '</strong> ' + (quizAttempts === 1 ? 'quiz' : 'quizzes') + (quizScore ? ' (' + quizScore + '%)' : '') + '</span>' +
+        '</span>' +
+        '<span class="profile-badge-pill">' +
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>' +
+          '<span><strong>' + noteCount + '</strong> ' + (noteCount === 1 ? 'note' : 'notes') + '</span>' +
+        '</span>' +
+        '<span class="profile-badge-pill">' +
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' +
+          '<span><strong>' + studyMinsThisWeek + 'm</strong> this week</span>' +
+        '</span>' +
+        '<span class="profile-badge-pill">' +
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>' +
+          '<span>Goal: <strong>' + dailyMins + ' min/day</strong></span>' +
+        '</span>' +
+        '<span class="profile-badge-pill is-streak">' +
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 23c-4.97 0-9-3.8-9-8.5C3 9.4 6.7 4.9 9.3 2.5c.4-.4 1-.2 1.2.3.8 1.9 2 4.1 3.5 5.2.4.3 1 .1 1.1-.4.4-1.8.8-3.6 1.4-4.8.2-.4.8-.5 1.1-.2 2.8 2.6 5.5 7.1 5.5 11.9 0 4.7-4.03 8.5-9 8.5zm0-15c-1.5 1.5-2.5 3.4-2.8 5.4-.1.7.5 1.3 1.2 1.2 1.3-.2 2.6.2 3.5 1.1.5.5 1.4.1 1.4-.6 0-2.3-1.3-5.2-3.3-7.1z"/></svg>' +
+          '<span>Streak: <strong>' + streak + ' ' + (streak === 1 ? 'day' : 'days') + '</strong> (Best: ' + bestStreak + ')</span>' +
+        '</span>' +
       '</div>' +
     '</section>' +
 
@@ -3173,17 +3658,23 @@ function settingsPage() {
         '</div>' +
       '</div>' +
       '<div class="avatar-studio-picker">' +
-        '<div class="avatar-category-tabs segmented" role="tablist">' +
+        '<div class="avatar-category-tabs" role="tablist">' +
           categoryTabs +
         '</div>' +
         '<div class="avatar-presets-grid" id="avatar-presets-grid">' +
           presetCards +
         '</div>' +
         '<form class="avatar-custom-form" id="avatar-custom-form">' +
-          '<label for="custom-avatar-url"><strong>Custom Photo URL</strong><span>(HTTPS link or data URI)</span></label>' +
+          '<div class="avatar-custom-header">' +
+            '<div class="avatar-custom-title-group">' +
+              '<span class="avatar-custom-icon">🔗</span>' +
+              '<strong class="avatar-custom-title">Custom Photo URL</strong>' +
+            '</div>' +
+            '<span class="avatar-custom-hint">(HTTPS link or data URI)</span>' +
+          '</div>' +
           '<div class="avatar-custom-input-row">' +
-            '<input id="custom-avatar-url" name="customUrl" type="text" placeholder="https://..." maxlength="65536">' +
-            '<button class="button button-quiet" type="submit">Apply photo</button>' +
+            '<input id="custom-avatar-url" name="customUrl" type="text" placeholder="https://..." maxlength="65536" autocomplete="off" spellcheck="false">' +
+            '<button class="button button-primary avatar-custom-btn" type="submit">Apply Photo</button>' +
           '</div>' +
         '</form>' +
       '</div>' +
@@ -4360,6 +4851,9 @@ function updatePageMetaAndFocus() {
   } else if (pathname === "/settings") {
     title = "Settings · CourseIt";
     announcement = "Navigated to settings";
+  } else if (pathname === "/profile") {
+    title = "Profile · CourseIt";
+    announcement = "Navigated to learner profile";
   } else if (pathname === "/community") {
     title = "The Commons · CourseIt";
     announcement = "Navigated to community courses and roadmaps";
@@ -5537,7 +6031,261 @@ function seekYouTube(seconds) {
   iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(videoId) + "?enablejsapi=1&origin=" + encodeURIComponent(location.origin) + "&widget_referrer=" + encodeURIComponent(location.origin) + "&controls=0&disablekb=1&modestbranding=1&rel=0&iv_load_policy=3&fs=0&playsinline=1&start=" + time;
 }
 
+function bindHomeInteractions() {
+  clearHomeTimers();
+
+  // 1. Hero Launcher Mode Pills & Form
+  const modePills = document.querySelectorAll("[data-launcher-mode]");
+  const launcherInput = document.getElementById("special-launcher-input");
+  let activeLauncherMode = "full";
+
+  const modePlaceholders = {
+    full: "Paste YouTube video or playlist URL (e.g. https://www.youtube.com/playlist?list=...)",
+    placement: "Paste YouTube URL to generate diagnostic test & skip what you know...",
+    paced: "Paste YouTube URL to build a personalized daily study habit..."
+  };
+
+  modePills.forEach(btn => {
+    btn.onclick = () => {
+      modePills.forEach(b => b.classList.remove("is-active"));
+      btn.classList.add("is-active");
+      activeLauncherMode = btn.getAttribute("data-launcher-mode") || "full";
+      if (launcherInput && modePlaceholders[activeLauncherMode]) {
+        launcherInput.placeholder = modePlaceholders[activeLauncherMode];
+        launcherInput.focus();
+      }
+    };
+  });
+
+  const launcherForm = document.getElementById("special-launcher-form");
+  if (launcherForm && launcherInput) {
+    launcherForm.onsubmit = (e) => {
+      e.preventDefault();
+      const val = launcherInput.value.trim();
+      if (!val) {
+        launcherInput.focus();
+        launcherInput.classList.add("is-invalid");
+        const t = setTimeout(() => launcherInput.classList.remove("is-invalid"), 1200);
+        homeTimers.push(t);
+        return;
+      }
+      const targetPath = "/new?url=" + encodeURIComponent(val) + (activeLauncherMode !== "full" ? "&mode=" + encodeURIComponent(activeLauncherMode) : "");
+      if (!state.session) {
+        window.history.pushState(null, "", "/login?callbackUrl=" + encodeURIComponent(targetPath));
+      } else {
+        window.history.pushState(null, "", targetPath);
+      }
+      render();
+    };
+  }
+
+  // Clear button support
+  const clearBtn = document.getElementById("special-launcher-clear");
+  if (clearBtn && launcherInput) {
+    const updateClear = () => { clearBtn.hidden = !launcherInput.value; };
+    launcherInput.addEventListener("input", updateClear);
+    clearBtn.onclick = () => {
+      launcherInput.value = "";
+      updateClear();
+      launcherInput.focus();
+    };
+    updateClear();
+  }
+
+  // Starter Pills & Chips
+  const starterPills = document.querySelectorAll(".starter-pill, .starter-chip");
+  starterPills.forEach(btn => {
+    btn.onclick = () => {
+      const url = btn.getAttribute("data-url");
+      if (launcherInput && url) {
+        launcherInput.value = url;
+        if (clearBtn) clearBtn.hidden = false;
+        launcherInput.focus();
+      }
+    };
+  });
+
+  // 2. Stageshow Triad Tabs Switcher
+  const stageTabs = document.querySelectorAll("[data-stage-tab]");
+  const stageViews = {
+    placement: document.getElementById("stage-view-placement"),
+    player: document.getElementById("stage-view-player"),
+    quiz: document.getElementById("stage-view-quiz")
+  };
+  const chromeUrl = document.getElementById("stage-chrome-url");
+  const chromeUrls = {
+    placement: "courseit.xyz/courses/react-mastery/placement",
+    player: "courseit.xyz/courses/react-mastery/4",
+    quiz: "courseit.xyz/courses/react-mastery/4/quiz"
+  };
+
+  stageTabs.forEach(btn => {
+    btn.onclick = () => {
+      stageTabs.forEach(b => {
+        b.classList.remove("is-active");
+        b.setAttribute("aria-selected", "false");
+      });
+      btn.classList.add("is-active");
+      btn.setAttribute("aria-selected", "true");
+      const target = btn.getAttribute("data-stage-tab");
+      Object.keys(stageViews).forEach(k => {
+        if (stageViews[k]) stageViews[k].classList.toggle("is-active", k === target);
+      });
+      if (chromeUrl && chromeUrls[target]) {
+        chromeUrl.textContent = chromeUrls[target];
+      }
+    };
+  });
+
+  // Stageshow Diagnostic Question Option Buttons
+  const stageOptBtns = document.querySelectorAll(".stage-opt-btn");
+  const stageFastTime = document.getElementById("stage-fast-time");
+  stageOptBtns.forEach(btn => {
+    btn.onclick = () => {
+      const isCorrect = btn.getAttribute("data-correct") === "true";
+      stageOptBtns.forEach(b => b.classList.remove("is-selected-wrong"));
+      if (isCorrect) {
+        btn.classList.add("is-correct");
+        if (stageFastTime) stageFastTime.textContent = "2h 40m for you (-45m!)";
+        const syl3 = document.getElementById("stage-syl-item-3");
+        if (syl3) {
+          syl3.classList.remove("is-tolearn");
+          syl3.classList.add("is-known");
+          syl3.innerHTML = '<span>State with useState</span><span class="status-pill status-known">● Known</span>';
+        }
+      } else {
+        btn.classList.add("is-selected-wrong");
+        const t = setTimeout(() => btn.classList.remove("is-selected-wrong"), 1200);
+        homeTimers.push(t);
+      }
+    };
+  });
+
+  // Stageshow Video Player Controls
+  const stagePlayBtn = document.getElementById("stage-player-play-btn");
+  const stagePlayerFill = document.getElementById("stage-player-track-fill");
+  const stagePlayerTime = document.getElementById("stage-player-hud-time");
+  const stageCaptions = document.getElementById("stage-player-captions");
+  let isPlayerPlaying = false;
+
+  if (stagePlayBtn) {
+    stagePlayBtn.onclick = () => {
+      isPlayerPlaying = !isPlayerPlaying;
+      stagePlayBtn.textContent = isPlayerPlaying ? "⏸" : "▶";
+      const capContent = stageCaptions?.querySelector(".caption-text-content");
+      if (isPlayerPlaying) {
+        if (stagePlayerFill) stagePlayerFill.style.width = "65%";
+        if (stagePlayerTime) stagePlayerTime.textContent = "08:14 / 12:45";
+        const newTxt = '"Notice how the cleanup function runs before the effect re-executes on re-render."';
+        if (capContent) capContent.textContent = newTxt;
+        else if (stageCaptions) stageCaptions.textContent = newTxt;
+      } else {
+        if (stagePlayerFill) stagePlayerFill.style.width = "38%";
+        if (stagePlayerTime) stagePlayerTime.textContent = "04:18 / 12:45";
+        const newTxt = '"React schedules a re-render whenever you invoke the state setter function..."';
+        if (capContent) capContent.textContent = newTxt;
+        else if (stageCaptions) stageCaptions.textContent = newTxt;
+      }
+    };
+  }
+
+  // Format Toggle
+  const btnVid = document.getElementById("format-btn-video");
+  const btnNotes = document.getElementById("format-btn-notes");
+  if (btnVid && btnNotes) {
+    btnVid.onclick = () => {
+      btnVid.classList.add("is-active");
+      btnNotes.classList.remove("is-active");
+      const capContent = stageCaptions?.querySelector(".caption-text-content");
+      const newTxt = '"React schedules a re-render whenever you invoke the state setter function..."';
+      if (capContent) capContent.textContent = newTxt;
+      else if (stageCaptions) stageCaptions.textContent = newTxt;
+    };
+    btnNotes.onclick = () => {
+      btnNotes.classList.add("is-active");
+      btnVid.classList.remove("is-active");
+      const capContent = stageCaptions?.querySelector(".caption-text-content");
+      const newTxt = "📝 AI Notes: State setters enqueue asynchronous re-renders rather than mutating local variables immediately.";
+      if (capContent) capContent.textContent = newTxt;
+      else if (stageCaptions) stageCaptions.textContent = newTxt;
+    };
+  }
+
+  // Stageshow Replay Jump Button
+  const replayJumpBtn = document.getElementById("stage-replay-jump-btn");
+  if (replayJumpBtn) {
+    replayJumpBtn.onclick = () => {
+      const playerTab = document.querySelector('[data-stage-tab="player"]');
+      if (playerTab) playerTab.click();
+
+      if (stagePlayerFill) stagePlayerFill.style.width = "25%";
+      if (stagePlayerTime) stagePlayerTime.textContent = "03:12 / 12:45";
+      const capContent = stageCaptions?.querySelector(".caption-text-content");
+      const newTxt = '"Temperature controls randomness: at 0, the model is greedy deterministic; at 0.7+, it samples probabilistically."';
+      if (capContent) capContent.textContent = newTxt;
+      else if (stageCaptions) stageCaptions.textContent = newTxt;
+      if (stagePlayBtn) stagePlayBtn.textContent = "⏸";
+      isPlayerPlaying = true;
+    };
+  }
+
+  // 3. Daily Pace Selector
+  const paceButtons = document.querySelectorAll(".special-pace-section .pace-button");
+  const paceSummary = document.getElementById("demo-summary");
+  const paceProfiles = {
+    "15": { highlight: "4h course · finished in 16 days", streak: "🔥 16-day steady streak" },
+    "30": { highlight: "4h course · finished in 8 days", streak: "🔥 8-day consistent streak" },
+    "45": { highlight: "4h course · finished in 5 days", streak: "🔥 5-day active study streak" },
+    "60": { highlight: "4h course · finished in 4 days", streak: "🔥 4-day accelerated streak" },
+    "90": { highlight: "4h course · finished in 3 days", streak: "🔥 3-day deep dive streak" }
+  };
+
+  paceButtons.forEach(btn => {
+    btn.onclick = () => {
+      paceButtons.forEach(b => {
+        b.classList.remove("is-selected");
+        b.setAttribute("aria-pressed", "false");
+      });
+      btn.classList.add("is-selected");
+      btn.setAttribute("aria-pressed", "true");
+      const paceVal = btn.getAttribute("data-pace") || "45";
+      const profile = paceProfiles[paceVal];
+      if (paceSummary && profile) {
+        paceSummary.classList.remove("pace-pop");
+        void paceSummary.offsetWidth;
+        paceSummary.innerHTML =
+          '<span class="summary-highlight" id="pace-preview-calc">' + profile.highlight + '</span>' +
+          '<span class="summary-streak" id="pace-preview-streak">' + profile.streak + '</span>';
+        paceSummary.classList.add("pace-pop");
+      }
+    };
+  });
+
+  // 4. Starter Catalog Category Filter
+  const catFilters = document.querySelectorAll(".special-cat-filter");
+  const catalogCards = document.querySelectorAll("#special-course-grid .course-card");
+
+  catFilters.forEach(btn => {
+    btn.onclick = () => {
+      catFilters.forEach(b => b.classList.remove("is-active"));
+      btn.classList.add("is-active");
+      const targetCat = btn.getAttribute("data-cat-filter") || "all";
+      catalogCards.forEach(card => {
+        const cardCat = card.getAttribute("data-category") || "all";
+        if (targetCat === "all" || cardCat === targetCat) {
+          card.style.display = "";
+          card.classList.remove("is-hidden-category");
+        } else {
+          card.style.display = "none";
+          card.classList.add("is-hidden-category");
+        }
+      });
+    };
+  });
+}
+
 function bindInteractions() {
+  if (window.location.pathname === "/" || window.location.pathname === "") bindHomeInteractions();
   const rangeSelect = document.getElementById("consistency-range-select");
   if (rangeSelect) {
     rangeSelect.onchange = (e) => {
@@ -5952,7 +6700,7 @@ function bindInteractions() {
     state.pace = Number(button.dataset.pace);
     document.querySelectorAll(".pace-button").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
     const days = Math.ceil(240 / state.pace);
-    document.getElementById("demo-summary").textContent = "4h course · " + days + " days";
+    const ds = document.getElementById("demo-summary"); if (ds) { ds.classList.remove("pace-pop"); void ds.offsetWidth; ds.innerHTML = '<span class="summary-highlight" id="pace-preview-calc">4h course · finished in ' + days + ' days</span><span class="summary-streak" id="pace-preview-streak">🔥 ' + days + '-day active study streak</span>'; ds.classList.add("pace-pop"); }
   }));
   document.querySelector(".auth-demo")?.addEventListener("click", async event => {
     event.currentTarget.disabled = true;
@@ -7530,6 +8278,42 @@ document.addEventListener("click", event => {
     if (typeof announceA11y === "function") {
       announceA11y(nextTheme === "dark" ? "Dark theme enabled" : "Light theme enabled");
     }
+    return;
+  }
+
+  // Mobile Nav Drawer Toggle
+  const mobileNavToggle = event.target.closest("#mobile-nav-toggle");
+  if (mobileNavToggle) {
+    const drawer = document.getElementById("mobile-nav-drawer");
+    if (drawer) {
+      const willOpen = drawer.hidden;
+      drawer.hidden = !willOpen;
+      drawer.setAttribute("aria-hidden", willOpen ? "false" : "true");
+      mobileNavToggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      mobileNavToggle.querySelector(".hamburger-open-icon")?.toggleAttribute("hidden", willOpen);
+      mobileNavToggle.querySelector(".hamburger-close-icon")?.toggleAttribute("hidden", !willOpen);
+    }
+    return;
+  }
+
+  // Mobile Nav Drawer Close Actions
+  if (event.target.closest("#mobile-nav-close") || event.target.closest("#mobile-nav-backdrop") || event.target.closest(".mobile-nav-link")) {
+    const drawer = document.getElementById("mobile-nav-drawer");
+    if (drawer && !drawer.hidden) {
+      drawer.hidden = true;
+      drawer.setAttribute("aria-hidden", "true");
+      const toggleBtn = document.getElementById("mobile-nav-toggle");
+      if (toggleBtn) {
+        toggleBtn.setAttribute("aria-expanded", "false");
+        toggleBtn.querySelector(".hamburger-open-icon")?.removeAttribute("hidden");
+        toggleBtn.querySelector(".hamburger-close-icon")?.setAttribute("hidden", "");
+      }
+    }
+  }
+
+  // Footer Back to Top Button
+  if (event.target.closest("#footer-back-to-top")) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
     return;
   }
 
