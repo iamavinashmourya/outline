@@ -1,11 +1,11 @@
 # Graph Report - .  (2026-11-18)
 
 ## Corpus Check
-- 35 files · ~208,615 words
+- 35 files · ~208,595 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 396 nodes · 1105 edges · 24 communities detected
+- 396 nodes · 1105 edges · 25 communities detected
 - Extraction: 75% EXTRACTED · 25% INFERRED · 0% AMBIGUOUS · INFERRED: 280 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
@@ -34,6 +34,7 @@
 - [[_COMMUNITY_Community 21|Community 21]]
 - [[_COMMUNITY_Community 22|Community 22]]
 - [[_COMMUNITY_Community 23|Community 23]]
+- [[_COMMUNITY_Community 24|Community 24]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `handleApi()` - 62 edges
@@ -70,20 +71,20 @@ Cohesion: 0.07
 Nodes (16): announceA11y(), applyTheme(), bindInteractions(), calculateProgress(), CustomPlayerController, destroyCustomPlayer(), handleBuildError(), playerCcSvg() (+8 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.08
-Nodes (34): appSidebar(), capIconSvg(), copyLink(), creatorIconSvg(), dashboardCourses(), defaultBreadcrumbsForRoute(), editIconSvg(), extractYouTubeId() (+26 more)
-
-### Community 3 - "Community 3"
 Cohesion: 0.11
 Nodes (34): beginCourseBuild(), enqueue(), escapeHtml(), getTranscriptForVideo(), initialSteps(), parseYouTubeSource(), processBuild(), pumpQueue() (+26 more)
 
-### Community 4 - "Community 4"
+### Community 3 - "Community 3"
 Cohesion: 0.09
 Nodes (26): boolean(), configuredIntegrations(), int(), loadEnvFile(), parseEnvLine(), readConfig(), value(), test() (+18 more)
 
+### Community 4 - "Community 4"
+Cohesion: 0.09
+Nodes (26): capIconSvg(), creatorIconSvg(), editIconSvg(), extractYouTubeId(), formatRelativeTime(), globeIconSvg(), humanizeJobError(), inboxCard() (+18 more)
+
 ### Community 5 - "Community 5"
-Cohesion: 0.14
-Nodes (22): addCourseToRoadmap(), api(), bySlug(), getRecentsStorageKey(), handleBuildSuccess(), isProtectedRoute(), jsonBody(), loadCurrentRoute() (+14 more)
+Cohesion: 0.12
+Nodes (24): addCourseToRoadmap(), api(), bySlug(), copyLink(), getRecentsStorageKey(), handleBuildSuccess(), isProtectedRoute(), jsonBody() (+16 more)
 
 ### Community 6 - "Community 6"
 Cohesion: 0.15
@@ -106,12 +107,12 @@ Cohesion: 0.2
 Nodes (12): activeLearningDashboard(), calculateDashboardSubtitle(), currentDailyMinutes(), dashboardMetricCard(), formatWatchedTime(), paceSelectOptions(), placementDayPlan(), placementPage() (+4 more)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.6
-Nodes (5): fnv1a(), generateAvatarSvg(), generateMonogramSvg(), getPresetArchetype(), resolveAvatarSrc()
+Cohesion: 0.33
+Nodes (6): appSidebar(), dashboardCourses(), defaultBreadcrumbsForRoute(), renderAvatarMarkup(), sidebarLink(), workspaceTopHeader()
 
 ### Community 12 - "Community 12"
-Cohesion: 1.0
-Nodes (0): 
+Cohesion: 0.6
+Nodes (5): fnv1a(), generateAvatarSvg(), generateMonogramSvg(), getPresetArchetype(), resolveAvatarSrc()
 
 ### Community 13 - "Community 13"
 Cohesion: 1.0
@@ -157,38 +158,42 @@ Nodes (0):
 Cohesion: 1.0
 Nodes (0): 
 
+### Community 24 - "Community 24"
+Cohesion: 1.0
+Nodes (0): 
+
 ## Knowledge Gaps
-- **Thin community `Community 12`** (2 nodes): `update_header_avatar_btn.mjs`, `normalize()`
+- **Thin community `Community 13`** (2 nodes): `update_header_avatar_btn.mjs`, `normalize()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 13`** (1 nodes): `bootstrap.mjs`
+- **Thin community `Community 14`** (1 nodes): `bootstrap.mjs`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 14`** (1 nodes): `find_avatars.mjs`
+- **Thin community `Community 15`** (1 nodes): `find_avatars.mjs`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 15`** (1 nodes): `find_listeners.mjs`
+- **Thin community `Community 16`** (1 nodes): `find_listeners.mjs`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 16`** (1 nodes): `inspect_css.mjs`
+- **Thin community `Community 17`** (1 nodes): `inspect_css.mjs`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 17`** (1 nodes): `test_browser_tools.mjs`
+- **Thin community `Community 18`** (1 nodes): `test_browser_tools.mjs`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 18`** (1 nodes): `db_inspect.mjs`
+- **Thin community `Community 19`** (1 nodes): `db_inspect.mjs`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 19`** (1 nodes): `export_html.py`
+- **Thin community `Community 20`** (1 nodes): `export_html.py`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 20`** (1 nodes): `test_streaming_pipeline.mjs`
+- **Thin community `Community 21`** (1 nodes): `test_streaming_pipeline.mjs`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 21`** (1 nodes): `verify_quiz_spacing.mjs`
+- **Thin community `Community 22`** (1 nodes): `verify_quiz_spacing.mjs`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 22`** (1 nodes): `api_avatar.test.mjs`
+- **Thin community `Community 23`** (1 nodes): `api_avatar.test.mjs`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 23`** (1 nodes): `avatar.test.mjs`
+- **Thin community `Community 24`** (1 nodes): `avatar.test.mjs`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `boolean()` connect `Community 4` to `Community 0`, `Community 1`, `Community 2`, `Community 3`, `Community 5`, `Community 6`, `Community 7`, `Community 9`, `Community 10`?**
+- **Why does `boolean()` connect `Community 3` to `Community 0`, `Community 1`, `Community 2`, `Community 5`, `Community 6`, `Community 7`, `Community 9`, `Community 10`, `Community 11`?**
   _High betweenness centrality (0.255) - this node is a cross-community bridge._
-- **Why does `handleApi()` connect `Community 0` to `Community 8`, `Community 3`, `Community 4`?**
+- **Why does `handleApi()` connect `Community 0` to `Community 8`, `Community 2`, `Community 3`?**
   _High betweenness centrality (0.125) - this node is a cross-community bridge._
 - **Why does `now()` connect `Community 0` to `Community 1`, `Community 2`, `Community 3`, `Community 4`?**
   _High betweenness centrality (0.123) - this node is a cross-community bridge._

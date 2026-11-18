@@ -2267,17 +2267,20 @@ html[data-theme="dark"] .cadence-status-pill.is-pending {
   color: var(--color-accent);
   opacity: 1;
 }
-.build-input-wrap input {
+.build-input-wrap input,
+html[data-theme="dark"] .build-input-wrap input {
   flex: 1 1 auto;
   min-width: 0;
-  border: 0;
-  background: transparent;
+  border: 0 !important;
+  background: transparent !important;
   font-size: 0.875rem; /* 14px */
   color: var(--color-ink);
-  outline: none;
+  outline: none !important;
+  box-shadow: none !important;
   padding: 0.35rem 0;
 }
-.build-input-wrap input::placeholder {
+.build-input-wrap input::placeholder,
+html[data-theme="dark"] .build-input-wrap input::placeholder {
   color: var(--color-muted);
   opacity: 0.75;
 }
@@ -10040,6 +10043,16 @@ html[data-theme="dark"] .shelf-browse-all-btn:hover {
   color: var(--color-accent);
 }
 
+html[data-theme="dark"] .build-input-wrap {
+  background: var(--color-paper-2);
+  border-color: var(--color-rule);
+}
+html[data-theme="dark"] .build-input-wrap:focus-within {
+  background: var(--color-paper-2);
+  border-color: var(--color-forest);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
 /* 6. Form Inputs & Placeholders */
 html[data-theme="dark"] input,
 html[data-theme="dark"] textarea,
@@ -10047,6 +10060,14 @@ html[data-theme="dark"] select {
   background: var(--color-paper-2);
   border: 1px solid var(--color-rule);
   color: var(--color-ink);
+}
+
+html[data-theme="dark"] .build-input-wrap input,
+html[data-theme="dark"] .community-search input {
+  border: 0 !important;
+  background: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 html[data-theme="dark"] input::placeholder,
