@@ -738,11 +738,32 @@ function paceSelectOptions(selected) {
     return '<option value="' + optVal + '"' + (isSelected ? ' selected' : '') + '>' + escapeHTML(label) + '</option>';
   }).join("") + '<option value="custom">Custom minutes…</option>';
 }
+function getRecentsStorageKey() {
+  const accountId = state.session?.id || state.dashboard?.account?.id;
+  return accountId ? "courseit-local-recents-" + accountId : null;
+}
+
+function loadRecentCourses() {
+  const key = getRecentsStorageKey();
+  if (!key) {
+    state.recentCourses = [];
+    return;
+  }
+  try {
+    state.recentCourses = JSON.parse(localStorage.getItem(key) || "[]");
+  } catch {
+    state.recentCourses = [];
+  }
+}
+
 function rememberRecent(slug) {
   const course = bySlug(slug);
   if (!state.session || !slug || (!course?.isOwner && !course?.isEnrolled)) return;
   state.recentCourses = [slug, ...state.recentCourses.filter(value => value !== slug)].slice(0, 5);
-  try { localStorage.setItem("courseit-local-recents", JSON.stringify(state.recentCourses)); } catch {}
+  const key = getRecentsStorageKey();
+  if (key) {
+    try { localStorage.setItem(key, JSON.stringify(state.recentCourses)); } catch {}
+  }
 }
 const brand = () => '<a class="brand" href="/" aria-label="CourseIt home"><span class="brand-mark">' + iconCap + '</span><span>CourseIt</span></a>';
 
@@ -1025,7 +1046,7 @@ function appSidebar(active) {
   const coursesForShelf = dashboardCourses();
   const activityOrder = [...(state.dashboard?.progress || [])].sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""))).map(row => row.courseSlug);
   const recentSlugs = [...new Set([...(state.recentCourses || []), ...activityOrder, ...coursesForShelf.filter(course => course.isEnrolled).map(course => course.slug), ...coursesForShelf.filter(course => course.isGenerated).map(course => course.slug)])];
-  const recent = recentSlugs.map(slug => coursesForShelf.find(course => course.slug === slug) || bySlug(slug))
+  const recent = recentSlugs.map(slug => coursesForShelf.find(course => course.slug === slug))
     .filter((course, index, rows) => course && rows.findIndex(row => row?.slug === course.slug) === index)
     .filter(course => (course.isOwner || course.isEnrolled) && !courseCompletion(course).done).slice(0, 3);
 
@@ -1417,7 +1438,9 @@ function dashboardPage() {
     .sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")))
     .map(row => row.courseSlug);
   const startedSlugs = [...new Set([...(state.recentCourses || []), ...progressOrder])];
-  const startedCourse = startedSlugs.map(slug => shelf.find(course => course.slug === slug) || bySlug(slug)).find(Boolean);
+  const startedCourse = shelf.length
+    ? (startedSlugs.map(slug => shelf.find(course => course.slug === slug)).find(Boolean) || shelf[0])
+    : null;
   if (startedCourse) return activeLearningDashboard(startedCourse, shelf);
 
   const realCommunity = courses.filter(c => c.isGenerated && c.visibility === "public");
@@ -1490,7 +1513,7 @@ function activeLearningDashboard(course, shelf) {
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const dateFormatted = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric" }).format(new Date()).toUpperCase();
-  const streak = Number(stats.streakDays) || 1;
+  const streak = Number(stats.streakDays) || 0;
   const streakCaption = streak === 0 ? "Complete a lesson to start your streak." : (stats.activeToday
     ? "Today counts! You're on track."
     : "Study 1 lesson today to keep your streak!");
@@ -5914,6 +5937,17 @@ function bindInteractions() {
   });
   document.querySelectorAll("[data-logout]").forEach(button => button.addEventListener("click", async () => {
     try { await api("/api/auth/logout", { method: "POST", body: "{}" }); } catch {}
+    const oldKey = getRecentsStorageKey();
+    if (oldKey) {
+      try { localStorage.removeItem(oldKey); } catch {}
+    }
+    try { localStorage.removeItem("courseit-local-recents"); } catch {}
+    try { localStorage.removeItem("courseit-universal-pace"); } catch {}
+    try { localStorage.removeItem("courseit-user-avatar"); } catch {}
+    state.recentCourses = [];
+    state.dashboard = null;
+    state.session = null;
+    courses = [];
     location.assign("/");
   }));
   document.querySelector("[data-delete-account]")?.addEventListener("click", () => document.getElementById("delete-account-dialog")?.showModal());
@@ -5925,7 +5959,13 @@ function bindInteractions() {
     button.disabled = true;
     try {
       await api("/api/account", { method: "DELETE", body: jsonBody({ reasonCode: new FormData(form).get("reasonCode") }) });
+      const oldKey = getRecentsStorageKey();
+      if (oldKey) {
+        try { localStorage.removeItem(oldKey); } catch {}
+      }
       try { localStorage.removeItem("courseit-local-recents"); } catch {}
+      try { localStorage.removeItem("courseit-universal-pace"); } catch {}
+      try { localStorage.removeItem("courseit-user-avatar"); } catch {}
       location.assign("/");
     } catch (error) { showToast(error.message); button.disabled = false; }
   });
@@ -7169,6 +7209,7 @@ async function loadCurrentRoute() {
           state.dashboard = dashboardData;
           if (dashboardData.account) {
             state.session = { ...state.session, ...dashboardData.account };
+            loadRecentCourses();
             if (dashboardData.account.dailyMinutes) {
               try { localStorage.setItem("courseit-universal-pace", String(dashboardData.account.dailyMinutes)); } catch {}
             }
@@ -7291,7 +7332,8 @@ async function startApp() {
     const saved = localStorage.getItem("courseit-local-sidebar-collapsed");
     state.sidebarCollapsed = saved !== null ? saved === "true" : (typeof window !== "undefined" && window.innerWidth <= 1088);
   } catch {}
-  try { state.recentCourses = JSON.parse(localStorage.getItem("courseit-local-recents") || "[]"); } catch { state.recentCourses = []; }
+  try { localStorage.removeItem("courseit-local-recents"); } catch {}
+  state.recentCourses = [];
   try {
     const [courseData, sessionData, configData] = await Promise.all([api("/api/courses"), api("/api/session"), api("/api/config")]);
     courses = courseData.courses || [];
@@ -7299,6 +7341,7 @@ async function startApp() {
     state.config = configData;
     state.sessionResolved = true;
     if (state.session) {
+      loadRecentCourses();
       if (state.session.dailyMinutes) {
         try { localStorage.setItem("courseit-universal-pace", String(state.session.dailyMinutes)); } catch {}
       }
@@ -7309,6 +7352,7 @@ async function startApp() {
       state.dashboard = dashboardData.status === "fulfilled" ? dashboardData.value : null;
       if (state.dashboard?.account) {
         state.session = { ...state.session, ...state.dashboard.account };
+        loadRecentCourses();
         if (state.dashboard.account.dailyMinutes) {
           try { localStorage.setItem("courseit-universal-pace", String(state.dashboard.account.dailyMinutes)); } catch {}
         }
