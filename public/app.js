@@ -832,7 +832,7 @@ function courseCard(course, showProgress = false) {
 }
 
 function homePage() {
-  const cards = courses.map(courseCard).join("");
+  const cards = courses.map(course => courseCard(course, false)).join("");
   return header() +
   '<main id="main">' +
     '<section class="hero">' +
@@ -1237,10 +1237,16 @@ function buildCourseForm(compact = false) {
   return '<form class="dashboard-build-form' + (compact ? ' build-form-compact' : '') + '" id="build-course-form">' +
     '<div class="build-input-wrap">' +
       '<label class="visually-hidden" for="build-url">YouTube video or playlist URL</label>' +
+      '<span class="build-input-icon" aria-hidden="true">' +
+        '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>' +
+      '</span>' +
       '<input id="build-url" name="url" type="url" placeholder="youtube.com/playlist?list=... or video link" value="' + escapeHTML(prefillUrl) + '" required maxlength="2048">' +
-      '<button class="button button-primary" type="submit">Build my course</button>' +
+      '<button class="button button-primary build-submit-btn" type="submit"><span>Build my course</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>' +
     '</div>' +
-    '<p class="course-build-caption">All courses are private by default. Share with Community whenever you choose.</p>' +
+    '<p class="course-build-caption">' +
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' +
+      '<span>All courses are private by default. Share with Community whenever you choose.</span>' +
+    '</p>' +
   '</form>' +
   '<section class="build-status-card" id="build-status" hidden>' +
     '<div class="build-status-header">' +
@@ -1450,6 +1456,7 @@ function dashboardPage() {
   const firstName = state.session?.displayName?.trim().split(/\s+/)[0];
   const greeting = firstName && firstName.toLowerCase() !== "local" ? firstName : "today";
   const dateFormatted = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric" }).format(new Date()).toUpperCase();
+  const dailyMins = currentDailyMinutes();
 
   const content = '<main id="main" class="workspace-page dashboard-page dashboard-fresh-page">' +
     '<header class="dashboard-greeting-header">' +
@@ -1458,30 +1465,55 @@ function dashboardPage() {
         '<h1 class="dashboard-heading">What should we learn, <em>' + escapeHTML(greeting) + '?</em></h1>' +
         '<p class="dashboard-subheading">Paste a YouTube lecture or playlist. We’ll build a structured daily syllabus tailored to your pace.</p>' +
       '</div>' +
+      '<div class="greeting-badge-wrap">' +
+        '<div class="pace-status-pill">' +
+          '<span class="pulse-beacon-dot" aria-hidden="true"></span>' +
+          '<span>Daily pace: <strong>' + dailyMins + ' min/day</strong></span>' +
+        '</div>' +
+      '</div>' +
     '</header>' +
 
     '<section class="dashboard-next-course dashboard-fresh-builder">' +
       '<div class="builder-card-header">' +
-        '<div class="builder-kicker">COURSE STUDIO</div>' +
+        '<div class="builder-eyebrow-row">' +
+          '<div class="builder-kicker">COURSE STUDIO</div>' +
+          '<span class="builder-ai-pill">' +
+            '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>' +
+            '<span>AI Curriculum Engine</span>' +
+          '</span>' +
+        '</div>' +
         '<h2>Create your first course</h2>' +
-        '<p class="builder-desc">Enter any public video or playlist URL below to get started in seconds.</p>' +
+        '<p class="builder-desc">Enter any public YouTube video or playlist URL below. We’ll build a structured daily syllabus tailored to your pace.</p>' +
       '</div>' +
       buildCourseForm(false) +
+      '<div class="dashboard-starter-bar">' +
+        '<span class="starter-label">Try a starter series:</span>' +
+        '<div class="inspiration-chips">' +
+          '<button type="button" class="inspiration-chip" data-url="https://www.youtube.com/watch?v=UrsmFxEIp5k" data-title="Python Complete Guide" data-creator="Programming with Mosh">Python 3 Complete</button>' +
+          '<button type="button" class="inspiration-chip" data-url="https://www.youtube.com/watch?v=_itqpLVS660" data-title="Backend AI & System Design" data-creator="FreeCodeCamp">System Design & AI</button>' +
+          '<button type="button" class="inspiration-chip" data-url="https://www.youtube.com/watch?v=ygXn5nV5qFc" data-title="Python for AI Beginners" data-creator="Edureka">Python for AI</button>' +
+        '</div>' +
+      '</div>' +
     '</section>' +
 
-    (featured.length ? '<section class="popular-section">' +
-      '<div class="popular-heading">' +
-        '<div class="shelf-title-wrap">' +
-          '<h2>Explore community courses.</h2>' +
-          '<span class="shelf-count-pill">' + featured.length + ' available</span>' +
+    (featured.length ? '<section class="dashboard-shelf popular-section">' +
+      '<div class="dashboard-shelf-heading popular-heading-row">' +
+        '<div class="popular-heading-left">' +
+          '<div class="shelf-title-wrap">' +
+            '<h2>Explore community courses.</h2>' +
+            '<span class="shelf-count-pill">' + featured.length + ' available</span>' +
+          '</div>' +
+          '<p class="shelf-subtitle">Real-time courses generated from public YouTube lectures.</p>' +
         '</div>' +
-        '<p>Real-time courses generated from public YouTube lectures.</p>' +
+        '<a class="shelf-browse-all-btn" href="/community">' +
+          '<span>Browse all courses & roadmaps</span>' +
+          '<span class="browse-arrow" aria-hidden="true">→</span>' +
+        '</a>' +
       '</div>' +
-      '<div class="course-grid">' + featured.map(courseCard).join("") + '</div>' +
-      '<div class="catalog-more"><a class="button button-quiet" href="/community">Browse community courses & roadmaps →</a></div>' +
+      '<div class="course-grid fresh-community-grid">' + featured.map(course => courseCard(course, false)).join("") + '</div>' +
     '</section>' : '') +
 
-    (uniqueCourses.length ? '<section class="workspace-lower-section"><div class="section-head"><p class="eyebrow">Your learning</p><h2>Pick up where you left off.</h2></div><div class="course-grid">' + uniqueCourses.map(courseCard).join("") + '</div></section>' : '') +
+    (uniqueCourses.length ? '<section class="workspace-lower-section"><div class="section-head"><p class="eyebrow">Your learning</p><h2>Pick up where you left off.</h2></div><div class="course-grid">' + uniqueCourses.map(course => courseCard(course, true)).join("") + '</div></section>' : '') +
   '</main>';
 
   return appShell(content, "/dashboard");
