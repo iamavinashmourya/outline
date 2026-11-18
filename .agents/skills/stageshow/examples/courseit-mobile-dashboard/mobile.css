@@ -1,0 +1,474 @@
+/* Stageshow CourseIt Mobile Dashboard Showcase Styles */
+
+.cmd-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 20%, rgba(194, 65, 12, 0.08) 0%, transparent 70%), #f8f6f0;
+  padding: 24px 16px;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #1c1917;
+  -webkit-font-smoothing: antialiased;
+}
+
+.cmd-phone {
+  margin: 0 auto;
+  box-shadow: 0 25px 60px -15px rgba(28, 25, 23, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.cmd-viewport {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #fcfbf9;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Topbar Header */
+.cmd-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: rgba(252, 251, 249, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(28, 25, 23, 0.08);
+  z-index: 10;
+}
+
+.cmd-top-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cmd-menu-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: #44403c;
+}
+
+.cmd-app-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1c1917;
+  letter-spacing: -0.01em;
+}
+
+.cmd-top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cmd-icon-btn {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  color: #78716c;
+  border-radius: 8px;
+}
+
+.cmd-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ffedd5;
+  color: #c2410c;
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(194, 65, 12, 0.25);
+}
+
+/* Scroll Area */
+.cmd-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 12px 14px 72px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scrollbar-width: none;
+}
+.cmd-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Greeting Block */
+.cmd-greeting {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cmd-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #78716c;
+}
+
+.cmd-heading {
+  font-family: Newsreader, Georgia, serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: #1c1917;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.cmd-pace-chip {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f5f3ef;
+  border: 1px solid rgba(28, 25, 23, 0.09);
+  font-size: 11px;
+  color: #44403c;
+  margin-top: 2px;
+}
+
+.cmd-beacon {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2);
+}
+
+/* Focus Card */
+.cmd-focus-card {
+  background: #ffffff;
+  border: 1px solid rgba(28, 25, 23, 0.09);
+  border-radius: 14px;
+  padding: 13px 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cmd-focus-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cmd-focus-kicker {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #78716c;
+  text-transform: uppercase;
+}
+
+.cmd-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.cmd-course-title {
+  font-family: Newsreader, Georgia, serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: #1c1917;
+  line-height: 1.2;
+}
+
+.cmd-course-author {
+  font-size: 11px;
+  color: #78716c;
+  margin-top: -4px;
+}
+
+.cmd-target-box {
+  background: #fbfaf7;
+  border: 1px solid rgba(28, 25, 23, 0.07);
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cmd-target-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cmd-play-icon-wrap {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #c2410c;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.cmd-target-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cmd-target-sublabel {
+  font-size: 10px;
+  font-weight: 600;
+  color: #c2410c;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cmd-target-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1c1917;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmd-progress-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(28, 25, 23, 0.08);
+  overflow: hidden;
+}
+
+.cmd-progress-fill {
+  height: 100%;
+  background: #c2410c;
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+.cmd-progress-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #78716c;
+}
+
+/* Actions */
+.cmd-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.cmd-primary-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  border-radius: 999px;
+  background: #c2410c;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  box-shadow: 0 2px 8px rgba(194, 65, 12, 0.25);
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.cmd-primary-cta[data-active="true"] {
+  transform: scale(0.97);
+  background: #9a3412;
+}
+
+.cmd-action-chips {
+  display: flex;
+  gap: 6px;
+}
+
+.cmd-chip {
+  flex: 1 1 0;
+  min-height: 40px;
+  border-radius: 8px;
+  background: #f5f3ef;
+  border: 1px solid rgba(28, 25, 23, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #44403c;
+  transition: background 0.12s ease, transform 0.12s ease;
+}
+
+.cmd-chip[data-active="true"] {
+  background: #e7e5e4;
+  transform: scale(0.97);
+}
+
+/* Momentum & Habit Card */
+.cmd-habit-card {
+  background: #ffffff;
+  border: 1px solid rgba(28, 25, 23, 0.09);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.cmd-habit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cmd-habit-kicker {
+  font-size: 9px;
+  font-weight: 700;
+  color: #78716c;
+  text-transform: uppercase;
+}
+
+.cmd-streak-pill {
+  font-size: 11px;
+  font-weight: 700;
+  color: #c2410c;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cmd-week-dots {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  background: #f8f6f2;
+  border-radius: 10px;
+  padding: 8px 6px;
+}
+
+.cmd-day-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.cmd-day-name {
+  font-size: 9px;
+  font-weight: 600;
+  color: #78716c;
+}
+
+.cmd-day-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px dashed rgba(28, 25, 23, 0.15);
+  font-size: 9px;
+  color: #78716c;
+}
+
+.cmd-day-dot.is-done {
+  background: #c2410c;
+  border: 1px solid #c2410c;
+  color: #ffffff;
+}
+
+.cmd-day-dot.is-today {
+  border: 1.5px solid #c2410c;
+  font-weight: 700;
+  color: #c2410c;
+}
+
+/* 2x2 Metric Grid */
+.cmd-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.cmd-metric-tile {
+  background: #ffffff;
+  border: 1px solid rgba(28, 25, 23, 0.08);
+  border-radius: 12px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cmd-metric-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #78716c;
+}
+
+.cmd-metric-num {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1c1917;
+  letter-spacing: -0.02em;
+}
+
+.cmd-metric-lbl {
+  font-size: 10px;
+  color: #78716c;
+}
+
+/* Bottom Nav */
+.cmd-bottom-nav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 52px;
+  background: rgba(252, 251, 249, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(28, 25, 23, 0.08);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  z-index: 10;
+}
+
+.cmd-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 9px;
+  font-weight: 500;
+  color: #78716c;
+}
+
+.cmd-nav-item.is-active {
+  color: #c2410c;
+  font-weight: 700;
+}

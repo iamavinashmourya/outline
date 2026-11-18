@@ -46,6 +46,11 @@ const curated = [
   { id: 'upload', name: 'Upload', kind: 'Scene', note: 'A file dragged in from the desktop, an upload row with progress that settles as a file row.' },
   { id: 'share', name: 'Share', kind: 'Scene', note: 'A share popover over a document: an email becomes a chip, a role menu, a person added to the list.' },
   { id: 'swipe', name: 'Swipe', kind: 'Scene', note: 'A phone swipe to archive: press, swipe, a throw at the finger\'s speed, the gap closes.' },
+  { id: 'courseit-quiz', name: 'CourseIt Quiz', kind: 'Scene', note: 'Interactive quiz card with immediate feedback, replay cue, and score rollup.' },
+  { id: 'courseit-player', name: 'CourseIt Player & Completed Module', kind: 'Scene', note: 'Uncropped VS Code lecture viewport, translucent floating controls, auto-hide cycle, and transition to Module Completed modal.' },
+  { id: 'courseit-mobile-dashboard', name: 'CourseIt Mobile Dashboard', kind: 'Scene', note: 'Native-grade mobile dashboard inside an iPhone Pro frame, one-tap lesson resume, 7-day habit streak, and 2x2 metric grid.' },
+  { id: 'courseit-placement-test', name: 'CourseIt Placement Test', kind: 'Scene', note: 'Interactive placement test card, tactile option selection, segmented progress, and responsive compact layout.' },
+  { id: 'courseit-inbox', name: 'CourseIt Studio Ledger', kind: 'Scene', note: 'High-density build ledger, inline 6-segment micro-stepper, filter tabs, and humanized diagnostics.' },
   { id: 'contrasts', name: 'Comparisons', kind: 'Teaching', note: 'Paired studies of motion, framing, hierarchy and restraint. Choose a principle to inspect.' },
 ] as const
 

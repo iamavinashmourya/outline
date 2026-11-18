@@ -1,0 +1,322 @@
+/* CourseIt Quiz Module Stageshow Styles */
+
+.cq-stage {
+  background: #ebe7dd;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #1c241b;
+  position: relative;
+}
+
+.cq-stage .ss-stage {
+  overflow: hidden !important;
+  background: #ebe7dd;
+}
+
+.cq-window {
+  box-shadow: 0 20px 50px -10px rgba(28, 36, 27, 0.16);
+  border-radius: 16px;
+  background: #fbfaf7;
+}
+
+.cq-window-body {
+  background: #f7f5ee;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.cq-scrim {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 14px 20px 20px 20px;
+  box-sizing: border-box;
+}
+
+.cq-dialog {
+  width: 100%;
+  max-width: 490px;
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid rgba(220, 216, 206, 0.9);
+  box-shadow: 0 16px 44px -8px rgba(28, 36, 27, 0.22), 0 2px 4px rgba(28, 36, 27, 0.04);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.cq-header {
+  padding: 18px 20px 18px 20px;
+  border-bottom: 1px solid #f0ede6;
+  background: #ffffff;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.cq-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.cq-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #637062;
+  margin: 0 0 3px 0;
+}
+
+.cq-title {
+  font-family: Newsreader, Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: #1c241b;
+  margin: 0;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.cq-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid #2d5a27;
+  background: #ffffff;
+  color: #2d5a27;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 400;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(45, 90, 39, 0.1);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.cq-close:hover {
+  background: #eaf2e8;
+  transform: scale(1.04);
+}
+
+.cq-prompt {
+  font-size: 12.5px;
+  color: #5c685b;
+  margin: 6px 0 4px 0;
+  line-height: 1.4;
+}
+
+.cq-score-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin: 2px 0 0 0;
+}
+
+.cq-score-val {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: #2d5a27;
+}
+
+.cq-score-label {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #2d5a27;
+}
+
+.cq-body {
+  padding: 14px 20px 22px 20px;
+  overflow-y: auto;
+  max-height: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+.cq-card {
+  background: #fbfaf7;
+  border: 1px solid #e7e3da;
+  border-radius: 14px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cq-card.is-answered {
+  border-color: rgba(45, 90, 39, 0.35);
+  background: #fafaf7;
+}
+
+.cq-q-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1c241b;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.cq-q-num {
+  font-weight: 700;
+  color: #2d5a27;
+  margin-right: 3px;
+}
+
+.cq-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cq-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #e2ded5;
+  background: #ffffff;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.15s ease,
+              background-color 0.15s ease,
+              box-shadow 0.15s ease;
+  user-select: none;
+}
+
+.cq-option-text {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #242c23;
+  line-height: 1.35;
+}
+
+.cq-option:hover {
+  border-color: #2d5a27;
+  background: #fbfdfa;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(45, 90, 39, 0.08);
+}
+
+.cq-option.is-selected {
+  border-color: #2d5a27;
+  background: #f2f7f1;
+  box-shadow: 0 0 0 1px #2d5a27;
+}
+
+.cq-radio {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid #a3aca1;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.cq-option.is-selected .cq-radio {
+  border-color: #2d5a27;
+  background: #ffffff;
+}
+
+.cq-radio-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2d5a27;
+  transform: scale(0);
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cq-option.is-selected .cq-radio-dot {
+  transform: scale(1);
+}
+
+.cq-explanation {
+  background: #eef6ed;
+  border: 1px solid rgba(45, 90, 39, 0.25);
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin-top: 6px;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.cq-explanation-text {
+  font-size: 11.5px;
+  color: #22431d;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+.cq-replay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  background: #ffffff;
+  border: 1px solid rgba(45, 90, 39, 0.35);
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #2d5a27;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.cq-replay-btn:hover {
+  background: #f4faf3;
+  transform: translateY(-1px);
+}
+
+.cq-footer {
+  margin-top: 4px;
+  display: flex;
+  justify-content: flex-end;
+  will-change: transform;
+}
+
+.cq-submit-btn {
+  background: #2d5a27;
+  color: #ffffff;
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(45, 90, 39, 0.3);
+  will-change: transform;
+  transform: translateZ(0);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.cq-submit-btn:hover {
+  background: #23471f;
+  transform: translateY(-1px);
+}
+
+.cq-submit-btn.is-complete {
+  background: #1e3a1a;
+  pointer-events: none;
+}

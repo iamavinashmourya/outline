@@ -1,0 +1,402 @@
+/* CourseIt Studio Ledger (Inbox) Showcase Styles
+   Scoped under .cin- to prevent namespace collisions
+   Alpine Sanctuary palette and Newsreader / Inter typography */
+
+.cin-stage {
+  padding: 1.5rem;
+  background: #fbf9f4;
+  height: 100%;
+  box-sizing: border-box;
+  font-family: var(--font-body, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  color: #1c1917;
+  overflow: hidden;
+}
+
+.cin-window {
+  width: 100%;
+  max-width: 710px;
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e7e5e4;
+  box-shadow: 0 4px 20px rgba(28, 25, 23, 0.06);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cin-header {
+  padding: 1.25rem 1.5rem 0.75rem;
+  border-bottom: 1px solid #f5f5f4;
+}
+
+.cin-eyebrow {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  background: #fff7ed;
+  border: 1px solid rgba(194, 65, 12, 0.2);
+  border-radius: 9999px;
+  color: #c2410c;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.35rem;
+}
+
+.cin-title {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #1c1917;
+  line-height: 1.2;
+  margin: 0 0 0.25rem;
+}
+
+.cin-title em {
+  font-style: italic;
+  font-family: var(--font-display, Georgia, serif);
+}
+
+.cin-desc {
+  font-size: 0.75rem;
+  color: #78716c;
+  margin: 0 0 0.75rem;
+  line-height: 1.4;
+}
+
+/* Metric Strip */
+.cin-metric-strip {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.cin-metric-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid #e7e5e4;
+  border-radius: 9999px;
+  background: #ffffff;
+  font-size: 0.68rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #44403c;
+}
+
+.cin-metric-pill strong {
+  color: #1c1917;
+}
+
+.cin-metric-pill.is-active {
+  background: #fff7ed;
+  border-color: rgba(194, 65, 12, 0.25);
+  color: #c2410c;
+}
+
+.cin-metric-pill.is-failed {
+  background: #fef2f2;
+  border-color: rgba(185, 28, 28, 0.25);
+  color: #b91c1c;
+}
+
+.cin-beacon {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c2410c;
+}
+
+/* Filter Navigation */
+.cin-filter-bar {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.5rem 1.5rem;
+  background: #fafaf9;
+  border-bottom: 1px solid #e7e5e4;
+}
+
+.cin-filter-tab {
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #78716c;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cin-filter-tab.is-active {
+  background: #ffffff;
+  color: #c2410c;
+  border-color: #e7e5e4;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.cin-tab-count {
+  font-size: 0.65rem;
+  opacity: 0.75;
+}
+
+/* Ledger Card List */
+.cin-list {
+  padding: 0.75rem 1.5rem 1.25rem;
+  display: grid;
+  gap: 0.6rem;
+  max-height: 230px;
+  overflow-y: auto;
+}
+
+.cin-card {
+  border: 1px solid #e7e5e4;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.cin-card-completed { border-left: 3px solid #059669; }
+.cin-card-running { border-left: 3px solid #c2410c; }
+.cin-card-failed { border-left: 3px solid #b91c1c; }
+
+.cin-card-main {
+  display: grid;
+  grid-template-columns: 84px 1fr auto;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  align-items: center;
+}
+
+.cin-thumb {
+  width: 84px;
+  height: 52px;
+  border-radius: 6px;
+  background: #f5f5f4;
+  border: 1px solid #e7e5e4;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cin-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cin-thumb-tag {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #ffffff;
+  font-size: 0.55rem;
+  font-family: monospace;
+  padding: 1px 3px;
+  border-radius: 2px;
+}
+
+.cin-card-body {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.cin-card-header-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cin-card-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1c1917;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cin-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.68rem;
+  color: #78716c;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Micro-Stepper */
+.cin-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+}
+
+.cin-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.cin-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e7e5e4;
+}
+
+.cin-dot.is-done { background: #059669; }
+.cin-dot.is-active { background: #c2410c; }
+.cin-dot.is-failed { background: #b91c1c; }
+
+.cin-line {
+  width: 8px;
+  height: 1.5px;
+  background: #e7e5e4;
+}
+
+.cin-line.is-done { background: #059669; }
+.cin-line.is-active { background: #c2410c; }
+
+.cin-stepper-label {
+  font-size: 0.62rem;
+  color: #78716c;
+  font-family: monospace;
+}
+
+/* Badges */
+.cin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 9999px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  font-family: monospace;
+  text-transform: uppercase;
+}
+
+.cin-badge-completed {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid rgba(4, 120, 87, 0.2);
+}
+
+.cin-badge-running {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid rgba(194, 65, 12, 0.2);
+}
+
+.cin-badge-failed {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid rgba(185, 28, 28, 0.2);
+}
+
+/* Actions Cluster */
+.cin-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.cin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.1s ease;
+}
+
+.cin-btn-primary {
+  background: #c2410c;
+  color: #ffffff;
+}
+
+.cin-btn-quiet {
+  background: transparent;
+  color: #78716c;
+  border: 1px solid #e7e5e4;
+}
+
+.cin-diag-btn {
+  background: transparent;
+  border: none;
+  color: #78716c;
+  font-size: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  cursor: pointer;
+  padding: 0.1rem 0.25rem;
+}
+
+/* Diagnostic Drawer */
+.cin-drawer {
+  border-top: 1px solid #f5f5f4;
+  background: #fafaf9;
+  padding: 0.6rem 0.75rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.cin-error-box {
+  background: #fef2f2;
+  border: 1px solid rgba(185, 28, 28, 0.2);
+  border-radius: 6px;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.68rem;
+  color: #b91c1c;
+}
+
+.cin-timeline-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.65rem;
+  color: #44403c;
+}
+
+.cin-timeline-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Responsive Compact Layout (358px) */
+@media (max-width: 480px) {
+  .cin-stage {
+    padding: 0.5rem;
+  }
+  .cin-card-main {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .cin-thumb {
+    width: 100%;
+    height: 90px;
+  }
+  .cin-actions {
+    align-items: stretch;
+    width: 100%;
+  }
+  .cin-btn {
+    justify-content: center;
+  }
+}
