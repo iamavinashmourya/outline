@@ -1500,8 +1500,7 @@ function dashboardPage() {
       '<div class="dashboard-shelf-heading popular-heading-row">' +
         '<div class="popular-heading-left">' +
           '<div class="shelf-title-wrap">' +
-            '<h2>Explore community courses.</h2>' +
-            '<span class="shelf-count-pill">' + featured.length + ' available</span>' +
+            '<h2>Explore community courses</h2>' +
           '</div>' +
           '<p class="shelf-subtitle">Real-time courses generated from public YouTube lectures.</p>' +
         '</div>' +
