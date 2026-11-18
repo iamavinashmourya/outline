@@ -490,11 +490,15 @@ h1 em, h2 em, h3 em { font-style: normal; color: inherit; }
 /* Progress & Completion Footer */
 .course-card-completion {
   margin-top: auto;
-  padding-top: var(--space-3);
+  margin-left: -1.25rem;
+  margin-right: -1.25rem;
+  margin-bottom: -1.15rem;
+  padding: 0.85rem 1.25rem;
   border-top: 1px solid var(--color-rule);
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
+  background: var(--color-paper);
 }
 
 .course-card-progress-label {
@@ -558,7 +562,10 @@ h1 em, h2 em, h3 em { font-style: normal; color: inherit; }
 /* Optional Footer Action for cards without progress */
 .course-card-footer-action {
   margin-top: auto;
-  padding-top: var(--space-3);
+  margin-left: -1.25rem;
+  margin-right: -1.25rem;
+  margin-bottom: -1.15rem;
+  padding: 0.85rem 1.25rem;
   border-top: 1px solid var(--color-rule);
   display: flex;
   align-items: center;
@@ -566,11 +573,18 @@ h1 em, h2 em, h3 em { font-style: normal; color: inherit; }
   font-size: var(--text-xs);
   font-weight: 600;
   color: var(--color-forest);
+  background: var(--color-paper);
+  transition: all var(--dur-micro) var(--ease-out);
 }
 
 .footer-action-arrow {
   transition: transform 0.22s var(--ease-out);
   font-size: 0.9rem;
+}
+
+.course-card:hover .course-card-footer-action {
+  color: var(--color-accent);
+  background: var(--color-paper-2);
 }
 
 .course-card:hover .footer-action-arrow {
@@ -580,6 +594,17 @@ h1 em, h2 em, h3 em { font-style: normal; color: inherit; }
 html[data-theme="dark"] .course-card {
   background: var(--color-paper-2);
   border-color: var(--color-rule);
+}
+
+html[data-theme="dark"] .course-card-footer-action,
+html[data-theme="dark"] .course-card-completion {
+  background: var(--color-paper-3);
+  border-color: var(--color-rule);
+}
+
+html[data-theme="dark"] .course-card:hover .course-card-footer-action {
+  background: var(--color-paper-3);
+  color: var(--color-accent);
 }
 
 html[data-theme="dark"] .course-card:hover {
