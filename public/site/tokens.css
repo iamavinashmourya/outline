@@ -1,0 +1,96 @@
+@font-face {
+  font-family: "CourseIt Jakarta";
+  src: url("./fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "CourseIt Inter";
+  src: url("./fonts/inter-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+.public-site {
+  --ed-paper: #FEFDFB;
+  --ed-white: #FFFFFF;
+  --ed-ink: #0C0C09;
+  --ed-body: #4A4037;
+  --ed-muted: #695F52;
+  --ed-border: #DAD9D4;
+  --ed-edge: #887E71;
+  --ed-parchment: #E9E6DC;
+  --ed-wash: #F4F2E9;
+  --ed-sage: #E9EDE2;
+  --ed-success: #415637;
+  --ed-error: #C2410C;
+  --ed-focus: #71532A;
+  --ed-press: #4A4037;
+  --ed-on-ink: #FFFFFF;
+  --ed-shadow: rgba(55,45,29,0.09);
+  --ed-sky: #FAF3E7;
+  --ed-art-opacity: 1;
+  --ed-display: "CourseIt Jakarta", "Plus Jakarta Sans", system-ui, sans-serif;
+  --ed-text: "CourseIt Inter", Inter, system-ui, sans-serif;
+  --ed-code: "IBM Plex Mono", ui-monospace, monospace;
+  --ed-radius: 13.6px;
+  --ed-radius-lg: 24px;
+  --ed-pill: 9999px;
+  --ed-width: 72rem;
+  --ed-gutter: clamp(1rem, 4vw, 3rem);
+  --ed-space: clamp(3.25rem, 7vw, 5rem);
+  --ed-ease: cubic-bezier(.22,.8,.28,1);
+  /* Guest previews also use controls shared with the learning workspace. */
+  --font-display: var(--ed-display);
+  --font-body: var(--ed-text);
+  --font-mono: var(--ed-code);
+  --color-paper: var(--ed-paper);
+  --color-paper-2: var(--ed-wash);
+  --color-paper-3: var(--ed-parchment);
+  --color-white: var(--ed-white);
+  --color-ink: var(--ed-ink);
+  --color-ink-2: var(--ed-body);
+  --color-muted: var(--ed-muted);
+  --color-rule: var(--ed-border);
+  --color-rule-strong: var(--ed-edge);
+  --color-accent: var(--ed-ink);
+  --color-accent-hover: var(--ed-press);
+  --color-accent-active: var(--ed-press);
+  --color-accent-soft: var(--ed-parchment);
+  --color-accent-ink: var(--ed-on-ink);
+  --color-accent-text: var(--ed-body);
+  --color-focus: var(--ed-focus);
+  --color-ticket-bg: var(--ed-parchment);
+  --color-ticket-ink: var(--ed-ink);
+  --color-ticket-sub: var(--ed-muted);
+  --color-peach-soft: var(--ed-wash);
+  --color-peach-ink: var(--ed-body);
+  --color-peach-border: var(--ed-border);
+  --color-success: var(--ed-success);
+  --color-success-soft: var(--ed-sage);
+  --color-success-ink: var(--ed-success);
+  --color-danger: var(--ed-error);
+  color-scheme: light;
+}
+html[data-theme="dark"] .public-site {
+  --ed-paper: #201E19;
+  --ed-white: #2A2822;
+  --ed-ink: #F8F5ED;
+  --ed-body: #E4DFD3;
+  --ed-muted: #C4BBAC;
+  --ed-border: #555148;
+  --ed-edge: #938879;
+  --ed-parchment: #444036;
+  --ed-wash: #312E26;
+  --ed-sage: #364032;
+  --ed-success: #C3D6A9;
+  --ed-error: #FFAC8B;
+  --ed-focus: #E5C891;
+  --ed-press: #E4DFD3;
+  --ed-on-ink: #201E19;
+  --ed-shadow: rgba(14,12,8,0.26);
+  --ed-sky: #27251F;
+  --ed-art-opacity: 0.23;
+  color-scheme: dark;
+}

@@ -1,0 +1,34 @@
+.public-site { min-height: 100vh; color: var(--ed-body); background: var(--ed-paper); font: 400 1rem/1.7 var(--ed-text); }
+.public-site, .public-site *, .public-site *::before, .public-site *::after { box-sizing: border-box; }
+.public-site [hidden] { display: none !important; }
+.public-site :where(h1, h2, h3, h4) { min-width: 0; margin: 0; color: var(--ed-ink); font-family: var(--ed-display); font-weight: 700; letter-spacing: -0.03em; line-height: 1.22; overflow-wrap: break-word; text-wrap: balance; }
+.public-site :where(p, ul, ol, figure, dl, dd) { margin: 0; }
+.public-site :where(h1) { font-size: clamp(2.2rem, 5vw, 3rem); }
+.public-site :where(h2) { font-size: clamp(1.75rem, 3.5vw, 2.375rem); }
+.public-site :where(h3) { font-size: clamp(1.12rem, 2vw, 1.44rem); }
+.public-site :where(a) { color: inherit; text-underline-offset: .22em; }
+.public-site :where(img, svg, video) { display: block; max-width: 100%; }
+.public-site :where(button, select, input, textarea) { font: inherit; }
+.public-site :where(button:not(:disabled), summary) { cursor: pointer; }
+.public-site :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid var(--ed-focus); outline-offset: 3px; }
+.public-site ::selection { color: var(--ed-ink); background: var(--ed-parchment); }
+.public-site .garden-icon { width: 1.22rem; height: 1.22rem; flex: none; }
+.public-site :is(.public-button,.public-header-cta,.public-mobile-cta,.garden-secondary,.button) {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px;
+  padding: .5rem 1.1rem; border: 1px solid var(--ed-ink); border-radius: var(--ed-pill);
+  color: var(--ed-on-ink); background: var(--ed-ink); box-shadow: none; text-decoration: none;
+  font: 500 .9rem/1.43 var(--ed-text); letter-spacing: 0;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+.public-site :is(.garden-secondary,.button-quiet,.button-secondary) { background: var(--ed-white); border-color: var(--ed-border); color: var(--ed-body); }
+@media (hover: hover) and (pointer: fine) {
+  .public-site :is(.public-button,.public-header-cta,.public-mobile-cta,.button):hover { color: var(--ed-on-ink); background: var(--ed-press); border-color: var(--ed-press); transform: none; }
+  .public-site :is(.garden-secondary,.button-quiet,.button-secondary):hover { color: var(--ed-ink); background: var(--ed-wash); border-color: var(--ed-edge); }
+}
+.public-site .public-skip-link { position: fixed; z-index: 100; top: 1rem; left: 1rem; padding: .6rem 1rem; transform: translateY(-190%); border-radius: var(--ed-pill); color: var(--ed-on-ink); background: var(--ed-ink); }
+.public-site .public-skip-link:focus { transform: none; }
+body:has(.public-site) > .skip-link { display: none; }
+.public-site :where([id]) { scroll-margin-top: 1rem; }
+@media (prefers-reduced-motion: reduce) {
+  .public-site *, .public-site *::before, .public-site *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

@@ -1,0 +1,138 @@
+@scope (.public-site) {
+  .garden-home { background: var(--ed-paper); }
+  .garden-hero { position: relative; isolation: isolate; text-align: center; background: var(--ed-sky); }
+  .garden-landscape { position: absolute; inset: 0; z-index: -1; opacity: var(--ed-art-opacity); background: url("./learning-garden.webp") center 58% / cover no-repeat; }
+  .garden-intro { width: min(100% - 2 * var(--ed-gutter), 45rem); margin-inline: auto; padding-block: clamp(3.5rem,6.5vw,6rem) clamp(8rem,12.5vw,11.5rem); }
+  .garden-intro h1 { font-size: clamp(2.25rem,4.6vw,3rem); line-height: 1.25; letter-spacing: -1.2px; }
+  .garden-intro > p { max-width: 33rem; margin: 1rem auto 0; color: var(--ed-body); font-size: clamp(1rem,1.7vw,1.125rem); line-height: 1.78; text-wrap: pretty; }
+  .garden-launcher { position: relative; display: flex; align-items: stretch; gap: .4rem; width: min(100%,33rem); margin: 1.6rem auto 0; padding: .35rem; background: var(--ed-white); border: 1px solid var(--ed-border); border-radius: var(--ed-pill); box-shadow: 0 4px 18px var(--ed-shadow); }
+  .garden-source-field { min-width: 0; flex: 1; display: flex; align-items: center; gap: .6rem; padding-left: .7rem; }
+  .garden-source-field > svg { color: var(--ed-muted); }
+  .garden-source-field input { min-width: 0; flex: 1; width: 100%; min-height: 46px; padding: .55rem .15rem; background: transparent; color: var(--ed-ink); border: 0; border-radius: 8px; font: 400 .94rem/1.5 var(--ed-text); box-shadow: none; }
+  .garden-source-field input::placeholder { color: var(--ed-muted); opacity: 1; }
+  .garden-launcher:has(input:focus-visible) { outline: 3px solid var(--ed-focus); outline-offset: 2px; }
+  .garden-source-field input:focus-visible { outline: none; }
+  .garden-clear { flex: none; min-width: 32px; min-height: 44px; padding: .15rem; border: 0; background: transparent; color: var(--ed-body); font-size: 1.3rem; }
+  .garden-form-error { position: absolute; top: 100%; left: 0; right: 0; margin: .15rem 0 0; color: var(--ed-error); font-size: .85rem; background: var(--ed-paper); border-radius: 8px; }
+  .garden-alternatives { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: 1rem; color: var(--ed-body); font-size: .86rem; }
+  .garden-intro:has(.garden-form-error:not([hidden])) .garden-alternatives { margin-top: 2.5rem; }
+  .garden-alternatives > a,.garden-examples summary { display: inline-flex; min-height: 44px; align-items: center; }
+  .garden-examples { position: relative; }
+  .garden-examples summary { gap: .4rem; list-style: none; }
+  .garden-examples summary::-webkit-details-marker { display: none; }
+  .garden-examples summary::after { content: ""; width: .42rem; height: .42rem; margin-top: -.2rem; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); }
+  .garden-examples[open] summary::after { margin-top: .2rem; transform: rotate(225deg); }
+  .garden-examples > div { position: absolute; z-index: 3; top: 100%; right: 0; min-width: 10rem; padding: .3rem; border: 1px solid var(--ed-border); border-radius: var(--ed-radius); background: var(--ed-white); box-shadow: 0 6px 18px var(--ed-shadow); }
+  .garden-examples .starter-chip { display: block; width: 100%; min-height: 44px; padding: .45rem .7rem; border: 0; border-radius: 8px; color: var(--ed-body); background: var(--ed-white); text-align: left; text-transform: none; font: 500 .88rem/1.5 var(--ed-text); }
+
+  .workbook { position: relative; width: min(100% - 2 * var(--ed-gutter), 57rem); margin: -4rem auto 0; border: 1px solid var(--ed-border); border-radius: var(--ed-radius-lg); color: var(--ed-body); background: var(--ed-white); box-shadow: 0 12px 34px var(--ed-shadow); }
+  .workbook-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 1.35rem; border-bottom: 1px solid var(--ed-border); }
+  .workbook-caption { display: flex; gap: .6rem; align-items: center; color: var(--ed-body); font: 600 .9rem/1.4 var(--ed-text); }
+  .workbook-caption svg { width: 1.2rem; }
+  .workbook-tabs { display: inline-flex; align-items: stretch; gap: .25rem; }
+  .workbook-tabs button { min-height: 44px; padding: .45rem 1rem; color: var(--ed-muted); background: transparent; border: 0; border-radius: var(--ed-pill); font: 500 .88rem/1.43 var(--ed-text); }
+  .workbook-tabs button[aria-selected="true"] { color: var(--ed-ink); background: var(--ed-parchment); }
+  .workbook-spread { display: grid; grid-template-columns: minmax(0,.88fr) minmax(0,1.12fr); align-items: center; gap: clamp(1.4rem,3vw,2.75rem); padding: clamp(1rem,2.6vw,2rem); }
+  .workbook-art { position: relative; align-self: stretch; display: grid; align-content: center; }
+  .workbook-art img { width: 100%; height: auto; aspect-ratio: 1.5; object-fit: cover; border-radius: var(--ed-radius); }
+  .workbook-art figcaption { padding: .5rem .1rem 0; color: var(--ed-muted); font-size: .8rem; }
+  .workbook-pages { min-width: 0; display: grid; align-items: center; }
+  .workbook-pages [role="tabpanel"] { min-width: 0; }
+  .workbook-pages h2 { font-size: clamp(1.35rem,2.4vw,1.82rem); line-height: 1.38; letter-spacing: -.75px; }
+  .workbook-pages p { color: var(--ed-muted); margin-top: .35rem; font-size: .94rem; }
+  .workbook-lessons { list-style: none; padding: 0; margin-top: .85rem; }
+  .workbook-lessons li { border-top: 1px solid var(--ed-border); }
+  .workbook-lessons button { display: grid; grid-template-columns: 3.2rem minmax(0,1fr) 1rem; gap: .55rem; align-items: center; width: 100%; min-height: 46px; padding: .45rem .1rem; color: var(--ed-ink); background: transparent; border: 0; text-align: left; font: 500 .9rem/1.45 var(--ed-text); }
+  .workbook-lessons .garden-icon { width: 1rem; }
+  .workbook-time { width: fit-content; padding: .18rem .42rem; border-radius: 6px; color: var(--ed-body); background: var(--ed-wash); font: 400 .76rem/1.5 var(--ed-code); }
+  .workbook-pages .workbook-study-note { margin-block: .8rem 1.1rem; color: var(--ed-body); line-height: 1.7; }
+  .workbook-pin,.workbook-options button { min-height: 44px; color: var(--ed-body); background: var(--ed-white); border: 1px solid var(--ed-border); font-size: .88rem; }
+  .workbook-pin { display: inline-flex; gap: .45rem; align-items: center; padding: .4rem .8rem; border-radius: var(--ed-pill); }
+  .workbook-pin[aria-pressed="true"] { color: var(--ed-success); background: var(--ed-sage); }
+  .workbook-options { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: 1rem; }
+  .workbook-options button { padding: .45rem .8rem; border-radius: 8px; }
+  .workbook-options button[aria-pressed="true"] { background: var(--ed-parchment); border-color: var(--ed-edge); color: var(--ed-ink); }
+  .workbook-pages .workbook-answer { margin-top: .7rem; }
+  .workbook-answer[data-correct="true"] { color: var(--ed-success); }
+
+  .garden-section, .garden-inner { width: min(100% - 2 * var(--ed-gutter),var(--ed-width)); margin-inline: auto; }
+  .garden-section { margin-block: var(--ed-space); }
+  .garden-tools, .garden-faq { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center; gap: clamp(2rem,7vw,6rem); }
+  .garden-tools-list { padding: 0; margin-top: 1.5rem; list-style: none; }
+  .garden-tools-list li { display: flex; align-items: start; gap: .85rem; padding-block: .75rem; }
+  .garden-tool-icon { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--ed-wash); color: var(--ed-body); }
+  .garden-tools-list h3 { font-size: 1.05rem; letter-spacing: -.025em; }
+  .garden-tools-list p { margin-top: .3rem; max-width: 43ch; font-size: .92rem; }
+  .pace-preview { padding: clamp(1.25rem,3vw,2.3rem); border-radius: var(--ed-radius-lg); background: var(--ed-sage); }
+  .pace-preview h3 { font-size: 1.3rem; }
+  .pace-estimate { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .75rem; margin: 1.3rem 0; }
+  .pace-estimate output { min-width: 0; color: var(--ed-ink); font: 700 clamp(2rem,4vw,3rem)/1.15 var(--ed-display); letter-spacing: -.03em; overflow-wrap: break-word; }
+  .pace-estimate > span, .pace-fields label { font-size: .88rem; }
+  .pace-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
+  .pace-fields label { display: block; font-weight: 500; }
+  .pace-fields input,.pace-fields select { display: block; width: 100%; min-height: 46px; padding: .6rem .75rem; margin-top: .35rem; border: 1px solid var(--ed-edge); border-radius: 8px; background: var(--ed-white); color: var(--ed-ink); }
+  .pace-fields input[aria-invalid="true"] { border-color: var(--ed-error); }
+  .pace-meter { display: block; width: 100%; height: .45rem; margin: 1.1rem 0 .65rem; appearance: none; border: 0; border-radius: var(--ed-pill); background: var(--ed-white); }
+  .pace-meter::-webkit-meter-bar { height: 100%; border: 0; border-radius: var(--ed-pill); background: var(--ed-white); }
+  .pace-meter::-webkit-meter-optimum-value { background: var(--ed-success); border-radius: var(--ed-pill); }
+  .pace-meter::-moz-meter-bar { background: var(--ed-success); }
+  .pace-preview > p { font-size: .85rem; }
+
+  .garden-library { padding-block: var(--ed-space); background: var(--ed-wash); }
+  .garden-section-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+  .garden-course-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.25rem; }
+  .garden-course { display: block; border: 1px solid var(--ed-border); border-radius: var(--ed-radius); background: var(--ed-white); text-decoration: none; }
+  .garden-cover { aspect-ratio: 16/9; overflow: clip; border-radius: var(--ed-radius) var(--ed-radius) 0 0; background: var(--ed-parchment); }
+  .garden-cover img { width:100%; height:100%; object-fit:cover; }
+  .garden-cover-placeholder { height:100%; display:grid; place-items:center; }
+  .garden-course-copy { padding: .95rem 1rem 1.2rem; }
+  .garden-course-copy span { font-size:.83rem; color:var(--ed-muted); }
+  .garden-course-copy h3 { margin-top:.35rem; font-size:1.1rem; line-height:1.5; text-wrap: initial; }
+  .garden-faq { align-items: start; }
+  .garden-faq h2 { max-width: 16ch; }
+  .garden-faq a { display: inline-block; margin-top: 1rem; }
+  .garden-faq details,.public-pricing-faq details { border-bottom: 1px solid var(--ed-border); }
+  .garden-faq summary,.public-pricing-faq summary { display: flex; align-items: center; justify-content: space-between; gap: .8rem; min-height: 52px; padding: .8rem 0; color: var(--ed-ink); font-weight: 500; list-style: none; }
+  .garden-faq summary::-webkit-details-marker,.public-pricing-faq summary::-webkit-details-marker { display:none; }
+  .garden-faq summary::after,.public-pricing-faq summary::after { content: "+"; color: var(--ed-muted); font-size: 1.2rem; }
+  .garden-faq details[open] summary::after,.public-pricing-faq details[open] summary::after { content: "−"; }
+  .garden-faq details p,.public-pricing-faq details p { padding-bottom: 1rem; font-size: .94rem; }
+  @media (hover:hover) and (pointer:fine) {
+    .garden-examples .starter-chip:hover,.workbook-tabs button:hover,.workbook-options button:hover,.workbook-pin:hover { background:var(--ed-wash); }
+    .workbook-lessons button:hover span:nth-child(2),.garden-course:hover h3 { text-decoration:underline; text-underline-offset:.2em; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .workbook [role="tabpanel"]:not([hidden]) { animation: turn-workbook-page 190ms var(--ed-ease) both; }
+  }
+  @media (max-width:48rem) {
+    .garden-tools,.garden-faq { grid-template-columns:minmax(0,1fr); gap:2rem; }
+    .garden-course-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .workbook-tabs button { padding-inline:.7rem; }
+    .garden-landscape { background-position:center 66%; }
+  }
+  @media (max-width:39rem) {
+    .garden-intro { padding: 2.9rem 0 6.8rem; }
+    .garden-landscape { background-position: center bottom; background-size: auto 77%; }
+    .garden-intro h1 { font-size:clamp(1.95rem,7vw,2.375rem); }
+    .garden-intro > p { max-width:32ch; }
+    .garden-launcher { flex-wrap:wrap; border-radius:var(--ed-radius); }
+    .garden-source-field { min-width:9rem; }
+    .garden-launcher .public-button { padding-inline:.85rem; }
+    .workbook { margin-top:-2.5rem; }
+    .workbook-bar { flex-wrap:wrap; gap:.4rem; padding:.8rem 1rem; }
+    .workbook-spread { grid-template-columns:minmax(0,1fr); gap:1rem; }
+    .workbook-art { display:none; }
+    .workbook-pages { min-height:12.5rem; align-content:center; }
+    .garden-course-grid { grid-template-columns:minmax(0,1fr); }
+    .garden-section-head { align-items:flex-start; flex-direction:column; }
+  }
+  @media (max-width:23rem) {
+    .garden-launcher .public-button { flex:1 0 100%; }
+    .garden-alternatives { gap:.15rem .65rem; }
+    .workbook-tabs button { padding-inline:.55rem; }
+  }
+}
+@keyframes turn-workbook-page {
+  from { transform:translateY(4px); opacity:.65; }
+  to { transform:none; opacity:1; }
+}
