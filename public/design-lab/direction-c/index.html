@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Direction C · Contemporary Design Studio — CourseIt Design Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/design-tokens.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="studio-modern-theme">
+
+  <!-- Minimalist Swiss Architectural Header -->
+  <header class="swiss-header">
+    <div class="swiss-header-inner">
+      <div class="swiss-brand-block">
+        <a href="/design-lab/direction-c/" class="swiss-brand">CourseIt</a>
+        <span class="swiss-build-tag">REV. 2026.4</span>
+      </div>
+
+      <nav class="swiss-nav">
+        <a href="#matrix" class="swiss-nav-link is-active">01 Architecture</a>
+        <a href="#comparison" class="swiss-nav-link">02 Retention Matrix</a>
+        <a href="#methodology" class="swiss-nav-link">03 Methodology</a>
+        <a href="/community" class="swiss-nav-link">04 Registry</a>
+      </nav>
+
+      <div class="swiss-actions">
+        <div class="swiss-meta">
+          <span>PARSER // READY</span>
+        </div>
+        <a href="/login" class="swiss-btn-text">Sign In</a>
+        <a href="/new" class="swiss-btn-solid">Synthesize Course</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero: The Architectural Bento Matrix -->
+  <main class="swiss-hero" id="matrix">
+    <div class="swiss-container">
+      
+      <!-- Bold Editorial Statement -->
+      <div class="swiss-hero-lead">
+        <div class="lead-number-col">
+          <span class="mono-index">§ 01 // CORE TRANSFORMATION</span>
+        </div>
+        <div class="lead-title-col">
+          <h1 class="swiss-headline">
+            Video is linear.<br>
+            Knowledge is <span class="terracotta-accent">structured</span>.
+          </h1>
+          <p class="swiss-subhead">
+            The modern internet holds the world's greatest professors on YouTube. But a 30-hour video stream offers no chapters, no notes, no memory retention checks, and no finish line. CourseIt compiles raw footage into an accountable, structured curriculum.
+          </p>
+        </div>
+      </div>
+
+      <!-- The Interlocking Architectural Bento Grid -->
+      <div class="swiss-bento-grid">
+        
+        <!-- Cell 1: The Ingestion Laboratory (Left Wide Top) -->
+        <div class="bento-cell cell-ingestion">
+          <div class="cell-chrome">
+            <span class="cell-label">MODULE 01 // VIDEO INGESTION TERMINAL</span>
+            <span class="cell-status-live">STATUS: CONNECTED</span>
+          </div>
+          
+          <div class="ingestion-form-area">
+            <label class="input-meta-label" for="swiss-url-input">Target YouTube Video or Playlist URL:</label>
+            <form class="swiss-input-group" id="swiss-launcher">
+              <input 
+                type="url" 
+                class="swiss-url-field" 
+                id="swiss-url-input"
+                placeholder="https://www.youtube.com/playlist?list=..." 
+                value="https://www.youtube.com/watch?v=0bHoB32fuj0"
+                required
+              >
+              <button type="submit" class="swiss-submit-btn">
+                <span>Compile</span>
+                <span class="btn-arrow">→</span>
+              </button>
+            </form>
+
+            <div class="live-telemetry-strip">
+              <div class="tel-metric">
+                <span class="tm-key">STREAM DURATION</span>
+                <span class="tm-value" id="tm-duration">26h 40m</span>
+              </div>
+              <div class="tel-metric">
+                <span class="tm-key">EXTRACTED CHAPTERS</span>
+                <span class="tm-value" id="tm-chapters">70 Lessons</span>
+              </div>
+              <div class="tel-metric">
+                <span class="tm-key">SYNTHESIS TIME</span>
+                <span class="tm-value">&lt; 45 Seconds</span>
+              </div>
+              <div class="tel-metric">
+                <span class="tm-key">DIAGNOSTIC QUIZZES</span>
+                <span class="tm-value" id="tm-quizzes">142 Questions</span>
+              </div>
+            </div>
+
+            <!-- Quick Course Presets -->
+            <div class="swiss-samples">
+              <span class="sample-title">Select Reference Sample:</span>
+              <div class="sample-toggles">
+                <button type="button" class="sample-btn is-active" data-course="dsa">Strivers A2Z DSA</button>
+                <button type="button" class="sample-btn" data-course="distributed">MIT 6.824 Consensus</button>
+                <button type="button" class="sample-btn" data-course="cs50">Harvard CS50x 2026</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cell 2: The Generated Curriculum Blueprint (Right Tall) -->
+        <div class="bento-cell cell-curriculum">
+          <div class="cell-chrome">
+            <span class="cell-label">MODULE 02 // COMPILED CURRICULUM BLUEPRINT</span>
+            <span class="cell-badge">4 LESSONS READY</span>
+          </div>
+
+          <div class="curriculum-sheet" id="curriculum-list">
+            
+            <div class="c-row is-done">
+              <div class="c-col-index">01</div>
+              <div class="c-col-main">
+                <div class="c-lesson-title">Asymptotic Growth & Computational Bounds</div>
+                <div class="c-lesson-meta">14 Mins · 3 Synced Notes · 2 Checkpoints Passed</div>
+              </div>
+              <div class="c-col-action"><span class="badge-status-done">100%</span></div>
+            </div>
+
+            <div class="c-row is-active">
+              <div class="c-col-index">02</div>
+              <div class="c-col-main">
+                <div class="c-lesson-title">Monotonic Invariants in Binary Search</div>
+                <div class="c-lesson-meta">22 Mins · 4 Synced Notes · Active Lesson</div>
+              </div>
+              <div class="c-col-action"><span class="badge-status-active">CURRENT</span></div>
+            </div>
+
+            <div class="c-row">
+              <div class="c-col-index">03</div>
+              <div class="c-col-main">
+                <div class="c-lesson-title">Two-Pointer Array Reversal & Partitioning</div>
+                <div class="c-lesson-meta">18 Mins · 2 Synced Notes · Scheduled Tomorrow</div>
+              </div>
+              <div class="c-col-action"><span class="badge-status-locked">PENDING</span></div>
+            </div>
+
+            <div class="c-row">
+              <div class="c-col-index">04</div>
+              <div class="c-col-main">
+                <div class="c-lesson-title">Sliding Window Dynamism & Aggregate Maps</div>
+                <div class="c-lesson-meta">26 Mins · 5 Synced Notes · Scheduled Day 3</div>
+              </div>
+              <div class="c-col-action"><span class="badge-status-locked">PENDING</span></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Cell 3: The Precision Timestamped Note Tablet (Left Bottom) -->
+        <div class="bento-cell cell-notes">
+          <div class="cell-chrome">
+            <span class="cell-label">MODULE 03 // SYNCHRONIZED STUDY TABLET</span>
+            <span class="cell-badge-anchor">ANCHORED: 04:12</span>
+          </div>
+
+          <div class="tablet-sheet-content">
+            <div class="tablet-header">
+              <span class="th-topic">LESSON 02 // CONCEPT NOTE</span>
+              <span class="th-timestamp">VIDEO TIMESTAMP [04:12]</span>
+            </div>
+            
+            <h3 class="tablet-heading">Monotonic Search Space Reduction</h3>
+            
+            <p class="tablet-paragraph">
+              A binary search is valid if and only if the search domain can be evaluated against a monotonic boolean predicate <code class="inline-code">P(x)</code>. If <code class="inline-code">P(x)</code> is true for all <code class="inline-code">x &gt;= target</code>, the search space reduces by exactly 50% on every iteration.
+            </p>
+
+            <div class="code-slate">
+              <div class="slate-bar">ALGORITHM SPECIFICATION // C++20</div>
+<pre><code>int low = 0, high = n - 1;
+while (low &lt;= high) {
+    int mid = low + (high - low) / 2; // Invariant: prevents overflow
+    if (nums[mid] &gt;= target) high = mid - 1;
+    else low = mid + 1;
+}
+return low; // Lowest index satisfying predicate</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cell 4: Active Recall Diagnostic Bench (Right Bottom) -->
+        <div class="bento-cell cell-quiz">
+          <div class="cell-chrome">
+            <span class="cell-label">MODULE 04 // ACTIVE RECALL BENCH</span>
+            <span class="cell-tag-quiz">DIAGNOSTIC TEST</span>
+          </div>
+
+          <div class="quiz-bench-body" id="quiz-bench">
+            <span class="qb-question-meta">VERIFICATION PROMPT 01 OF 03</span>
+            <h4 class="qb-question-text">
+              Why must the midpoint calculation be written as <code class="code-quote">low + (high - low) / 2</code> rather than <code class="code-quote">(low + high) / 2</code>?
+            </h4>
+
+            <div class="qb-choices">
+              <button type="button" class="qb-choice-btn" data-choice="wrong">
+                <span class="qb-index">A</span>
+                <span class="qb-text">To guarantee branch prediction succeeds in the CPU loop.</span>
+              </button>
+              <button type="button" class="qb-choice-btn is-correct" data-choice="correct">
+                <span class="qb-index">B</span>
+                <span class="qb-text">To prevent 32-bit signed integer overflow when low + high &gt; 2^31 - 1.</span>
+              </button>
+              <button type="button" class="qb-choice-btn" data-choice="wrong">
+                <span class="qb-index">C</span>
+                <span class="qb-text">To ensure the compiler can vectorize the midpoint arithmetic.</span>
+              </button>
+            </div>
+
+            <div class="qb-feedback">
+              <span class="feedback-badge">VERIFIED</span>
+              <span class="feedback-msg">Correct. Standard integer addition low + high can overflow MAX_INT when array length exceeds 1 billion elements.</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Supporting Section: The Retention Matrix -->
+  <section class="matrix-section" id="comparison">
+    <div class="swiss-container">
+      
+      <div class="matrix-section-header">
+        <span class="mono-index">§ 02 // THE RETENTION MATRIX</span>
+        <h2 class="matrix-headline">The difference between streaming and mastering.</h2>
+        <p class="matrix-subhead">
+          Watching YouTube tutorials provides a deceptive feeling of productivity. CourseIt replaces passive consumption with active, measurable cognitive discipline.
+        </p>
+      </div>
+
+      <!-- Tabular Matrix Comparison -->
+      <div class="comparison-table-wrapper">
+        <table class="swiss-table">
+          <thead>
+            <tr>
+              <th class="col-dimension">LEARNING DIMENSION</th>
+              <th class="col-standard">THE YOUTUBE DEFAULT</th>
+              <th class="col-courseit">THE COURSEIT ARCHITECTURE</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="dim-name">
+                <strong>Pacing & Structure</strong>
+                <span>How content is segmented</span>
+              </td>
+              <td class="val-standard">
+                <span class="val-icon-neg">✕</span>
+                A single 14-hour monolithic video file or a 60-video playlist with zero daily milestones.
+              </td>
+              <td class="val-courseit">
+                <span class="val-icon-pos">✓</span>
+                AI decomposes footage into bite-sized 15–25 minute concept lessons calibrated to your daily study budget.
+              </td>
+            </tr>
+
+            <tr>
+              <td class="dim-name">
+                <strong>Note Synchronization</strong>
+                <span>How takeaways are recorded</span>
+              </td>
+              <td class="val-standard">
+                <span class="val-icon-neg">✕</span>
+                Scattered Notion pages or physical notebook scribbles with no connection to the video footage.
+              </td>
+              <td class="val-courseit">
+                <span class="val-icon-pos">✓</span>
+                Every note, formula, and code block is anchored to the exact millisecond. Click any note to jump the video.
+              </td>
+            </tr>
+
+            <tr>
+              <td class="dim-name">
+                <strong>Knowledge Retention</strong>
+                <span>How comprehension is verified</span>
+              </td>
+              <td class="val-standard">
+                <span class="val-icon-neg">✕</span>
+                Passive watching. 80% of concepts are forgotten within 48 hours (Ebbinghaus Forgetting Curve).
+              </td>
+              <td class="val-courseit">
+                <span class="val-icon-pos">✓</span>
+                Active recall quizzes synthesize directly from the transcript, testing invariant understanding before advancing.
+              </td>
+            </tr>
+
+            <tr>
+              <td class="dim-name">
+                <strong>Prior Knowledge</strong>
+                <span>Skipping familiar material</span>
+              </td>
+              <td class="val-standard">
+                <span class="val-icon-neg">✕</span>
+                Forced to manually scrub through hours of beginner explanations or re-watch what you already know.
+              </td>
+              <td class="val-courseit">
+                <span class="val-icon-pos">✓</span>
+                Diagnostic placement assessments evaluate your current proficiency and mark mastered lessons as complete.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </section>
+
+  <script src="../shared/lab-nav.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

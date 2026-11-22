@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hero Option 1 · Dynamic Transformation Studio — CourseIt Design Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/stage1-5.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="opt-header">
+    <div class="opt-header-inner">
+      <a href="/design-lab/stage1-5/hero-option-1/" class="opt-brand">
+        <span class="brand-crest">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+            <path d="M6 6h10"/>
+            <path d="M6 10h7"/>
+          </svg>
+        </span>
+        <span class="brand-title">CourseIt</span>
+      </a>
+
+      <nav class="opt-nav">
+        <a href="#hero" class="nav-link is-active">Transformation</a>
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#journey" class="nav-link">Learning Journey</a>
+        <a href="/community" class="nav-link">Community Library</a>
+      </nav>
+
+      <div class="opt-actions">
+        <a href="/login" class="btn-subtle">Sign In</a>
+        <a href="/new" class="btn-accent">Start Learning Free <span class="arr">→</span></a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section: Option 1 Asymmetric Transformation Studio -->
+  <main class="hero-stage-section" id="hero">
+    <div class="opt-container">
+      
+      <div class="hero-asymmetric-grid">
+        
+        <!-- Left: Editorial Value & Ingestion Launcher -->
+        <div class="hero-editorial-col">
+          <div class="editorial-context">
+            <span class="context-tag">FROM VIDEO TO MASTERY</span>
+            <span class="context-divider">·</span>
+            <span class="context-sub">AI-Powered Course Generation</span>
+          </div>
+
+          <h1 class="hero-display-headline">
+            Turn YouTube videos into courses you'll <span class="highlight-underline">actually finish</span>.
+          </h1>
+
+          <p class="hero-body-text">
+            Watching hours of video without structure makes consistent learning difficult. CourseIt transforms any public video or playlist into organized lessons, timestamped notes, active recall quizzes, and a daily study schedule that fits your life.
+          </p>
+
+          <!-- Input Bar -->
+          <form class="hero-launcher-card" id="launcher-form">
+            <div class="input-inner">
+              <span class="link-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+              </span>
+              <input 
+                type="url" 
+                class="launcher-url-input" 
+                id="hero-input"
+                placeholder="Paste any YouTube video or playlist URL..."
+                value="https://www.youtube.com/watch?v=0bHoB32fuj0"
+                required
+              >
+            </div>
+            <button type="submit" class="launcher-submit-btn">
+              <span>Build Course</span>
+              <span class="submit-arrow">→</span>
+            </button>
+          </form>
+
+          <!-- Verified Course Presets -->
+          <div class="preset-row">
+            <span class="preset-label">Or try a sample course:</span>
+            <div class="preset-chips">
+              <button type="button" class="chip-btn is-active" data-course="dsa">Striver DSA Masterclass</button>
+              <button type="button" class="chip-btn" data-course="distributed">MIT 6.824 Distributed Systems</button>
+              <button type="button" class="chip-btn" data-course="react">React 19 Deep Dive</button>
+            </div>
+          </div>
+
+          <!-- Interactive Animation Controller -->
+          <div class="animation-controller-bar">
+            <div class="controller-label">
+              <span class="pulse-indicator"></span>
+              <strong>Transformation Stage Controller:</strong>
+            </div>
+            
+            <div class="controller-stepper">
+              <button type="button" class="step-btn is-active" data-step="1">1. Raw Video</button>
+              <button type="button" class="step-btn" data-step="2">2. Chapters</button>
+              <button type="button" class="step-btn" data-step="3">3. Notes & Quiz</button>
+              <button type="button" class="step-btn" data-step="4">4. Full Course</button>
+            </div>
+
+            <div class="controller-playback">
+              <button type="button" class="btn-play-animation" id="btn-auto-play">
+                <span class="play-icon">▶</span>
+                <span class="play-text">Play Transformation</span>
+              </button>
+              <button type="button" class="btn-reset-animation" id="btn-reset">Reset</button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right: The 3D Transformation Studio Canvas -->
+        <div class="hero-canvas-col">
+          <div class="spatial-theatre-stage" id="theatre-stage" data-current-step="1">
+            
+            <!-- Stage Status Pill -->
+            <div class="stage-state-pill" id="stage-status-text">
+              <span class="pill-dot"></span>
+              <span class="pill-label">STAGE 1: THE RAW YOUTUBE VIDEO (UNSTRUCTURED)</span>
+            </div>
+
+            <!-- The Spatial Composition Layer -->
+            <div class="theatre-perspective-wrap">
+              
+              <!-- Component 1: The YouTube Source Player Card -->
+              <div class="theatre-card video-source-card" id="card-video">
+                <div class="video-card-topbar">
+                  <div class="yt-badge">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="#C03900">
+                      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                    </svg>
+                    <span>YouTube Source Stream</span>
+                  </div>
+                  <span class="video-meta-time" id="card-video-duration">26 Hours · 50 Videos</span>
+                </div>
+
+                <div class="video-poster-box">
+                  <img 
+                    src="https://i.ytimg.com/vi/0bHoB32fuj0/maxresdefault.jpg" 
+                    alt="Video lecture thumbnail" 
+                    class="video-img"
+                    id="stage-poster-img"
+                  >
+                  <div class="video-overlay-tint"></div>
+                  
+                  <div class="video-center-action">
+                    <span class="pulse-ring"></span>
+                    <button class="stage-play-button" aria-label="Play video preview">
+                      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                        <polygon points="7,4 20,12 7,20"/>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="video-bottom-strip">
+                    <span class="video-title-pill" id="card-video-title">Strivers A2Z-DSA Course | Complete Placement Prep</span>
+                    <span class="video-badge-unstructured" id="badge-unstructured">No milestones · Unstructured</span>
+                  </div>
+                </div>
+
+                <!-- Timeline Scrubber -->
+                <div class="video-timeline-bar">
+                  <div class="timeline-scrub-track">
+                    <div class="timeline-scrub-fill" style="width: 25%;"></div>
+                    <div class="timeline-scrub-knob" style="left: 25%;"></div>
+                  </div>
+                  <div class="timeline-time-row">
+                    <span id="video-current-time">04:12</span>
+                    <span class="semantic-chapter-label" id="video-chapter-label">Chapter 02: Binary Search Boundaries</span>
+                    <span id="video-total-time">18:45</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Component 2: The Cascading Chapter & Lesson Grid (Emerges in Scene 2) -->
+              <div class="theatre-card chapter-flow-card" id="card-chapters">
+                <div class="card-header-row">
+                  <div class="header-group">
+                    <span class="header-num">01</span>
+                    <h3 class="header-heading">Structured Lessons</h3>
+                  </div>
+                  <span class="header-tag-pill">4 Lessons Extracted</span>
+                </div>
+
+                <div class="lesson-items-stack">
+                  <div class="lesson-item is-completed">
+                    <div class="lesson-num-badge">✓</div>
+                    <div class="lesson-info">
+                      <span class="lesson-name">1. Asymptotic Complexity & Big-O Invariants</span>
+                      <span class="lesson-meta">14 mins · 3 notes · Quiz passed</span>
+                    </div>
+                  </div>
+
+                  <div class="lesson-item is-active">
+                    <div class="lesson-num-badge active-dot">●</div>
+                    <div class="lesson-info">
+                      <span class="lesson-name">2. Binary Search Space Reduction</span>
+                      <span class="lesson-meta">18 mins · 4 notes · In progress</span>
+                    </div>
+                    <span class="status-pill-now">STUDYING</span>
+                  </div>
+
+                  <div class="lesson-item">
+                    <div class="lesson-num-badge">3</div>
+                    <div class="lesson-info">
+                      <span class="lesson-name">3. Two-Pointer Partitioning Invariants</span>
+                      <span class="lesson-meta">22 mins · 2 notes · Scheduled tomorrow</span>
+                    </div>
+                  </div>
+
+                  <div class="lesson-item">
+                    <div class="lesson-num-badge">4</div>
+                    <div class="lesson-info">
+                      <span class="lesson-name">4. Sliding Window Aggregate Maps</span>
+                      <span class="lesson-meta">26 mins · 3 notes · Day 3</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Component 3: The Synchronized Note Slate (Emerges in Scene 3) -->
+              <div class="theatre-card note-slate-card" id="card-notes">
+                <div class="card-header-row">
+                  <div class="header-group">
+                    <span class="header-num">02</span>
+                    <h3 class="header-heading">Synchronized Notes</h3>
+                  </div>
+                  <span class="note-time-badge">Anchored to 04:12</span>
+                </div>
+
+                <div class="note-content-body">
+                  <h4 class="note-concept-title">Search Space Invariant</h4>
+                  <p class="note-explanation">
+                    At every step of binary search, the midpoint divides the remaining array into two halves. By checking the monotonic invariant, we discard 50% of elements in O(1) time.
+                  </p>
+                  
+                  <div class="note-code-box">
+                    <div class="code-box-header">ALGORITHM LOGIC · C++20</div>
+                    <pre><code>int mid = low + (high - low) / 2; // Prevents overflow
+if (nums[mid] >= target) high = mid - 1;
+else low = mid + 1;</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Component 4: Active Recall Interactive Quiz (Emerges in Scene 3) -->
+              <div class="theatre-card quiz-diagnostic-card" id="card-quiz">
+                <div class="card-header-row">
+                  <div class="header-group">
+                    <span class="header-num">03</span>
+                    <h3 class="header-heading">Active Recall Check</h3>
+                  </div>
+                  <span class="quiz-status-pill">Question 1 of 3</span>
+                </div>
+
+                <div class="quiz-content-body">
+                  <p class="quiz-question-prompt">
+                    Why does binary search achieve O(log N) operations on 1,000,000 items?
+                  </p>
+
+                  <div class="interactive-choices-list">
+                    <button type="button" class="choice-row-btn" data-choice="wrong">
+                      <span class="choice-key">A</span>
+                      <span class="choice-txt">It distributes checks across CPU threads.</span>
+                    </button>
+                    <button type="button" class="choice-row-btn is-correct" data-choice="correct">
+                      <span class="choice-key">B</span>
+                      <span class="choice-txt">It halves remaining items each step (~20 checks total).</span>
+                    </button>
+                    <button type="button" class="choice-row-btn" data-choice="wrong">
+                      <span class="choice-key">C</span>
+                      <span class="choice-txt">It caches array values in hardware registers.</span>
+                    </button>
+                  </div>
+
+                  <div class="quiz-feedback-box" id="quiz-feedback">
+                    <span class="feedback-icon">✓</span>
+                    <span>Correct. 2^20 is over 1,000,000, so at most 20 iterations are required.</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Component 5: The Daily Study Schedule Track (Emerges in Scene 4) -->
+              <div class="theatre-card schedule-track-card" id="card-schedule">
+                <div class="card-header-row">
+                  <div class="header-group">
+                    <span class="header-num">04</span>
+                    <h3 class="header-heading">Adaptive Study Schedule</h3>
+                  </div>
+                  <span class="schedule-budget-pill">45 min / day · 14-day completion</span>
+                </div>
+
+                <div class="schedule-days-grid">
+                  <div class="day-cell is-done">
+                    <span class="day-title">Day 1</span>
+                    <div class="day-bar"><div class="fill" style="width: 100%;"></div></div>
+                    <span class="day-stat">32m · Passed</span>
+                  </div>
+                  <div class="day-cell is-current">
+                    <span class="day-title">Day 2 (Today)</span>
+                    <div class="day-bar"><div class="fill" style="width: 45%;"></div></div>
+                    <span class="day-stat">40m · Active</span>
+                  </div>
+                  <div class="day-cell">
+                    <span class="day-title">Day 3</span>
+                    <div class="day-bar"><div class="fill" style="width: 0%;"></div></div>
+                    <span class="day-stat">45m · Scheduled</span>
+                  </div>
+                  <div class="day-cell">
+                    <span class="day-title">Day 4</span>
+                    <div class="day-bar"><div class="fill" style="width: 0%;"></div></div>
+                    <span class="day-stat">38m · Scheduled</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Signature Product Storytelling Section: The Connected Learning Journey -->
+  <section class="journey-story-section" id="journey">
+    <div class="opt-container">
+      
+      <div class="section-lead-header">
+        <span class="section-kicker">THE COMPLETE TRANSFORMATION JOURNEY</span>
+        <h2 class="section-display-title">
+          How CourseIt turns hours of video<br>into knowledge you remember.
+        </h2>
+        <p class="section-lead-text">
+          Most online courses are abandoned because passive watching feels like studying, but leaves no structure or accountability. CourseIt replaces passive playback with four deliberate learning steps.
+        </p>
+      </div>
+
+      <!-- The Connected Journey Interactive Pinned Stage -->
+      <div class="journey-interactive-stage">
+        
+        <!-- Journey Navigation Tabs -->
+        <div class="journey-tabs-bar">
+          <button type="button" class="journey-tab is-active" data-stage="1">
+            <span class="tab-index">01</span>
+            <span class="tab-label">1. Video Ingestion</span>
+          </button>
+          <button type="button" class="journey-tab" data-stage="2">
+            <span class="tab-index">02</span>
+            <span class="tab-label">2. Semantic Lessons</span>
+          </button>
+          <button type="button" class="journey-tab" data-stage="3">
+            <span class="tab-index">03</span>
+            <span class="tab-label">3. Timestamped Notes</span>
+          </button>
+          <button type="button" class="journey-tab" data-stage="4">
+            <span class="tab-index">04</span>
+            <span class="tab-label">4. Active Recall & Pacing</span>
+          </button>
+        </div>
+
+        <!-- Dynamic Stage Display Pane -->
+        <div class="journey-display-frame" id="journey-frame">
+          
+          <div class="journey-pane-grid">
+            
+            <div class="journey-text-col">
+              <span class="journey-step-tag" id="journey-tag">STEP 1 OF 4</span>
+              <h3 class="journey-step-title" id="journey-title">Parse Captions & Speech Structure</h3>
+              <p class="journey-step-desc" id="journey-desc">
+                Paste any YouTube video or multi-hour playlist. CourseIt retrieves high-fidelity transcripts, identifies natural concept boundaries, and separates long lectures into logical, focused modules.
+              </p>
+              <div class="journey-takeaways-list" id="journey-takeaways">
+                <div class="takeaway-item">✓ Identifies topic shifts and formula demonstrations</div>
+                <div class="takeaway-item">✓ Preserves original YouTube video playback & timestamps</div>
+                <div class="takeaway-item">✓ Works with single lectures or 100+ video playlists</div>
+              </div>
+            </div>
+
+            <div class="journey-preview-col">
+              <div class="journey-interactive-mockup" id="journey-mockup">
+                
+                <!-- Mockup Content will update based on active tab -->
+                <div class="mockup-header-bar">
+                  <span class="mockup-dot"></span><span class="mockup-dot"></span><span class="mockup-dot"></span>
+                  <span class="mockup-url-label" id="mockup-url">courseit.xyz/courses/strivers-a2z-dsa</span>
+                </div>
+
+                <div class="mockup-dynamic-content" id="mockup-body">
+                  <!-- Default View for Step 1 -->
+                  <div class="stage-step-view" id="step-view-1">
+                    <div class="mini-video-player">
+                      <img src="https://i.ytimg.com/vi/0bHoB32fuj0/maxresdefault.jpg" alt="Video preview" class="mini-poster">
+                      <div class="mini-play-icon">▶</div>
+                      <div class="mini-caption-bubble">
+                        "Let's look at binary search boundary conditions..."
+                      </div>
+                    </div>
+                    <div class="mini-stats-grid">
+                      <div class="stat-card"><strong>26h 40m</strong><span>Duration</span></div>
+                      <div class="stat-card"><strong>50 Videos</strong><span>Source Content</span></div>
+                      <div class="stat-card"><strong>100% Free</strong><span>Open Access</span></div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Reusable Navigation Bar for Design Lab -->
+  <script src="../../shared/lab-nav.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

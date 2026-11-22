@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Direction B · Interactive Learning Universe — CourseIt Design Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/design-tokens.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="universe-theme">
+
+  <!-- Universe Header -->
+  <header class="universe-header">
+    <div class="universe-header-inner">
+      <a href="/design-lab/direction-b/" class="universe-brand">
+        <span class="brand-constellation-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" fill="#C03900"/>
+            <circle cx="5" cy="7" r="2"/>
+            <circle cx="19" cy="8" r="2"/>
+            <circle cx="16" cy="19" r="2"/>
+            <circle cx="7" cy="17" r="2"/>
+            <line x1="5" y1="7" x2="12" y2="12" stroke-dasharray="2 2"/>
+            <line x1="19" y1="8" x2="12" y2="12"/>
+            <line x1="16" y1="19" x2="12" y2="12"/>
+            <line x1="7" y1="17" x2="12" y2="12" stroke-dasharray="2 2"/>
+          </svg>
+        </span>
+        <span class="brand-title">CourseIt</span>
+        <span class="brand-engine-tag">KNOWLEDGE ATLAS</span>
+      </a>
+
+      <nav class="universe-nav">
+        <a href="#atlas" class="nav-node is-active">Atlas View</a>
+        <a href="#sequencer" class="nav-node">Daily Pathway</a>
+        <a href="#mastery" class="nav-node">Cognitive Graph</a>
+        <a href="/community" class="nav-node">Shared Graphs</a>
+      </nav>
+
+      <div class="universe-controls">
+        <div class="graph-telemetry">
+          <span class="telemetry-coord">LAT: 37.4° · LONG: -122.1°</span>
+          <span class="telemetry-nodes">64 Nodes Active</span>
+        </div>
+        <a href="/new" class="universe-cta-btn">Plot Knowledge Map <span class="cta-arrow">→</span></a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero: The Spatial Knowledge Atlas -->
+  <main class="universe-hero" id="atlas">
+    <div class="universe-grid-background"></div>
+    <div class="universe-container">
+      
+      <!-- Split Hero Layout -->
+      <div class="atlas-split-hero">
+        
+        <!-- Left: Telemetry & Ingestion Command -->
+        <div class="atlas-command-column">
+          <div class="atlas-badge">
+            <span class="badge-dot"></span>
+            <span>TOPOLOGICAL VIDEO SYNTHESIS</span>
+          </div>
+
+          <h1 class="atlas-headline">
+            Turn 40 hours of scattered video into an <span class="text-glow">interconnected mastery map</span>.
+          </h1>
+
+          <p class="atlas-lead">
+            Traditional video players treat learning as a flat, endless horizontal timeline. CourseIt decomposes video lectures into an interconnected dependency graph with prerequisite trails, timestamped milestones, and diagnostic recall checkpoints.
+          </p>
+
+          <!-- Integrated Ingestion Terminal -->
+          <div class="atlas-terminal">
+            <div class="terminal-bar">
+              <span class="terminal-prompt">$ courseit map --url</span>
+              <span class="terminal-status">READY</span>
+            </div>
+            <form class="terminal-input-wrap" id="atlas-launcher">
+              <input 
+                type="url" 
+                class="terminal-input" 
+                id="atlas-url-input"
+                placeholder="Enter YouTube playlist or course link..." 
+                value="https://www.youtube.com/playlist?list=PLu0W_9lII9agwh1XjRt242xIpHhPT2llg"
+                required
+              >
+              <button type="submit" class="terminal-submit">
+                <span>Compile Graph</span>
+                <span class="key-shortcut">↵</span>
+              </button>
+            </form>
+
+            <div class="terminal-telemetry-bar">
+              <div class="telemetry-item">
+                <span class="tel-label">Topological Depth:</span>
+                <span class="tel-val">4 Levels</span>
+              </div>
+              <div class="telemetry-item">
+                <span class="tel-label">Concept Clusters:</span>
+                <span class="tel-val">12 Milestones</span>
+              </div>
+              <div class="telemetry-item">
+                <span class="tel-label">Estimated Mastery:</span>
+                <span class="tel-val">14 Days</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Graph Selectors -->
+          <div class="atlas-quick-graphs">
+            <span class="qg-label">Explore Pre-compiled Atlases:</span>
+            <div class="qg-buttons">
+              <button type="button" class="qg-btn is-active" data-graph="dsa">DSA Invariant Network</button>
+              <button type="button" class="qg-btn" data-graph="ml">Deep Learning & Transformer Math</button>
+              <button type="button" class="qg-btn" data-graph="systems">Distributed Consensus & Raft</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Spatial Knowledge Graph -->
+        <div class="atlas-stage-column">
+          <div class="spatial-graph-card" id="spatial-canvas-card">
+            
+            <div class="graph-card-header">
+              <div class="graph-title-group">
+                <span class="gt-name" id="graph-display-name">Data Structures & Algorithm Invariants</span>
+                <span class="gt-source">Source: Strivers A2Z (70 Lessons)</span>
+              </div>
+              <div class="graph-zoom-actions">
+                <span class="zoom-pill">Scale: 100%</span>
+                <button type="button" class="btn-graph-action" id="btn-recenter" title="Recenter Graph">⌖ Recenter</button>
+              </div>
+            </div>
+
+            <!-- The Visual Interactive Knowledge Map -->
+            <div class="constellation-viewport" id="constellation-viewport">
+              
+              <svg class="constellation-svg" id="constellation-svg" viewBox="0 0 760 520">
+                <defs>
+                  <!-- Glow Filters -->
+                  <filter id="glow-terracotta" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="6" result="blur"/>
+                    <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+                  </filter>
+                  <linearGradient id="edge-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#C03900" stop-opacity="0.8"/>
+                    <stop offset="100%" stop-color="#E06A3B" stop-opacity="0.2"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Connecting Edges -->
+                <g class="graph-edges" stroke="rgba(255, 255, 255, 0.12)" stroke-width="2">
+                  <!-- Node 1 -> Node 2 & 3 -->
+                  <line x1="120" y1="260" x2="260" y2="150" stroke="url(#edge-gradient)" stroke-width="2.5"/>
+                  <line x1="120" y1="260" x2="260" y2="370" stroke="rgba(255, 255, 255, 0.15)"/>
+                  <!-- Node 2 -> Node 4 -->
+                  <line x1="260" y1="150" x2="430" y2="150" stroke="url(#edge-gradient)" stroke-width="2.5"/>
+                  <!-- Node 3 -> Node 5 -->
+                  <line x1="260" y1="370" x2="430" y2="370" stroke="rgba(255, 255, 255, 0.15)"/>
+                  <!-- Node 4 & 5 -> Node 6 (Mastery Focus) -->
+                  <line x1="430" y1="150" x2="600" y2="260" stroke="url(#edge-gradient)" stroke-width="3"/>
+                  <line x1="430" y1="370" x2="600" y2="260" stroke="rgba(255, 255, 255, 0.15)"/>
+                </g>
+
+                <!-- Energy Pulses travelling along edges -->
+                <circle cx="345" cy="150" r="3" fill="#FF7A45" class="energy-pulse-dot"></circle>
+                <circle cx="515" cy="205" r="3.5" fill="#FF7A45" class="energy-pulse-dot delay-1"></circle>
+
+                <!-- Nodes -->
+                <!-- Node 1: Foundations -->
+                <g class="graph-node is-completed" transform="translate(120, 260)" data-node="1">
+                  <circle r="24" class="node-bg"/>
+                  <circle r="12" class="node-core"/>
+                  <text y="42" text-anchor="middle" class="node-label">01. Foundations</text>
+                  <text y="56" text-anchor="middle" class="node-sub">14m · Passed</text>
+                </g>
+
+                <!-- Node 2: Linear Pointers -->
+                <g class="graph-node is-completed" transform="translate(260, 150)" data-node="2">
+                  <circle r="24" class="node-bg"/>
+                  <circle r="12" class="node-core"/>
+                  <text y="42" text-anchor="middle" class="node-label">02. Two Pointers</text>
+                  <text y="56" text-anchor="middle" class="node-sub">22m · Passed</text>
+                </g>
+
+                <!-- Node 3: Recursion Tree -->
+                <g class="graph-node is-completed" transform="translate(260, 370)" data-node="3">
+                  <circle r="24" class="node-bg"/>
+                  <circle r="12" class="node-core"/>
+                  <text y="42" text-anchor="middle" class="node-label">03. Recursion Trees</text>
+                  <text y="56" text-anchor="middle" class="node-sub">18m · Passed</text>
+                </g>
+
+                <!-- Node 4: Binary Search Invariants (Active Selection) -->
+                <g class="graph-node is-active" transform="translate(430, 150)" data-node="4">
+                  <circle r="32" class="node-halo" filter="url(#glow-terracotta)"/>
+                  <circle r="26" class="node-bg active-bg"/>
+                  <circle r="14" class="node-core active-core"/>
+                  <text y="48" text-anchor="middle" class="node-label active-text">04. Binary Search Invariants</text>
+                  <text y="64" text-anchor="middle" class="node-sub active-sub">CURRENT FOCUS · 26m</text>
+                </g>
+
+                <!-- Node 5: Sliding Windows -->
+                <g class="graph-node" transform="translate(430, 370)" data-node="5">
+                  <circle r="24" class="node-bg"/>
+                  <circle r="10" class="node-core"/>
+                  <text y="42" text-anchor="middle" class="node-label">05. Sliding Windows</text>
+                  <text y="56" text-anchor="middle" class="node-sub">28m · Up Next</text>
+                </g>
+
+                <!-- Node 6: Dynamic Programming Matrix -->
+                <g class="graph-node is-capstone" transform="translate(600, 260)" data-node="6">
+                  <circle r="36" class="node-halo-gold"/>
+                  <circle r="28" class="node-bg"/>
+                  <circle r="16" class="node-core gold-core"/>
+                  <text y="52" text-anchor="middle" class="node-label">06. DP State Graphs</text>
+                  <text y="68" text-anchor="middle" class="node-sub">Capstone · 45m</text>
+                </g>
+              </svg>
+
+              <!-- Node Detail Inspector Overlay (Slides up on Node Click) -->
+              <div class="node-inspector-drawer" id="node-inspector">
+                <div class="inspector-header">
+                  <div class="inspector-tag-group">
+                    <span class="inspector-pill">MILESTONE 04</span>
+                    <span class="inspector-badge-ts">TIMESTAMP: 08:42</span>
+                  </div>
+                  <button type="button" class="inspector-close-btn" id="inspector-close">✕</button>
+                </div>
+                <div class="inspector-body">
+                  <h3 class="inspector-title" id="insp-title">Binary Search Boundary Invariants</h3>
+                  <p class="inspector-summary" id="insp-desc">
+                    Revisiting the monotonic array space. Proving low &lt;= high invariants and eliminating boundary off-by-one errors across rotated pivot arrays.
+                  </p>
+                  <div class="inspector-checkpoint">
+                    <div class="cp-label">ACTIVE RECALL CHECKPOINT:</div>
+                    <div class="cp-question">When can binary search be applied to an unsorted array?</div>
+                    <div class="cp-answer">When a monotonic predicate P(x) exists such that P(x) is false for x &lt; pivot and true for x &gt;= pivot.</div>
+                  </div>
+                </div>
+                <div class="inspector-footer">
+                  <a href="/login?callbackUrl=/courses/strivers-a2z-dsa-course" class="inspector-jump-btn">Launch Workspace at 08:42 →</a>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Supporting Section: The Adaptive Pathway Sequencer -->
+  <section class="sequencer-section" id="sequencer">
+    <div class="universe-container">
+      
+      <div class="sequencer-head">
+        <span class="universe-kicker">AUTOMATIC TOPOLOGICAL COLLAPSE</span>
+        <h2 class="universe-title">From multi-dimensional graph to your morning 30 minutes.</h2>
+        <p class="universe-desc">
+          A knowledge map tells you how ideas connect. The sequencer schedules them into reality. CourseIt calculates cognitive dependency weights so you never study a concept without its foundations already mastered.
+        </p>
+      </div>
+
+      <!-- Linear Trajectory Interactive Timeline -->
+      <div class="trajectory-card">
+        <div class="trajectory-header">
+          <div class="th-col">
+            <span class="th-label">ACTIVE LEARNING TRAJECTORY</span>
+            <strong class="th-course">Striver DSA Masterclass · 14-Day Trajectory</strong>
+          </div>
+          <div class="th-metrics">
+            <span class="tm-pill">Pace: 40m/Day</span>
+            <span class="tm-pill highlight">Status: Day 3 Active</span>
+          </div>
+        </div>
+
+        <div class="trajectory-track">
+          
+          <div class="trajectory-milestone is-passed">
+            <div class="tm-day">DAY 1</div>
+            <div class="tm-node-marker">✓</div>
+            <div class="tm-content">
+              <strong>Foundations & Arrays</strong>
+              <span>32m · 2 Lessons · Passed</span>
+            </div>
+          </div>
+
+          <div class="trajectory-milestone is-passed">
+            <div class="tm-day">DAY 2</div>
+            <div class="tm-node-marker">✓</div>
+            <div class="tm-content">
+              <strong>Two-Pointer Invariants</strong>
+              <span>42m · 2 Lessons · Passed</span>
+            </div>
+          </div>
+
+          <div class="trajectory-milestone is-current">
+            <div class="tm-day">DAY 3 (TODAY)</div>
+            <div class="tm-node-marker pulse">●</div>
+            <div class="tm-content">
+              <strong>Binary Search Boundaries</strong>
+              <span>38m · 2 Lessons · Active Recall Pending</span>
+            </div>
+          </div>
+
+          <div class="trajectory-milestone is-future">
+            <div class="tm-day">DAY 4</div>
+            <div class="tm-node-marker">○</div>
+            <div class="tm-content">
+              <strong>Sliding Window Patterns</strong>
+              <span>45m · 3 Lessons Scheduled</span>
+            </div>
+          </div>
+
+          <div class="trajectory-milestone is-future">
+            <div class="tm-day">DAY 5</div>
+            <div class="tm-node-marker">○</div>
+            <div class="tm-content">
+              <strong>Binary Trees & Recursion Limits</strong>
+              <span>40m · 2 Lessons Scheduled</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <script src="../shared/lab-nav.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

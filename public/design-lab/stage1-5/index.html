@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stage 1.5 · Design Elevation Hub — CourseIt Reimagination</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/stage1-5.css">
+  <style>
+    body {
+      background-color: var(--s15-warm-paper);
+      color: var(--s15-deep-ink);
+      font-family: var(--s15-font-body);
+      margin: 0;
+      padding: 0;
+      line-height: 1.6;
+    }
+
+    .hub-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 3rem 2rem 6rem;
+    }
+
+    .hub-header-banner {
+      background: #FFFFFF;
+      border: 1px solid var(--s15-border-light);
+      border-radius: var(--s15-radius-xl);
+      padding: 3.5rem 3rem;
+      margin-bottom: 3.5rem;
+      box-shadow: var(--s15-shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hub-header-banner::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: linear-gradient(90deg, var(--s15-terracotta), var(--s15-terracotta-light), #F59E0B);
+    }
+
+    .hub-kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .hub-pill {
+      background: rgba(192, 57, 0, 0.08);
+      color: var(--s15-terracotta);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid rgba(192, 57, 0, 0.18);
+    }
+
+    .hub-meta-info {
+      font-family: var(--s15-font-mono);
+      font-size: 0.8rem;
+      color: var(--s15-text-muted);
+    }
+
+    .hub-main-title {
+      font-size: clamp(2.2rem, 4vw, 3.4rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+      margin: 0 0 1.25rem;
+      color: var(--s15-deep-ink);
+    }
+
+    .hub-main-title .accent {
+      color: var(--s15-terracotta);
+    }
+
+    .hub-lead-copy {
+      font-size: 1.2rem;
+      color: var(--s15-text-body);
+      max-width: 860px;
+      margin: 0 0 2rem;
+      line-height: 1.65;
+    }
+
+    .hub-lead-copy strong {
+      color: var(--s15-deep-ink);
+    }
+
+    .hub-metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.25rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--s15-border-light);
+    }
+
+    .metric-card {
+      background: var(--s15-warm-canvas);
+      padding: 1.25rem 1.5rem;
+      border-radius: var(--s15-radius-md);
+      border: 1px solid var(--s15-border-light);
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--s15-text-muted);
+      margin-bottom: 0.4rem;
+      font-weight: 600;
+    }
+
+    .metric-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--s15-deep-ink);
+      letter-spacing: -0.02em;
+    }
+
+    /* Option Cards Grid */
+    .section-headline-group {
+      margin-bottom: 2rem;
+    }
+
+    .section-kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--s15-terracotta);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--s15-deep-ink);
+      margin: 0 0 0.5rem;
+    }
+
+    .section-desc {
+      color: var(--s15-text-body);
+      font-size: 1.05rem;
+      max-width: 750px;
+      margin: 0;
+    }
+
+    .options-hero-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2.5rem;
+      margin-bottom: 4rem;
+    }
+
+    .option-card {
+      background: #FFFFFF;
+      border: 1px solid var(--s15-border-light);
+      border-radius: var(--s15-radius-xl);
+      overflow: hidden;
+      box-shadow: var(--s15-shadow-md);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .option-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--s15-shadow-lg);
+    }
+
+    .card-preview-window {
+      background: #181816;
+      height: 280px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--s15-border-light);
+    }
+
+    .card-preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      transition: transform 0.3s ease;
+    }
+
+    .option-card:hover .card-preview-img {
+      transform: scale(1.03);
+    }
+
+    .card-content-body {
+      padding: 2.25rem 2rem;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .opt-tag-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .opt-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .opt-badge.badge-1 {
+      background: rgba(192, 57, 0, 0.1);
+      color: var(--s15-terracotta);
+    }
+
+    .opt-badge.badge-2 {
+      background: rgba(37, 99, 235, 0.1);
+      color: #2563EB;
+    }
+
+    .opt-tech-chip {
+      font-family: var(--s15-font-mono);
+      font-size: 0.72rem;
+      color: var(--s15-text-muted);
+    }
+
+    .opt-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin: 0 0 0.85rem;
+      color: var(--s15-deep-ink);
+    }
+
+    .opt-summary {
+      color: var(--s15-text-body);
+      font-size: 0.98rem;
+      line-height: 1.6;
+      margin: 0 0 1.5rem;
+    }
+
+    .opt-features-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .opt-features-list li {
+      font-size: 0.9rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      color: var(--s15-text-body);
+    }
+
+    .opt-features-list li span.bullet {
+      color: var(--s15-terracotta);
+      font-weight: 700;
+    }
+
+    .opt-actions-row {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--s15-border-light);
+    }
+
+    .btn-view-option {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: var(--s15-terracotta);
+      color: #FFFFFF;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 0.85rem 1.25rem;
+      border-radius: var(--s15-radius-md);
+      text-decoration: none;
+      transition: background 0.2s ease;
+    }
+
+    .btn-view-option:hover {
+      background: var(--s15-terracotta-dark);
+    }
+
+    .btn-tab-open {
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--s15-border-light);
+      border-radius: var(--s15-radius-md);
+      color: var(--s15-deep-ink);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      background: var(--s15-warm-canvas);
+    }
+
+    .btn-tab-open:hover {
+      background: #FFFFFF;
+    }
+
+    /* Comparison Table */
+    .comparison-section {
+      background: #FFFFFF;
+      border: 1px solid var(--s15-border-light);
+      border-radius: var(--s15-radius-xl);
+      padding: 3rem;
+      margin-bottom: 4rem;
+      box-shadow: var(--s15-shadow-sm);
+    }
+
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 2rem;
+      font-size: 0.95rem;
+    }
+
+    .comparison-table th {
+      text-align: left;
+      padding: 1.15rem 1.25rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--s15-text-muted);
+      border-bottom: 2px solid var(--s15-border-light);
+      background: var(--s15-warm-canvas);
+    }
+
+    .comparison-table td {
+      padding: 1.25rem;
+      border-bottom: 1px solid var(--s15-border-light);
+      vertical-align: top;
+      color: var(--s15-text-body);
+    }
+
+    .comparison-table tr:hover td {
+      background: rgba(254, 250, 248, 0.6);
+    }
+
+    .comparison-table td strong {
+      color: var(--s15-deep-ink);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Design System Review */
+    .system-review-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .system-card {
+      background: var(--s15-warm-canvas);
+      border: 1px solid var(--s15-border-light);
+      border-radius: var(--s15-radius-lg);
+      padding: 1.75rem;
+    }
+
+    .system-card h4 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0 0 0.75rem;
+      color: var(--s15-deep-ink);
+    }
+
+    .system-card p {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--s15-text-body);
+      margin: 0;
+    }
+
+    @media (max-width: 1024px) {
+      .options-hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .system-review-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hub-container">
+    
+    <!-- Top Header Banner -->
+    <header class="hub-header-banner">
+      <div class="hub-kicker-row">
+        <span class="hub-pill">STAGE 1.5 ELEVATION</span>
+        <span class="hub-meta-info">DELIBERATE CREATIVE RESET · ZERO GENERIC TEMPLATES</span>
+      </div>
+
+      <h1 class="hub-main-title">
+        The Video-to-Course <span class="accent">Transformation Experience</span>.
+      </h1>
+
+      <p class="hub-lead-copy">
+        Stage 1.5 completely breaks out of generic SaaS tropes (centered headline + static screenshot collage). Built on the core product truth: <strong>CourseIt turns an overwhelming world of YouTube learning content into a personal, structured learning experience that learners actually finish.</strong>
+      </p>
+
+      <div class="hub-metrics-bar">
+        <div class="metric-card">
+          <div class="metric-label">Hero Architecture Options</div>
+          <div class="metric-val">2 Unique Compositions</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Transformation Scenes</div>
+          <div class="metric-val">4 Coordinated States</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Interactive Demonstrations</div>
+          <div class="metric-val">Sequencer, Quizzes & Presets</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Brand Palette Compliance</div>
+          <div class="metric-val">100% Warm Light + Terracotta</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Two Hero Options -->
+    <div class="section-headline-group">
+      <span class="section-kicker">ARCHITECTURAL DIRECTIONS</span>
+      <h2 class="section-title">Explore the Two Signature Hero Prototypes</h2>
+      <p class="section-desc">
+        Both prototypes are fully interactive with live transformation animations, interactive quiz validation, verified YouTube course presets, and supporting educational story sections.
+      </p>
+    </div>
+
+    <div class="options-hero-grid">
+      
+      <!-- Option 1 Card -->
+      <div class="option-card">
+        <div class="card-preview-window">
+          <img src="hero-1-thumb.png" alt="Hero Option 1 Preview" class="card-preview-img">
+        </div>
+        <div class="card-content-body">
+          <div class="opt-tag-row">
+            <span class="opt-badge badge-1">OPTION 1 · ASYMMETRIC</span>
+            <span class="opt-tech-chip">5:7 PERSPECTIVE STAGE</span>
+          </div>
+          <h3 class="opt-title">The Dynamic Transformation Studio</h3>
+          <p class="opt-summary">
+            A high-craft editorial composition on the left paired with a 3D perspective transformation stage on the right. Rather than a flat screenshot, the transformation physically unpacks from the raw video into chapters, timestamped notes, and an active recall quiz.
+          </p>
+          <ul class="opt-features-list">
+            <li><span class="bullet">✦</span> <strong>Spatial 3D Perspective Stage:</strong> CSS 3D matrix transforms video into decomposed learning cards.</li>
+            <li><span class="bullet">✦</span> <strong>Interactive 4-Scene Sequencer:</strong> Raw Video → Concept Extraction → Active Quizzing → Daily Pacing.</li>
+            <li><span class="bullet">✦</span> <strong>The Connected Learning Journey:</strong> Deep supporting section with syllabus breakdown and mastery checklist.</li>
+          </ul>
+          <div class="opt-actions-row">
+            <a href="/design-lab/stage1-5/hero-option-1/" class="btn-view-option">
+              <span>Open Option 1 Studio</span>
+              <span>→</span>
+            </a>
+            <a href="/design-lab/stage1-5/hero-option-1/" target="_blank" class="btn-tab-open">New Tab ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Option 2 Card -->
+      <div class="option-card">
+        <div class="card-preview-window">
+          <img src="hero-2-thumb.png" alt="Hero Option 2 Preview" class="card-preview-img">
+        </div>
+        <div class="card-content-body">
+          <div class="opt-tag-row">
+            <span class="opt-badge badge-2">OPTION 2 · WIDESCREEN</span>
+            <span class="opt-tech-chip">16:9 KINETIC THEATRE</span>
+          </div>
+          <h3 class="opt-title">The Widescreen Transformation Theatre</h3>
+          <p class="opt-summary">
+            An expansive, cinema-scale transformation canvas featuring a prominent horizontal 4-step narrative track. Designed for maximum visual impact and immediate cognitive clarity, showing the exact evolution from video to course in a unified frame.
+          </p>
+          <ul class="opt-features-list">
+            <li><span class="bullet">✦</span> <strong>Expansive 16:9 Stage Shell:</strong> Focuses the learner's attention on the product transformation.</li>
+            <li><span class="bullet">✦</span> <strong>Horizontal Narrative Stepper:</strong> Clear 01-04 track controls with automated play, pause, and reset.</li>
+            <li><span class="bullet">✦</span> <strong>The Retention Triad:</strong> Supporting section highlighting timestamped notes, retrieval practice, and daily pacing.</li>
+          </ul>
+          <div class="opt-actions-row">
+            <a href="/design-lab/stage1-5/hero-option-2/" class="btn-view-option">
+              <span>Open Option 2 Theatre</span>
+              <span>→</span>
+            </a>
+            <a href="/design-lab/stage1-5/hero-option-2/" target="_blank" class="btn-tab-open">New Tab ↗</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Forensic Comparison Matrix -->
+    <section class="comparison-section">
+      <span class="section-kicker">EVALUATION MATRIX</span>
+      <h2 class="section-title">Architectural & Interactive Comparison</h2>
+      <p class="section-desc">
+        A detailed breakdown of how each direction approaches layout, typography, interaction depth, and educational storytelling.
+      </p>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th style="width: 22%;">Dimension</th>
+            <th style="width: 39%;">Option 1 · Dynamic Transformation Studio</th>
+            <th style="width: 39%;">Option 2 · Widescreen Transformation Theatre</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Spatial Composition</strong></td>
+            <td>
+              <strong>Asymmetric 5:7 Split Viewport</strong>
+              High-tension visual rhythm where typography on the left anchors the 3D depth unfolding on the right. Reduces vertical height while maximizing visible information.
+            </td>
+            <td>
+              <strong>Widescreen 16:9 Canvas Stage</strong>
+              Monumental, theatrical staging. Clear horizontal hierarchy where the command bar leads directly into the canvas below.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Transformation Metaphor</strong></td>
+            <td>
+              <strong>Spatial Decomposition</strong>
+              The raw video tilts into perspective, and layers (chapters, notes, quiz) peel out in coordinate space to show the platform's multi-layered intelligence.
+            </td>
+            <td>
+              <strong>Kinetic Canvas Evolution</strong>
+              The canvas dynamically transitions between full-bleed video and a 4-pane structured course workspace with smooth spring transitions.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Course Presets & Realism</strong></td>
+            <td>
+              <strong>Striver DSA, MIT 6.824, React 19</strong>
+              Clicking chips instantly updates video title, duration, real YouTube thumbnail poster, current timestamp, and extracted chapter title.
+            </td>
+            <td>
+              <strong>Deep Course Synchronization</strong>
+              Presets switch not only thumbnail and title, but also dynamically update the actual note text, code snippet, and custom quiz question and options.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Supporting Section</strong></td>
+            <td>
+              <strong>The Connected Learning Journey</strong>
+              Interactive 3-tab explorer (Syllabus Architecture, Precision Retention, Adaptive Pacing) showing how real learners progress through a 50-video playlist.
+            </td>
+            <td>
+              <strong>The Retention Triad</strong>
+              3 clear educational pillars explaining the cognitive science of why CourseIt prevents dropouts (timestamped notes, retrieval practice, pacing).
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Responsive Adaptation</strong></td>
+            <td>
+              <strong>Graceful Dimensional Stacking</strong>
+              On tablet and mobile, 3D perspective scales back to clean vertical card stacks with horizontal swipeable steppers.
+            </td>
+            <td>
+              <strong>Full-Width Adaptive Canvas</strong>
+              Widescreen aspect scales smoothly; steppers compress into number pills; quiz buttons remain touch-friendly (48px+ touch targets).
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Design System Alignment -->
+    <div class="section-headline-group">
+      <span class="section-kicker">BRAND & DESIGN INTEGRITY</span>
+      <h2 class="section-title">Strict Adherence to CourseIt Guidelines</h2>
+      <p class="section-desc">
+        Both prototypes strictly enforce the brand constraints and reject all generic AI SaaS conventions.
+      </p>
+    </div>
+
+    <div class="system-review-grid">
+      <div class="system-card">
+        <h4>Warm, Editorial Light Palette</h4>
+        <p>
+          90% of surfaces are warm off-white (<code>#FEFAF8</code> and <code>#F8F5EE</code>) paired with deep charcoal ink (<code>#11110E</code>). Terracotta (<code>#C03900</code>) is used exclusively as an intentional focal accent. Dark surfaces are reserved strictly for video players where visual contrast is required.
+        </p>
+      </div>
+
+      <div class="system-card">
+        <h4>Human, Educational Copywriting</h4>
+        <p>
+          Eliminated all fake technical jargon (no <em>"Topological Ingestion Telemetry"</em> or <em>"Architectural Paradigm Shift"</em>). Copy is grounded in real learner pain points: unstructured video fatigue, forgetting concepts without practice, and course abandonment.
+        </p>
+      </div>
+
+      <div class="system-card">
+        <h4>Interactive Craftsmanship</h4>
+        <p>
+          Zero passive mockups. Every button, chip, quiz choice, and stepper button is responsive to clicks. Users can test both options with real course data and verify the tactile feel before any production code is committed.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="../../shared/lab-nav.js"></script>
+</body>
+</html>

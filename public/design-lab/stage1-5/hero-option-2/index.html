@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hero Option 2 · Widescreen Transformation Theatre — CourseIt Design Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/stage1-5.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theatre-widescreen-theme">
+
+  <!-- Top Navigation -->
+  <header class="wide-header">
+    <div class="wide-header-inner">
+      <a href="/design-lab/stage1-5/hero-option-2/" class="wide-brand">
+        <span class="wide-crest">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+            <path d="M6 6h10"/>
+            <path d="M6 10h7"/>
+          </svg>
+        </span>
+        <span class="wide-title">CourseIt</span>
+      </a>
+
+      <nav class="wide-nav">
+        <a href="#theatre" class="wide-nav-link is-active">Transformation Theatre</a>
+        <a href="#triad" class="wide-nav-link">Retention Triad</a>
+        <a href="#pacing" class="wide-nav-link">Daily Pacing</a>
+        <a href="/community" class="wide-nav-link">Community</a>
+      </nav>
+
+      <div class="wide-actions">
+        <span class="status-radar-pill">
+          <span class="radar-ping"></span>
+          <span>AI Synthesis Active</span>
+        </span>
+        <a href="/login" class="wide-btn-ghost">Sign In</a>
+        <a href="/new" class="wide-btn-cta">Start Free <span class="arr">→</span></a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Widescreen Hero Section -->
+  <main class="wide-hero-section" id="theatre">
+    <div class="opt-container">
+      
+      <!-- Editorial Framing Block -->
+      <div class="wide-hero-framing">
+        <div class="framing-meta">
+          <span class="framing-tag">DELIBERATE LEARNING DESIGN</span>
+          <span class="framing-sep">/</span>
+          <span class="framing-sub">YouTube Video to Structured Mastery</span>
+        </div>
+
+        <h1 class="wide-display-title">
+          From raw video to a course you can <span class="terracotta-word">master.</span>
+        </h1>
+
+        <p class="wide-lead-copy">
+          YouTube contains extraordinary educational content, but watching long videos without structure makes retention difficult. CourseIt turns any video or playlist into structured lessons, timestamp-anchored notes, active recall quizzes, and a personalized daily study plan.
+        </p>
+
+        <!-- Centered Command Launcher -->
+        <div class="wide-launcher-wrap">
+          <form class="wide-launcher-bar" id="wide-launcher-form">
+            <span class="input-prefix-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              </svg>
+            </span>
+            <input 
+              type="url" 
+              class="wide-url-input" 
+              id="wide-url-input"
+              placeholder="Paste any YouTube video or playlist link (e.g. Striver DSA, MIT 6.824, CS50)..." 
+              value="https://www.youtube.com/watch?v=0bHoB32fuj0"
+              required
+            >
+            <button type="submit" class="wide-submit-btn">
+              <span>Generate Course</span>
+              <span class="arr-icon">→</span>
+            </button>
+          </form>
+
+          <div class="quick-samples-bar">
+            <span class="sample-label">Try a verified course:</span>
+            <button type="button" class="sample-chip is-active" data-course="dsa">Striver DSA Masterclass (70 Lessons)</button>
+            <button type="button" class="sample-chip" data-course="distributed">MIT 6.824 Distributed Systems</button>
+            <button type="button" class="sample-chip" data-course="react">React 19 Deep Dive</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- THE WIDESCREEN TRANSFORMATION THEATRE STAGE -->
+      <div class="widescreen-stage-shell">
+        
+        <!-- Live Step Track Controller -->
+        <div class="transformation-track-header">
+          <div class="track-stepper-group">
+            <button type="button" class="track-step-btn is-active" data-step="1">
+              <span class="step-num">01</span>
+              <span class="step-txt">Raw Video</span>
+            </button>
+            <span class="track-arrow">→</span>
+            <button type="button" class="track-step-btn" data-step="2">
+              <span class="step-num">02</span>
+              <span class="step-txt">Semantic Chapters</span>
+            </button>
+            <span class="track-arrow">→</span>
+            <button type="button" class="track-step-btn" data-step="3">
+              <span class="step-num">03</span>
+              <span class="step-txt">Notes & Quizzes</span>
+            </button>
+            <span class="track-arrow">→</span>
+            <button type="button" class="track-step-btn" data-step="4">
+              <span class="step-num">04</span>
+              <span class="step-txt">Complete Course</span>
+            </button>
+          </div>
+
+          <div class="track-controls">
+            <button type="button" class="btn-play-theatre" id="btn-play-theatre">
+              <span class="play-ico">▶</span>
+              <span>Watch Transformation</span>
+            </button>
+            <button type="button" class="btn-reset-theatre" id="btn-reset-theatre">Reset</button>
+          </div>
+        </div>
+
+        <!-- The Kinetic Stage Canvas -->
+        <div class="theatre-canvas-box" id="theatre-canvas" data-stage="1">
+          
+          <!-- Scene 1: The Raw Video Focus -->
+          <div class="theatre-pane pane-video" id="pane-video">
+            <div class="pane-video-topbar">
+              <div class="video-brand-info">
+                <span class="yt-red-pill">YouTube Source</span>
+                <span class="video-title-display" id="stage-title">Strivers A2Z-DSA Course · Complete Placement Guide</span>
+              </div>
+              <span class="video-stat-badge" id="stage-duration">26 Hours · 50 Videos</span>
+            </div>
+
+            <div class="video-frame-wrap">
+              <img 
+                src="https://i.ytimg.com/vi/0bHoB32fuj0/maxresdefault.jpg" 
+                alt="Lecture video frame" 
+                class="video-poster-img"
+                id="theatre-poster"
+              >
+              <div class="frame-tint-overlay"></div>
+
+              <div class="center-play-button-wrap">
+                <button class="stage-play-btn" aria-label="Play video lecture">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <polygon points="7,4 20,12 7,20"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="frame-caption-bar">
+                <span class="frame-chapter-text" id="stage-chapter">Chapter 02: Monotonic Search Space Reduction</span>
+                <span class="frame-badge-unstructured" id="stage-unstructured-pill">Unstructured Video Stream</span>
+              </div>
+            </div>
+
+            <div class="video-scrubber-row">
+              <div class="scrub-line-wrap">
+                <div class="scrub-line-fill" style="width: 32%;"></div>
+                <div class="scrub-line-head" style="left: 32%;"></div>
+              </div>
+              <div class="scrub-time-indicators">
+                <span id="theatre-current-time">04:12</span>
+                <span class="semantic-sync-label">Synchronized with AI Transcript</span>
+                <span id="theatre-total-time">18:45</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scene 2: The Emergent Lesson Curriculum -->
+          <div class="theatre-pane pane-curriculum" id="pane-curriculum">
+            <div class="pane-header-row">
+              <div class="ph-title-group">
+                <span class="ph-index">MODULE 01</span>
+                <h3 class="ph-name">Extracted Course Syllabus</h3>
+              </div>
+              <span class="ph-tag">4 Concepts Extracted</span>
+            </div>
+
+            <div class="curriculum-lesson-stack">
+              <div class="c-lesson is-done">
+                <div class="c-badge">✓</div>
+                <div class="c-info">
+                  <div class="c-name">01. Setup & Complexity Invariants</div>
+                  <div class="c-meta">14 mins · 3 notes · Passed 100%</div>
+                </div>
+              </div>
+
+              <div class="c-lesson is-active">
+                <div class="c-badge active-dot">●</div>
+                <div class="c-info">
+                  <div class="c-name">02. Monotonic Binary Search Space</div>
+                  <div class="c-meta">18 mins · 4 notes · In progress</div>
+                </div>
+                <span class="c-status">ACTIVE</span>
+              </div>
+
+              <div class="c-lesson">
+                <div class="c-badge">03</div>
+                <div class="c-info">
+                  <div class="c-name">03. Two-Pointer Partitioning Invariants</div>
+                  <div class="c-meta">22 mins · Scheduled Tomorrow</div>
+                </div>
+              </div>
+
+              <div class="c-lesson">
+                <div class="c-badge">04</div>
+                <div class="c-info">
+                  <div class="c-name">04. Sliding Window Optimization Maps</div>
+                  <div class="c-meta">26 mins · Day 3</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scene 3A: Timestamped Note Tablet -->
+          <div class="theatre-pane pane-notes" id="pane-notes">
+            <div class="pane-header-row">
+              <div class="ph-title-group">
+                <span class="ph-index">MODULE 02</span>
+                <h3 class="ph-name">Timestamp-Anchored Notes</h3>
+              </div>
+              <span class="timestamp-pill">ANCHORED: 04:12</span>
+            </div>
+
+            <div class="pane-notes-content">
+              <h4 class="note-head">Monotonic Predicate Invariant</h4>
+              <p class="note-p">
+                Binary search does not strictly require a sorted array. It requires a boolean predicate <code class="mono-c">P(x)</code> that is monotonic over the search domain.
+              </p>
+              <div class="note-code-snippet">
+                <div class="code-header">C++20 IMPLEMENTATION</div>
+                <pre><code>int mid = low + (high - low) / 2;
+if (P(nums[mid])) high = mid - 1;
+else low = mid + 1;</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scene 3B: Active Recall Diagnostic Quiz -->
+          <div class="theatre-pane pane-quiz" id="pane-quiz">
+            <div class="pane-header-row">
+              <div class="ph-title-group">
+                <span class="ph-index">MODULE 03</span>
+                <h3 class="ph-name">Active Recall Check</h3>
+              </div>
+              <span class="quiz-badge">Checkpoint 02</span>
+            </div>
+
+            <div class="pane-quiz-content">
+              <p class="quiz-p">Why must mid be written as <code class="mono-c">low + (high - low) / 2</code>?</p>
+              
+              <div class="quiz-choices-stack">
+                <button type="button" class="quiz-c-btn" data-choice="wrong">
+                  <span class="q-k">A</span>
+                  <span>To enable branch prediction in the CPU loop.</span>
+                </button>
+                <button type="button" class="quiz-c-btn is-correct" data-choice="correct">
+                  <span class="q-k">B</span>
+                  <span>To prevent signed 32-bit integer overflow.</span>
+                </button>
+                <button type="button" class="quiz-c-btn" data-choice="wrong">
+                  <span class="q-k">C</span>
+                  <span>To force compiler register allocation.</span>
+                </button>
+              </div>
+
+              <div class="quiz-verification-msg" id="theatre-quiz-fb">
+                <span class="v-ico">✓</span>
+                <span>Verified. Prevents arithmetic overflow when array size exceeds 1B elements.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scene 4: Daily Pacing Schedule Bar -->
+          <div class="theatre-pane pane-schedule" id="pane-schedule">
+            <div class="pane-header-row">
+              <div class="ph-title-group">
+                <span class="ph-index">MODULE 04</span>
+                <h3 class="ph-name">Adaptive Study Pace</h3>
+              </div>
+              <span class="pacing-pill">45 min / day · 14-day completion pace</span>
+            </div>
+
+            <div class="pacing-track-grid">
+              <div class="p-day is-passed">
+                <span class="p-d-title">Day 1</span>
+                <div class="p-d-bar"><div class="fill" style="width: 100%;"></div></div>
+                <span class="p-d-stat">32m · Passed</span>
+              </div>
+              <div class="p-day is-current">
+                <span class="p-d-title">Day 2 (Today)</span>
+                <div class="p-d-bar"><div class="fill" style="width: 45%;"></div></div>
+                <span class="p-d-stat">40m · Active</span>
+              </div>
+              <div class="p-day">
+                <span class="p-d-title">Day 3</span>
+                <div class="p-d-bar"><div class="fill" style="width: 0%;"></div></div>
+                <span class="p-d-stat">45m · Scheduled</span>
+              </div>
+              <div class="p-day">
+                <span class="p-d-title">Day 4</span>
+                <div class="p-d-bar"><div class="fill" style="width: 0%;"></div></div>
+                <span class="p-d-stat">38m · Scheduled</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Supporting Section: The Retention Triad -->
+  <section class="retention-triad-section" id="triad">
+    <div class="opt-container">
+      
+      <div class="section-lead-header">
+        <span class="section-kicker">THE SCIENCE OF LEARNING</span>
+        <h2 class="section-display-title">Three reasons learners complete courses on CourseIt.</h2>
+        <p class="section-lead-text">
+          Passive video streaming creates a false sense of learning. CourseIt activates proven cognitive mechanisms so you actually retain what you study.
+        </p>
+      </div>
+
+      <!-- Triad Pillars Grid -->
+      <div class="triad-pillars-grid">
+        
+        <div class="triad-card">
+          <div class="triad-icon-box">⏱</div>
+          <h3 class="triad-title">Timestamped Notes</h3>
+          <p class="triad-desc">
+            Never scrub through hours of footage trying to remember where a formula was explained. Every note is anchored to the millisecond. Click any note to jump the video directly.
+          </p>
+          <div class="triad-footer-pill">Millisecond Precision</div>
+        </div>
+
+        <div class="triad-card">
+          <div class="triad-icon-box">🧠</div>
+          <h3 class="triad-title">Active Recall Checkpoints</h3>
+          <p class="triad-desc">
+            Reading notes feels productive, but retention fades within 48 hours without retrieval practice. CourseIt synthesizes active recall quizzes after each lesson before you move forward.
+          </p>
+          <div class="triad-footer-pill">Immediate Feedback</div>
+        </div>
+
+        <div class="triad-card">
+          <div class="triad-icon-box">📅</div>
+          <h3 class="triad-title">Adaptive Daily Pacing</h3>
+          <p class="triad-desc">
+            Binge-watching on weekends leads to cognitive exhaustion. Set your daily study budget (e.g. 30 or 45 mins), and CourseIt distributes lessons across days so your learning compounds.
+          </p>
+          <div class="triad-footer-pill">Sustainable Streaks</div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Reusable Navigation Bar for Design Lab -->
+  <script src="../../shared/lab-nav.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#141517" />
+      <stop offset="100%" stop-color="#0E0F11" />
+    </linearGradient>
+    <linearGradient id="glowLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C03900" stop-opacity="0.2" />
+      <stop offset="50%" stop-color="#C03900" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.2" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="450" fill="url(#bgGrad)" />
+  
+  <!-- Subtle Grid lines -->
+  <g stroke="rgba(255,255,255,0.04)" stroke-width="1">
+    <line x1="0" y1="90" x2="800" y2="90" />
+    <line x1="0" y1="180" x2="800" y2="180" />
+    <line x1="0" y1="270" x2="800" y2="270" />
+    <line x1="0" y1="360" x2="800" y2="360" />
+    <line x1="160" y1="0" x2="160" y2="450" />
+    <line x1="320" y1="0" x2="320" y2="450" />
+    <line x1="480" y1="0" x2="480" y2="450" />
+    <line x1="640" y1="0" x2="640" y2="450" />
+  </g>
+
+  <!-- Lecture Top Header Bar -->
+  <rect x="40" y="32" width="720" height="38" rx="6" fill="rgba(255,255,255,0.05)" />
+  <circle cx="62" cy="51" r="5" fill="#EF4444" opacity="0.8" />
+  <circle cx="78" cy="51" r="5" fill="#F59E0B" opacity="0.8" />
+  <circle cx="94" cy="51" r="5" fill="#10B981" opacity="0.8" />
+  <text x="120" y="56" fill="#A39E93" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" letter-spacing="0.05em">MIT 6.006 · LECTURE 04 · SEARCH SPACE DISDUCTION &amp; INVARIANTS</text>
+  <text x="735" y="56" fill="#C03900" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="600" text-anchor="end">O(log N)</text>
+
+  <!-- Array Visualization Container -->
+  <text x="40" y="115" fill="#FAF6F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700">Monotonic Decision Space Partition</text>
+  <text x="40" y="136" fill="#8C867A" font-family="'IBM Plex Mono', monospace" font-size="12">Invariant: Domain A[i] satisfies P(x) = { false, ..., false, true, ..., true }</text>
+
+  <!-- Visual Array Cells -->
+  <g transform="translate(40, 160)">
+    <!-- Low cell -->
+    <rect x="0" y="0" width="65" height="52" rx="6" fill="#1C1E22" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
+    <text x="32" y="32" fill="#E5E0D8" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="600" text-anchor="middle">2</text>
+    <text x="32" y="70" fill="#3B82F6" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="700" text-anchor="middle">low=0</text>
+
+    <!-- Discarded Left Zone -->
+    <rect x="75" y="0" width="65" height="52" rx="6" fill="#181A1D" stroke="rgba(255,255,255,0.06)" />
+    <text x="107" y="32" fill="#6B7280" font-family="'IBM Plex Mono', monospace" font-size="16" text-anchor="middle">5</text>
+    
+    <rect x="150" y="0" width="65" height="52" rx="6" fill="#181A1D" stroke="rgba(255,255,255,0.06)" />
+    <text x="182" y="32" fill="#6B7280" font-family="'IBM Plex Mono', monospace" font-size="16" text-anchor="middle">8</text>
+
+    <rect x="225" y="0" width="65" height="52" rx="6" fill="#181A1D" stroke="rgba(255,255,255,0.06)" />
+    <text x="257" y="32" fill="#6B7280" font-family="'IBM Plex Mono', monospace" font-size="16" text-anchor="middle">12</text>
+
+    <!-- Midpoint Active Cell -->
+    <rect x="300" y="0" width="75" height="52" rx="6" fill="rgba(192, 57, 0, 0.18)" stroke="#C03900" stroke-width="2" />
+    <text x="337" y="32" fill="#FF7A45" font-family="'IBM Plex Mono', monospace" font-size="18" font-weight="700" text-anchor="middle">19</text>
+    <text x="337" y="70" fill="#FF7A45" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="700" text-anchor="middle">mid=4</text>
+    <circle cx="337" cy="85" r="3" fill="#C03900" />
+
+    <!-- Right remaining search domain -->
+    <rect x="385" y="0" width="65" height="52" rx="6" fill="#22252A" stroke="rgba(255,255,255,0.15)" />
+    <text x="417" y="32" fill="#FAF6F0" font-family="'IBM Plex Mono', monospace" font-size="16" text-anchor="middle">24</text>
+
+    <rect x="460" y="0" width="65" height="52" rx="6" fill="#22252A" stroke="rgba(255,255,255,0.15)" />
+    <text x="492" y="32" fill="#FAF6F0" font-family="'IBM Plex Mono', monospace" font-size="16" text-anchor="middle">33</text>
+
+    <rect x="535" y="0" width="65" height="52" rx="6" fill="#22252A" stroke="rgba(255,255,255,0.15)" />
+    <text x="567" y="32" fill="#FAF6F0" font-family="'IBM Plex Mono', monospace" font-size="16" text-anchor="middle">47</text>
+
+    <!-- High cell -->
+    <rect x="610" y="0" width="65" height="52" rx="6" fill="#1C1E22" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
+    <text x="642" y="32" fill="#E5E0D8" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="600" text-anchor="middle">58</text>
+    <text x="642" y="70" fill="#10B981" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="700" text-anchor="middle">high=7</text>
+  </g>
+
+  <!-- Code Box Snippet in lecture -->
+  <rect x="40" y="270" width="720" height="135" rx="8" fill="#111215" stroke="rgba(255,255,255,0.08)" />
+  <path d="M40 270 h720 v26 h-720 z" fill="rgba(255,255,255,0.03)" rx="8" />
+  <text x="55" y="287" fill="#8C867A" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" letter-spacing="0.08em">PREVENTING INTEGER OVERFLOW IN INDEX CALCULATION</text>
+  
+  <text x="55" y="320" fill="#93C5FD" font-family="'IBM Plex Mono', monospace" font-size="13">int</text>
+  <text x="85" y="320" fill="#FAF6F0" font-family="'IBM Plex Mono', monospace" font-size="13">mid = low + (high - low) / 2;</text>
+  <text x="365" y="320" fill="#6B7280" font-family="'IBM Plex Mono', monospace" font-size="12">// Safe against 32-bit signed overflow</text>
+
+  <text x="55" y="348" fill="#F472B6" font-family="'IBM Plex Mono', monospace" font-size="13">if</text>
+  <text x="80" y="348" fill="#FAF6F0" font-family="'IBM Plex Mono', monospace" font-size="13">(predicate(nums[mid]))</text>
+  <text x="280" y="348" fill="#FAF6F0" font-family="'IBM Plex Mono', monospace" font-size="13">high = mid - 1;</text>
+  <text x="440" y="348" fill="#6B7280" font-family="'IBM Plex Mono', monospace" font-size="12">// Discards right 50%</text>
+
+  <text x="55" y="376" fill="#F472B6" font-family="'IBM Plex Mono', monospace" font-size="13">else</text>
+  <text x="100" y="376" fill="#FAF6F0" font-family="'IBM Plex Mono', monospace" font-size="13">low = mid + 1;</text>
+  <text x="440" y="376" fill="#6B7280" font-family="'IBM Plex Mono', monospace" font-size="12">// Discards left 50%</text>
+
+  <circle cx="725" cy="370" r="14" fill="#C03900" />
+  <polygon points="722,363 731,370 722,377" fill="#FFFFFF" />
+</svg>

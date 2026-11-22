@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="pyBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#12161A" />
+      <stop offset="100%" stop-color="#0B0F13" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#pyBg)" />
+
+  <g stroke="rgba(255,255,255,0.04)" stroke-width="1">
+    <line x1="0" y1="90" x2="800" y2="90" />
+    <line x1="0" y1="180" x2="800" y2="180" />
+    <line x1="0" y1="270" x2="800" y2="270" />
+    <line x1="0" y1="360" x2="800" y2="360" />
+    <line x1="200" y1="0" x2="200" y2="450" />
+    <line x1="400" y1="0" x2="400" y2="450" />
+    <line x1="600" y1="0" x2="600" y2="450" />
+  </g>
+
+  <!-- Lecture Top Header Bar -->
+  <rect x="40" y="32" width="720" height="38" rx="6" fill="rgba(255,255,255,0.05)" />
+  <circle cx="62" cy="51" r="5" fill="#EF4444" opacity="0.8" />
+  <circle cx="78" cy="51" r="5" fill="#F59E0B" opacity="0.8" />
+  <circle cx="94" cy="51" r="5" fill="#10B981" opacity="0.8" />
+  <text x="120" y="56" fill="#A39E93" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" letter-spacing="0.05em">PYTHON ARCHITECTURE · MEMORY ALLOCATION &amp; LIST COMPREHENSIONS</text>
+  <text x="735" y="56" fill="#38BDF8" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="600" text-anchor="end">CPython 3.12</text>
+
+  <text x="40" y="115" fill="#FAF6F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700">Memory References &amp; Generator Invariants</text>
+  <text x="40" y="136" fill="#8C867A" font-family="'IBM Plex Mono', monospace" font-size="12">Lazy evaluation yields items on demand, preventing full heap pre-allocation.</text>
+
+  <!-- Stack vs Heap Graphic -->
+  <g transform="translate(40, 160)">
+    <!-- Stack frame -->
+    <rect x="0" y="0" width="220" height="180" rx="8" fill="#181D24" stroke="rgba(255,255,255,0.1)" />
+    <text x="15" y="25" fill="#38BDF8" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="700">CALL STACK</text>
+    
+    <rect x="15" y="40" width="190" height="36" rx="4" fill="#202732" stroke="rgba(255,255,255,0.08)" />
+    <text x="25" y="63" fill="#E2E8F0" font-family="'IBM Plex Mono', monospace" font-size="12">data_gen: 0x7fff31a</text>
+
+    <rect x="15" y="85" width="190" height="36" rx="4" fill="#202732" stroke="rgba(255,255,255,0.08)" />
+    <text x="25" y="108" fill="#E2E8F0" font-family="'IBM Plex Mono', monospace" font-size="12">threshold: 42</text>
+
+    <rect x="15" y="130" width="190" height="36" rx="4" fill="#202732" stroke="rgba(255,255,255,0.08)" />
+    <text x="25" y="153" fill="#94A3B8" font-family="'IBM Plex Mono', monospace" font-size="11">prev_frame_ptr</text>
+
+    <!-- Pointer arrow -->
+    <path d="M 225 58 Q 280 58 310 90" fill="none" stroke="#C03900" stroke-width="2" stroke-dasharray="4 2" />
+    <polygon points="310,95 303,88 315,88" fill="#C03900" />
+
+    <!-- Heap Objects -->
+    <rect x="320" y="0" width="400" height="180" rx="8" fill="#181D24" stroke="rgba(255,255,255,0.1)" />
+    <text x="335" y="25" fill="#F59E0B" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="700">CPYTHON HEAP (PyObject)</text>
+    
+    <rect x="335" y="45" width="370" height="115" rx="6" fill="#11151A" stroke="rgba(255,255,255,0.06)" />
+    <text x="350" y="70" fill="#34D399" font-family="'IBM Plex Mono', monospace" font-size="13">def process_stream(records):</text>
+    <text x="375" y="94" fill="#F8FAFC" font-family="'IBM Plex Mono', monospace" font-size="13">for item in records:</text>
+    <text x="400" y="118" fill="#F8FAFC" font-family="'IBM Plex Mono', monospace" font-size="13">if item.score >= 42:</text>
+    <text x="425" y="142" fill="#F472B6" font-family="'IBM Plex Mono', monospace" font-size="13">yield transform(item)</text>
+  </g>
+
+  <!-- Bottom status -->
+  <rect x="40" y="365" width="720" height="50" rx="6" fill="#151A20" stroke="rgba(255,255,255,0.06)" />
+  <circle cx="65" cy="390" r="4" fill="#10B981" />
+  <text x="80" y="394" fill="#94A3B8" font-family="'IBM Plex Mono', monospace" font-size="11">SYNCHRONIZED WITH TIMESTAMP 12:45 · ZERO HEAP LEAKS DETECTED</text>
+</svg>

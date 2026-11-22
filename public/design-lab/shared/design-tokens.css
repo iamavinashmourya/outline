@@ -1,0 +1,57 @@
+/* CourseIt Design Lab — Core Shared Design Tokens */
+:root {
+  /* Brand Identity Tokens */
+  --co-terracotta: #C03900;
+  --co-terracotta-hover: #A03000;
+  --co-terracotta-light: #FFF2ED;
+  --co-terracotta-glow: rgba(192, 57, 0, 0.18);
+  
+  --co-sand: #F5EFEB;
+  --co-paper: #FEFAF8;
+  --co-canvas: #FAF6F0;
+  --co-surface: #FFFFFF;
+  
+  --co-ink: #11110E;
+  --co-ink-secondary: #4A463F;
+  --co-ink-tertiary: #7D776C;
+  --co-border: #E8E2D9;
+  --co-border-strong: #CDC5B7;
+  
+  --co-success: #1E6B4B;
+  --co-success-light: #EBF7F1;
+  --co-amber: #D97706;
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", Menlo, Consolas, monospace;
+
+  /* Transitions */
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+/* Universal Base Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--co-paper);
+  color: var(--co-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}

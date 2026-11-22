@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Direction A · Immersive Product Theatre — CourseIt Design Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/design-tokens.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Site Navigation -->
+  <header class="studio-header">
+    <div class="studio-header-inner">
+      <a href="/design-lab/direction-a/" class="studio-brand">
+        <span class="brand-glyph">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+            <path d="M6 6h10"/>
+            <path d="M6 10h7"/>
+          </svg>
+        </span>
+        <span class="brand-name">CourseIt</span>
+      </a>
+
+      <nav class="studio-nav">
+        <a href="#workbench" class="nav-item is-active">Workbench</a>
+        <a href="#engine" class="nav-item">Recall Engine</a>
+        <a href="#pacing" class="nav-item">Adaptive Pacing</a>
+        <a href="/community" class="nav-item">Community</a>
+      </nav>
+
+      <div class="studio-actions">
+        <div class="system-status">
+          <span class="status-indicator"></span>
+          <span class="status-label">AI Ingestion Live</span>
+        </div>
+        <a href="/login" class="btn-ghost">Sign In</a>
+        <a href="/new" class="btn-primary">Build Course <span class="arrow">→</span></a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero: The Cinematic Workbench -->
+  <main class="theatre-hero" id="workbench">
+    <div class="theatre-container">
+      
+      <!-- Editorial Framing -->
+      <div class="theatre-intro">
+        <div class="intro-kicker">
+          <span class="kicker-tag">ARCHITECTURAL REVOLUTION</span>
+          <span class="kicker-sep">/</span>
+          <span class="kicker-desc">From Passive Video to Active Mastery</span>
+        </div>
+        
+        <h1 class="intro-headline">
+          The video lecture is unstructured.<br>
+          We give it an <span class="highlight-text">intelligent brain</span>.
+        </h1>
+        
+        <p class="intro-lead">
+          Paste any YouTube lecture or playlist. CourseIt reconstructs the footage into an interactive studio workbench: timestamp-anchored curriculum, synchronized study notes, active recall checks, and day-by-day pacing you can finish.
+        </p>
+
+        <!-- Command Bar Input -->
+        <div class="command-bar-wrapper">
+          <form class="command-bar" id="workbench-launcher">
+            <span class="command-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              </svg>
+            </span>
+            <input 
+              type="url" 
+              class="command-input" 
+              id="workbench-url-input"
+              placeholder="Paste any YouTube video or playlist link (e.g. MIT 6.824, CS50, Striver DSA)..."
+              value="https://www.youtube.com/watch?v=0bHoB32fuj0"
+              required
+            >
+            <button type="submit" class="command-submit-btn">
+              <span>Synthesize Studio</span>
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
+                <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+              </svg>
+            </button>
+          </form>
+
+          <div class="curated-pills">
+            <span class="pills-label">Quick load verified courses:</span>
+            <button type="button" class="preset-pill is-active" data-course="dsa">Striver A2Z DSA (70 Lessons)</button>
+            <button type="button" class="preset-pill" data-course="distributed">MIT 6.824 Distributed Systems</button>
+            <button type="button" class="preset-pill" data-course="react">Full React Ecosystem 2026</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- THE IMMERSIVE WORKBENCH UI DEMO -->
+      <div class="workbench-viewport" id="workbench-stage">
+        
+        <!-- Workbench Top Frame -->
+        <div class="workbench-chrome">
+          <div class="chrome-left">
+            <div class="window-dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <div class="course-meta-pill">
+              <span class="meta-status">LIVE STUDIO</span>
+              <span class="meta-title" id="wb-course-title">Strivers A2Z-DSA Course · Complete Placement Guide</span>
+            </div>
+          </div>
+          <div class="chrome-right">
+            <div class="time-budget-badge">
+              <span class="budget-icon">⏱</span>
+              <span class="budget-val">Day 2 / 14</span>
+              <span class="budget-pace">45 min pace</span>
+            </div>
+            <div class="mode-toggle">
+              <button class="mode-btn is-active">Active Study</button>
+              <button class="mode-btn">Note Editor</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- The Main Studio Split Pane -->
+        <div class="workbench-body">
+          
+          <!-- Left: Video Player & Context Pane -->
+          <div class="video-studio-pane">
+            <div class="video-container">
+              <img 
+                src="https://i.ytimg.com/vi/0bHoB32fuj0/maxresdefault.jpg" 
+                alt="Lecture video frame" 
+                class="video-poster" 
+                id="wb-poster"
+              >
+              <div class="video-overlay-gradient"></div>
+              
+              <!-- Floating Active Timestamp Overlay -->
+              <div class="video-hud-overlay">
+                <div class="hud-pill">
+                  <span class="hud-pulse"></span>
+                  <span class="hud-text" id="wb-chapter-label">Chapter 03: Asymptotic Analysis & Big-O Invariants</span>
+                </div>
+                <div class="hud-speed">1.25x HD</div>
+              </div>
+
+              <!-- Center Big Play Button -->
+              <button class="theater-play-btn" id="wb-play-trigger" aria-label="Play sample lecture">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+                  <polygon points="6,4 20,12 6,20"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Precision Interactive Video Scrubber Bar -->
+            <div class="scrubber-strip">
+              <div class="scrubber-header">
+                <span class="scrub-time" id="wb-current-time">04:12</span>
+                <div class="semantic-markers">
+                  <span class="marker" style="left: 15%" title="02:15 Definition of Big-O"></span>
+                  <span class="marker active" style="left: 32%" title="04:12 Space vs Time Invariant"></span>
+                  <span class="marker" style="left: 58%" title="08:40 Worst Case vs Average Case"></span>
+                  <span class="marker" style="left: 82%" title="12:05 Active Recall Quiz Checkpoint"></span>
+                </div>
+                <span class="scrub-duration" id="wb-duration">18:45</span>
+              </div>
+              <div class="scrubber-track-wrap" id="wb-scrub-wrap">
+                <div class="scrubber-track">
+                  <div class="scrubber-progress" style="width: 32%;"></div>
+                  <div class="scrubber-handle" style="left: 32%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Instant Synchronized Transcript Line -->
+            <div class="live-transcript-card">
+              <span class="transcript-badge">04:12 TRANSCRIPT</span>
+              <p class="transcript-quote">
+                "When we say an algorithm is O(N), we are not describing wall-clock seconds. We are establishing an upper bound on operations as N approaches infinity..."
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Intelligent Curriculum & Knowledge Inspector -->
+          <div class="curriculum-sidebar-pane">
+            
+            <div class="sidebar-tabs">
+              <button class="sb-tab is-active" data-target="lessons">Curriculum (4)</button>
+              <button class="sb-tab" data-target="notes">Synced Notes (6)</button>
+              <button class="sb-tab" data-target="quiz">Recall Quiz (3)</button>
+            </div>
+
+            <!-- Panel: Curriculum -->
+            <div class="sidebar-content is-active" id="sb-lessons">
+              <div class="lesson-row is-completed">
+                <div class="lesson-state">
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                </div>
+                <div class="lesson-details">
+                  <div class="lesson-title">01. Setup & Environment Verification</div>
+                  <div class="lesson-sub">12 mins · 2 notes · Passed Quiz 100%</div>
+                </div>
+              </div>
+
+              <div class="lesson-row is-completed">
+                <div class="lesson-state">
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                </div>
+                <div class="lesson-details">
+                  <div class="lesson-title">02. Array Memory Layout & Pointers</div>
+                  <div class="lesson-sub">16 mins · 4 notes · Passed Quiz 100%</div>
+                </div>
+              </div>
+
+              <div class="lesson-row is-current">
+                <div class="lesson-state">
+                  <span class="active-pulse-dot"></span>
+                </div>
+                <div class="lesson-details">
+                  <div class="lesson-title">03. Asymptotic Analysis & Big-O</div>
+                  <div class="lesson-sub">18 mins · 3 notes · In Progress (32%)</div>
+                </div>
+                <span class="lesson-badge-now">STUDYING</span>
+              </div>
+
+              <div class="lesson-row is-upcoming">
+                <div class="lesson-state">04</div>
+                <div class="lesson-details">
+                  <div class="lesson-title">04. Recursion & Call-Stack Limits</div>
+                  <div class="lesson-sub">24 mins · Scheduled for Tomorrow</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active Recall Interactive Box Inside Workbench -->
+            <div class="workbench-recall-box" id="wb-active-quiz">
+              <div class="quiz-box-header">
+                <span class="quiz-tag">CHECKPOINT 2 OF 3</span>
+                <span class="quiz-hint">Reinforces timestamp 04:12</span>
+              </div>
+              <div class="quiz-box-question">
+                Why does O(log N) scale drastically better than O(N) on a 1-million element array?
+              </div>
+              <div class="quiz-box-options">
+                <button type="button" class="quiz-option-btn" data-choice="wrong">
+                  <span class="opt-key">A</span>
+                  <span class="opt-text">It runs directly on GPU vector registers.</span>
+                </button>
+                <button type="button" class="quiz-option-btn is-correct" data-choice="correct">
+                  <span class="opt-key">B</span>
+                  <span class="opt-text">It halves remaining search space each step (~20 ops vs 1,000,000 ops).</span>
+                </button>
+                <button type="button" class="quiz-option-btn" data-choice="wrong">
+                  <span class="opt-key">C</span>
+                  <span class="opt-text">It avoids heap allocation overhead completely.</span>
+                </button>
+              </div>
+              <div class="quiz-box-feedback">
+                <span class="feedback-icon">✓</span>
+                <span>Exact! 1,000,000 elements take only ~20 checks because 2^20 &gt; 1,000,000.</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Supporting Section: The Deep Synchronized Note & Recall Engine -->
+  <section class="engine-section" id="engine">
+    <div class="theatre-container">
+      
+      <div class="section-lead-block">
+        <span class="section-kicker">SYNCHRONOUS LEARNING ARCHITECTURE</span>
+        <h2 class="section-title">
+          Never scrub backwards.<br>
+          Your notes are anchored to the millisecond.
+        </h2>
+        <p class="section-desc">
+          When an instructor explains a proof on a digital whiteboard, CourseIt captures the key formula, attaches the exact video second, and generates an active recall question before you move to the next lesson.
+        </p>
+      </div>
+
+      <!-- Live Interactive Comparison Grid -->
+      <div class="engine-split-laboratory">
+        
+        <!-- Left: Interactive Video Anchor List -->
+        <div class="lab-card lab-source">
+          <div class="lab-card-header">
+            <span class="header-icon">📺</span>
+            <span class="header-title">Extracted Video Timeline & Key Invariants</span>
+          </div>
+          <div class="anchor-timeline-list">
+            <div class="anchor-item is-active" data-sec="135">
+              <span class="anchor-time">02:15</span>
+              <div class="anchor-body">
+                <span class="anchor-name">Two-Pointer Convergence Rule</span>
+                <p>Left and right bounds move monotonically inward. Search terminates when L &gt; R.</p>
+              </div>
+              <span class="anchor-jump-tag">Synced</span>
+            </div>
+
+            <div class="anchor-item" data-sec="460">
+              <span class="anchor-time">07:40</span>
+              <div class="anchor-body">
+                <span class="anchor-name">Integer Overflow Invariant</span>
+                <p>Use mid = low + (high - low) / 2 instead of (low + high) / 2 to prevent 32-bit integer overflow.</p>
+              </div>
+              <span class="anchor-jump-tag">Jump →</span>
+            </div>
+
+            <div class="anchor-item" data-sec="862">
+              <span class="anchor-time">14:22</span>
+              <div class="anchor-body">
+                <span class="anchor-name">Rotated Array Pivot Detection</span>
+                <p>Identify whether the left half [low...mid] or right half [mid...high] is strictly sorted.</p>
+              </div>
+              <span class="anchor-jump-tag">Jump →</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: AI Study Note & Verification Slate -->
+        <div class="lab-card lab-notes">
+          <div class="lab-card-header">
+            <span class="header-icon">✍️</span>
+            <span class="header-title">Structured Study Card & Active Verification</span>
+          </div>
+          <div class="note-slate-body">
+            <div class="note-meta-row">
+              <span class="note-tag-pill">Synthesized by Nemotron 70B</span>
+              <span class="note-time-ref">Anchored to 02:15</span>
+            </div>
+            <h3 class="note-slate-title">Two-Pointer Convergence Invariant</h3>
+            <div class="note-code-snippet">
+<pre><code>int low = 0, high = n - 1;
+while (low &lt;= high) {
+    int mid = low + (high - low) / 2;
+    if (nums[mid] == target) return mid;
+    if (nums[mid] &lt; target) low = mid + 1;
+    else high = mid - 1;
+}
+return -1; // Target not found in O(log N)</code></pre>
+            </div>
+            <div class="note-key-points">
+              <div class="kp-item"><strong>Invariant:</strong> The target is guaranteed to lie in nums[low...high] if it exists in the array.</div>
+              <div class="kp-item"><strong>Termination:</strong> High moves left or Low moves right on every iteration, shrinking the search range by 50%.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Section 3: Adaptive Daily Pacing Matrix -->
+  <section class="pacing-section" id="pacing">
+    <div class="theatre-container">
+      <div class="pacing-inner">
+        <div class="pacing-info">
+          <span class="section-kicker">RETENTION MATHEMATICS</span>
+          <h2 class="section-title">A 20-hour playlist becomes an achievable 14-day streak.</h2>
+          <p class="section-desc">
+            Binge-watching 8 hours of code on Saturday gives you the illusion of learning. By Wednesday, 80% is forgotten. CourseIt calculates your daily cognitive budget and distributes lessons across days so your retention compounds.
+          </p>
+          <div class="budget-slider-control">
+            <div class="slider-meta">
+              <span>Your Daily Study Budget:</span>
+              <strong id="budget-display-val">45 Minutes / Day</strong>
+            </div>
+            <input type="range" min="15" max="90" step="15" value="45" class="pacing-range" id="pacing-slider">
+            <div class="slider-ticks">
+              <span>15m</span>
+              <span>30m</span>
+              <span class="tick-active">45m</span>
+              <span>60m</span>
+              <span>90m</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pacing-schedule-card">
+          <div class="schedule-head">
+            <span class="sh-title">Optimized Study Route · 14 Days</span>
+            <span class="sh-rate">Completion Rate: 94%</span>
+          </div>
+          <div class="schedule-days-list" id="schedule-days">
+            <div class="s-day is-active">
+              <div class="s-day-num">Day 1</div>
+              <div class="s-day-bar-wrap"><div class="s-day-bar" style="width: 100%;"></div></div>
+              <div class="s-day-stat">38 mins · 2 Lessons · Passed</div>
+            </div>
+            <div class="s-day is-active">
+              <div class="s-day-num">Day 2</div>
+              <div class="s-day-bar-wrap"><div class="s-day-bar" style="width: 100%;"></div></div>
+              <div class="s-day-stat">42 mins · 2 Lessons · Passed</div>
+            </div>
+            <div class="s-day is-current-plan">
+              <div class="s-day-num">Day 3</div>
+              <div class="s-day-bar-wrap"><div class="s-day-bar" style="width: 35%;"></div></div>
+              <div class="s-day-stat">45 mins · 2 Lessons · Up Next</div>
+            </div>
+            <div class="s-day">
+              <div class="s-day-num">Day 4</div>
+              <div class="s-day-bar-wrap"><div class="s-day-bar" style="width: 0%;"></div></div>
+              <div class="s-day-stat">40 mins · 1 Master Lesson</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="../shared/lab-nav.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

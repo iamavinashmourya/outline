@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CourseIt Design Lab · Visual Direction Gate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./shared/design-tokens.css">
+  <style>
+    body {
+      background: #FAF8F5;
+      color: #11110E;
+      line-height: 1.6;
+    }
+    .lab-container {
+      width: min(100% - 3rem, 76rem);
+      margin: 3rem auto 6rem;
+    }
+    .lab-header {
+      border-bottom: 2px solid #11110E;
+      padding-bottom: 2rem;
+      margin-bottom: 3.5rem;
+    }
+    .lab-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--co-terracotta);
+      letter-spacing: 0.08em;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+    .lab-title {
+      font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .lab-desc {
+      font-size: 1.2rem;
+      color: #4A463F;
+      max-width: 52rem;
+    }
+    
+    /* Critique Section */
+    .critique-card {
+      background: #FFF;
+      border: 1.5px solid #11110E;
+      border-radius: 6px;
+      box-shadow: 6px 6px 0px #11110E;
+      padding: 2.25rem;
+      margin-bottom: 4rem;
+    }
+    .critique-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid #E8E2D9;
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .critique-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: #C03900;
+      color: #FFF;
+      padding: 3px 8px;
+      border-radius: 3px;
+    }
+    .critique-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .critique-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    .critique-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .critique-item strong {
+      font-size: 0.95rem;
+      color: #C03900;
+    }
+    .critique-item p {
+      font-size: 0.88rem;
+      color: #5C574F;
+    }
+
+    /* Directions Grid */
+    .directions-section-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 2rem;
+    }
+    .direction-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+    .dir-card {
+      background: #FFF;
+      border: 1.5px solid #11110E;
+      border-radius: 6px;
+      box-shadow: 6px 6px 0px #11110E;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .dir-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 10px 10px 0px #11110E;
+    }
+    .dir-preview-thumb {
+      height: 220px;
+      border-bottom: 1.5px solid #11110E;
+      background: #181716;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .dir-thumb-a {
+      background: linear-gradient(135deg, #181716 0%, #25221E 100%);
+    }
+    .dir-thumb-b {
+      background: radial-gradient(circle at center, #231C18 0%, #121110 100%);
+    }
+    .dir-thumb-c {
+      background: #FAF8F5;
+    }
+    .dir-thumb-mockup {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: #FFF;
+      font-weight: 700;
+      text-align: center;
+      padding: 1rem;
+    }
+    .dir-card-body {
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 1rem;
+    }
+    .dir-letter {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--co-terracotta);
+      letter-spacing: 0.08em;
+    }
+    .dir-name {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+    .dir-desc {
+      font-size: 0.92rem;
+      color: #5C574F;
+      line-height: 1.55;
+    }
+    .dir-features-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+      color: #38342E;
+      margin-top: auto;
+      border-top: 1px solid #E8E2D9;
+      padding-top: 1rem;
+    }
+    .dir-features-list li::before {
+      content: "→ ";
+      color: var(--co-terracotta);
+      font-weight: 800;
+    }
+    .dir-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.25rem;
+      background: #11110E;
+      color: #FFF;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border-radius: 4px;
+      text-decoration: none;
+      transition: background 0.15s ease;
+      margin-top: 1rem;
+    }
+    .dir-btn:hover {
+      background: var(--co-terracotta);
+    }
+    @media (max-width: 1024px) {
+      .critique-grid, .direction-cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="lab-container">
+    <header class="lab-header">
+      <span class="lab-kicker">COURSEIT DESIGN LAB // GATE 01</span>
+      <h1 class="lab-title">Three Architectural Directions</h1>
+      <p class="lab-desc">
+        A complete creative reset moving away from generic SaaS templates, oversized book serifs, and floating card fluff. Explore three working interactive browser prototypes below.
+      </p>
+    </header>
+
+    <!-- Forensic Critique of Rejected Design -->
+    <section class="critique-card">
+      <div class="critique-header">
+        <span class="critique-tag">FORENSIC AUDIT</span>
+        <h2 class="critique-title">Why the Previous Design Was Rejected</h2>
+      </div>
+      <div class="critique-grid">
+        <div class="critique-item">
+          <strong>1. The "Card Generator" Syndrome</strong>
+          <p>The hero featured 4 tiny floating cards in perspective space that were too small to read, conveying an artificial toy rather than a powerful course creation platform.</p>
+        </div>
+        <div class="critique-item">
+          <strong>2. Predictable AI Clichés</strong>
+          <p>Over-reliance on repetitive decorative badges (✦ EYEBROW), oversized Newsreader serifs with orange italic words, and alternating left/right blocks created visual monotony.</p>
+        </div>
+        <div class="critique-item">
+          <strong>3. Formulaic Section Stack</strong>
+          <p>Ingest / Synthesize / Schedule in 3 identical cards, followed by isolated text blocks and abrupt dark sections added purely for artificial contrast.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- The 3 Directions -->
+    <h2 class="directions-section-title">Explore the Working Prototypes</h2>
+    <div class="direction-cards-grid">
+      
+      <!-- Direction A -->
+      <div class="dir-card">
+        <div class="dir-preview-thumb dir-thumb-a">
+          <div class="dir-thumb-mockup">
+            <span style="color:#FF7A45;">[LIVE WORKBENCH]</span><br>
+            Video + Synced Notes + Scrubber Strip
+          </div>
+        </div>
+        <div class="dir-card-body">
+          <span class="dir-letter">DIRECTION A</span>
+          <h3 class="dir-name">Immersive Product Theatre</h3>
+          <p class="dir-desc">
+            Product-first, high-density cinematic workbench. The hero is dominated by an expansive studio canvas featuring an interactive timeline scrubber, semantic markers, and synchronized active recall.
+          </p>
+          <ul class="dir-features-list">
+            <li>Interactive video scrubber updates live transcript</li>
+            <li>Embedded active recall test with immediate feedback</li>
+            <li>Adjustable daily cognitive budget slider</li>
+          </ul>
+          <a href="/design-lab/direction-a/" class="dir-btn">Launch Prototype A →</a>
+        </div>
+      </div>
+
+      <!-- Direction B -->
+      <div class="dir-card">
+        <div class="dir-preview-thumb dir-thumb-b">
+          <div class="dir-thumb-mockup">
+            <span style="color:#E04800;">[KNOWLEDGE ATLAS]</span><br>
+            Topological Dependency Constellation
+          </div>
+        </div>
+        <div class="dir-card-body">
+          <span class="dir-letter">DIRECTION B</span>
+          <h3 class="dir-name">Interactive Learning Universe</h3>
+          <p class="dir-desc">
+            Experimental, spatial, and conceptual. Reimagines sprawling playlists as an interactive topological knowledge graph with pulsating nodes, prerequisite edges, and milestone inspectors.
+          </p>
+          <ul class="dir-features-list">
+            <li>Interactive SVG constellation with node clicks</li>
+            <li>Slide-up HUD inspector with video timestamps</li>
+            <li>Automatic topological collapse to daily trajectory</li>
+          </ul>
+          <a href="/design-lab/direction-b/" class="dir-btn">Launch Prototype B →</a>
+        </div>
+      </div>
+
+      <!-- Direction C -->
+      <div class="dir-card">
+        <div class="dir-preview-thumb dir-thumb-c">
+          <div class="dir-thumb-mockup" style="color:#11110E;">
+            <span style="color:#C03900;">[BENTO MATRIX]</span><br>
+            Swiss Modernist 12-Col Grid
+          </div>
+        </div>
+        <div class="dir-card-body">
+          <span class="dir-letter">DIRECTION C</span>
+          <h3 class="dir-name">Contemporary Design Studio</h3>
+          <p class="dir-desc">
+            Rigorous Swiss modernist product architecture. Features bold geometric headlines, an interlocking 12-column bento matrix, zero decorative badges, and a data-dense retention comparison table.
+          </p>
+          <ul class="dir-features-list">
+            <li>Interlocking 12-column architectural bento grid</li>
+            <li>Sample switcher updating duration & telemetry</li>
+            <li>The Retention Matrix: tabular dimension comparison</li>
+          </ul>
+          <a href="/design-lab/direction-c/" class="dir-btn">Launch Prototype C →</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="./shared/lab-nav.js"></script>
+</body>
+</html>
