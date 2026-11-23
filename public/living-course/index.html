@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Living Course · Outline — AI-Powered Structured Learning</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C03900' stroke-width='2.2'><path d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z'/><path d='M6 6h10'/><path d='M6 10h7'/></svg>">
+  
+  <!-- Typography: Plus Jakarta Sans & IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="living-course-body">
+
+  <!-- Top Navigation Bar -->
+  <header class="living-nav">
+    <div class="nav-shell">
+      <a href="/living-course/" class="nav-brand" aria-label="Outline Home">
+        <span class="brand-crest">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+            <path d="M6 6h10"/>
+            <path d="M6 10h7"/>
+          </svg>
+        </span>
+        <span class="brand-name">Outline</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="#hero-stage" class="nav-link is-active">The Living Course</a>
+        <a href="#deliberate-learning" class="nav-link">Learning Journey</a>
+        <a href="/community" class="nav-link">Community Library</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="live-synthesis-badge">
+          <span class="badge-ping"></span>
+          <span>Synthesis Ready</span>
+        </span>
+        <a href="/login" class="btn-login">Sign In</a>
+        <a href="/new" class="btn-create-course">
+          <span>Create Course</span>
+          <span class="arrow-ico">→</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO SECTION: THE LIVING COURSE -->
+    <section class="living-hero-section" id="hero-stage">
+      <div class="living-container">
+        
+        <div class="living-hero-grid">
+          
+          <!-- Left Column: Editorial & Interactive Controls (5 Columns) -->
+          <div class="hero-editorial-col">
+            
+            <div class="editorial-meta">
+              <span class="meta-label">DELIBERATE LEARNING DESIGN</span>
+              <span class="meta-divider">/</span>
+              <span class="meta-sub">YouTube Video to Structured Mastery</span>
+            </div>
+
+            <h1 class="hero-headline">
+              Turn unstructured video<br>
+              into a course you will<br>
+              actually complete.
+            </h1>
+
+            <p class="hero-lead">
+              YouTube hosts extraordinary engineering and computer science lectures, but raw video lacks structure, active recall practice, and daily pacing. Outline extracts syllabus chapters, anchors notes to exact timestamps, and creates retrieval checkpoints so knowledge sticks.
+            </p>
+
+            <!-- URL Command Launcher -->
+            <div class="hero-launcher-wrapper">
+              <form class="launcher-form" id="launcher-form">
+                <span class="launcher-input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                  </svg>
+                </span>
+                <input 
+                  type="url" 
+                  class="launcher-input" 
+                  id="launcher-input"
+                  placeholder="Paste any YouTube video or playlist link..." 
+                  value="https://www.youtube.com/watch?v=S0E1Ix67qbc"
+                  required
+                >
+                <button type="submit" class="launcher-btn" id="launcher-submit-btn">
+                  <span>Synthesize</span>
+                  <span class="arrow-ico">→</span>
+                </button>
+              </form>
+
+              <!-- Verified Course Presets -->
+              <div class="presets-row">
+                <span class="presets-caption">Verified curriculum:</span>
+                <div class="presets-chips">
+                  <button type="button" class="preset-chip is-active" data-course="binary-search">Binary Search Invariants</button>
+                  <button type="button" class="preset-chip" data-course="python-architecture">Python Memory & Execution</button>
+                  <button type="button" class="preset-chip" data-course="algorithms-6006">MIT 6.006 Algorithms</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Transformation Storyboard Controller -->
+            <div class="storyboard-controller-bar">
+              <div class="controller-heading-row">
+                <span class="controller-label">Transformation Storyboard:</span>
+                <span class="controller-status" id="storyboard-status-text">Moment 1: Raw Input Ingestion</span>
+              </div>
+
+              <div class="stepper-track-group" role="tablist">
+                <button type="button" class="stepper-tab is-active" data-moment="1" role="tab" aria-selected="true">
+                  <span class="tab-num">01</span>
+                  <span class="tab-name">Source Input</span>
+                </button>
+                <span class="tab-connector">→</span>
+                <button type="button" class="stepper-tab" data-moment="2" role="tab" aria-selected="false">
+                  <span class="tab-num">02</span>
+                  <span class="tab-name">Extraction</span>
+                </button>
+                <span class="tab-connector">→</span>
+                <button type="button" class="stepper-tab" data-moment="3" role="tab" aria-selected="false">
+                  <span class="tab-num">03</span>
+                  <span class="tab-name">Organization</span>
+                </button>
+                <span class="tab-connector">→</span>
+                <button type="button" class="stepper-tab" data-moment="4" role="tab" aria-selected="false">
+                  <span class="tab-num">04</span>
+                  <span class="tab-name">Workspace</span>
+                </button>
+              </div>
+
+              <div class="controller-actions">
+                <button type="button" class="btn-play-storyboard" id="btn-play-storyboard">
+                  <span class="play-icon">▶</span>
+                  <span class="play-label">Play Continuous Transformation</span>
+                </button>
+                <button type="button" class="btn-reset-storyboard" id="btn-reset-storyboard">Reset</button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Column: The Living Course Visual Stage (7 Columns) -->
+          <div class="hero-stage-col">
+            <div class="living-stage-canvas" id="living-stage" data-moment="1">
+              
+              <!-- MOMENT 1: THE INPUT SOURCE -->
+              <div class="stage-layer layer-input-source" id="layer-input-source">
+                <div class="source-topbar">
+                  <div class="source-identity">
+                    <span class="yt-brand-pill">YouTube Source Stream</span>
+                    <span class="source-title-text" id="source-lecture-title">DSA Patterns: Binary Search Space Invariants</span>
+                  </div>
+                  <span class="source-time-stat" id="source-lecture-duration">18m 45s · MIT OpenCourseWare</span>
+                </div>
+
+                <div class="source-media-frame">
+                  <img 
+                    src="assets/lecture-binary-search.svg" 
+                    alt="Algorithmic blackboard lecture frame" 
+                    class="lecture-slide-img"
+                    id="stage-lecture-img"
+                  >
+                  <div class="source-media-overlay">
+                    <div class="scanline-beam"></div>
+                    <div class="audio-waveform-tracker">
+                      <span class="wave-bar" style="height: 40%;"></span>
+                      <span class="wave-bar" style="height: 75%;"></span>
+                      <span class="wave-bar" style="height: 100%;"></span>
+                      <span class="wave-bar" style="height: 60%;"></span>
+                      <span class="wave-bar" style="height: 85%;"></span>
+                      <span class="wave-bar" style="height: 35%;"></span>
+                      <span class="wave-bar" style="height: 90%;"></span>
+                      <span class="wave-bar" style="height: 50%;"></span>
+                    </div>
+                    <span class="ingestion-stream-pill">Transcribing Speech &amp; Code Invariants...</span>
+                  </div>
+                </div>
+
+                <div class="source-footer-bar">
+                  <div class="stream-scrubber">
+                    <div class="scrub-fill" style="width: 22%;"></div>
+                    <div class="scrub-handle" style="left: 22%;"></div>
+                  </div>
+                  <div class="stream-time-readout">
+                    <span class="clock-mono">04:12</span>
+                    <span class="stream-state-msg">Topic transition detected at 04:12</span>
+                    <span class="clock-mono">18:45</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- MOMENT 2: CHAPTER EXTRACTION (Connects to timeline) -->
+              <div class="stage-layer layer-extraction" id="layer-extraction">
+                <div class="extraction-header-row">
+                  <div class="ex-title-group">
+                    <span class="ex-index">PHASE 02</span>
+                    <h3 class="ex-heading">Extracted Course Syllabus</h3>
+                  </div>
+                  <span class="ex-badge">3 Modules Synthesized</span>
+                </div>
+
+                <div class="extracted-chapters-stack">
+                  <div class="chapter-card is-completed">
+                    <div class="ch-badge">✓</div>
+                    <div class="ch-details">
+                      <h4 class="ch-title">01. Setup &amp; Complexity Invariants</h4>
+                      <p class="ch-sub">6 mins · Big-O asymptotic bounds · Quiz passed</p>
+                    </div>
+                    <span class="ch-status-pill">Passed</span>
+                  </div>
+
+                  <div class="chapter-card is-active">
+                    <div class="ch-badge active-ping">●</div>
+                    <div class="ch-details">
+                      <h4 class="ch-title">02. Monotonic Predicates &amp; Space Reduction</h4>
+                      <p class="ch-sub">8 mins · Midpoint arithmetic &amp; domain halving · Active now</p>
+                    </div>
+                    <span class="ch-status-pill current">Active</span>
+                  </div>
+
+                  <div class="chapter-card">
+                    <div class="ch-badge">03</div>
+                    <div class="ch-details">
+                      <h4 class="ch-title">03. Peak Element in Mountain Arrays</h4>
+                      <p class="ch-sub">4 mins · Unimodal gradient search · Scheduled</p>
+                    </div>
+                    <span class="ch-status-pill scheduled">Scheduled</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- MOMENT 3: ORGANIZATION (Notes & Active Recall Quiz) -->
+              <div class="stage-layer layer-organization" id="layer-organization">
+                
+                <!-- 3A: Timestamp-Anchored Study Notes -->
+                <div class="org-note-tile">
+                  <div class="tile-header">
+                    <div class="th-group">
+                      <span class="th-num">01</span>
+                      <h4 class="th-title">Timestamped Notes</h4>
+                    </div>
+                    <button type="button" class="btn-jump-timestamp" id="btn-jump-note" title="Seek video to 04:12">
+                      <span class="ts-clock">⏱</span>
+                      <span>04:12</span>
+                    </button>
+                  </div>
+                  <div class="tile-body">
+                    <h5 class="note-topic-head" id="org-note-head">Monotonic Predicate Invariant</h5>
+                    <p class="note-prose" id="org-note-p">
+                      Binary search does not strictly require a sorted array. It requires a boolean predicate <code class="code-mono">P(x)</code> that is monotonic over the search domain.
+                    </p>
+                    <div class="note-code-snippet">
+                      <div class="code-top">C++20 IMPLEMENTATION · SAFE MIDPOINT</div>
+                      <pre><code id="org-code-body">int mid = low + (high - low) / 2;
+if (predicate(nums[mid])) high = mid - 1;
+else low = mid + 1;</code></pre>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 3B: Active Recall Diagnostic Quiz Checkpoint -->
+                <div class="org-quiz-tile">
+                  <div class="tile-header">
+                    <div class="th-group">
+                      <span class="th-num">02</span>
+                      <h4 class="th-title">Active Recall Checkpoint</h4>
+                    </div>
+                    <span class="quiz-step-count">Question 1 of 3</span>
+                  </div>
+                  <div class="tile-body">
+                    <p class="quiz-question-text" id="org-quiz-q">
+                      Why must <code class="code-mono">mid</code> be written as <code class="code-mono">low + (high - low) / 2</code> in 32-bit systems?
+                    </p>
+                    <div class="quiz-options-group" id="quiz-options-container">
+                      <button type="button" class="quiz-opt-btn" data-choice="wrong">
+                        <span class="opt-key">A</span>
+                        <span>To enable CPU branch prediction optimization.</span>
+                      </button>
+                      <button type="button" class="quiz-opt-btn" data-choice="correct">
+                        <span class="opt-key">B</span>
+                        <span>To prevent signed 32-bit integer overflow when low + high exceeds 2^31 - 1.</span>
+                      </button>
+                      <button type="button" class="quiz-opt-btn" data-choice="wrong">
+                        <span class="opt-key">C</span>
+                        <span>To force memory alignment in cache lines.</span>
+                      </button>
+                    </div>
+                    <div class="quiz-validation-feedback" id="quiz-feedback-box">
+                      <span class="fb-icon">✓</span>
+                      <span class="fb-text">Correct. Standard (low + high) / 2 overflows when sum exceeds 2,147,483,647.</span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- MOMENT 4: COMPLETE STUDY WORKSPACE -->
+              <div class="stage-layer layer-workspace" id="layer-workspace">
+                <div class="workspace-header-strip">
+                  <div class="ws-course-meta">
+                    <span class="ws-badge-curriculum">AUTHENTIC WORKSPACE</span>
+                    <span class="ws-course-name" id="ws-title-display">DSA Patterns: Binary Search Space Invariants</span>
+                  </div>
+                  <div class="ws-pace-summary">
+                    <span class="pace-dot"></span>
+                    <span>Day 1 of 14 · 45 min/day pace · Streak: 1 day 🔥</span>
+                  </div>
+                </div>
+
+                <div class="workspace-split-layout">
+                  <!-- Left Sidebar Syllabus -->
+                  <div class="ws-syllabus-sidebar">
+                    <div class="sb-header">SYLLABUS (3 LESSONS)</div>
+                    <div class="sb-lesson-row is-passed">
+                      <span class="sb-status-check">✓</span>
+                      <div class="sb-lesson-meta">
+                        <div class="sb-lesson-title">1. Complexity Invariants</div>
+                        <div class="sb-time">6m · Passed 100%</div>
+                      </div>
+                    </div>
+                    <div class="sb-lesson-row is-active">
+                      <span class="sb-status-dot">●</span>
+                      <div class="sb-lesson-meta">
+                        <div class="sb-lesson-title">2. Monotonic Predicates</div>
+                        <div class="sb-time">8m · In progress</div>
+                      </div>
+                    </div>
+                    <div class="sb-lesson-row">
+                      <span class="sb-status-num">3</span>
+                      <div class="sb-lesson-meta">
+                        <div class="sb-lesson-title">3. Mountain Peak Arrays</div>
+                        <div class="sb-time">4m · Scheduled</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Right Main Workstation Body -->
+                  <div class="ws-main-pane">
+                    <div class="ws-video-slate">
+                      <img src="assets/lecture-binary-search.svg" alt="Outline lecture video workspace" class="ws-lecture-img" id="ws-poster-img">
+                      <div class="ws-player-controls-bar">
+                        <button type="button" class="ws-ctrl-btn" aria-label="Play video">▶</button>
+                        <span class="ws-time-indicator">04:12 / 18:45</span>
+                        <div class="ws-timeline-track">
+                          <div class="ws-timeline-fill" style="width: 22%;"></div>
+                        </div>
+                        <span class="ws-speed-badge">1.0x</span>
+                      </div>
+                    </div>
+
+                    <!-- Bottom Day Tracker Bar -->
+                    <div class="ws-pacing-footer">
+                      <div class="pace-day-cell is-done">
+                        <span class="p-day-label">Day 1 (Today)</span>
+                        <div class="p-progress-track"><div class="p-bar-fill" style="width: 65%;"></div></div>
+                        <span class="p-sub-stat">30m of 45m</span>
+                      </div>
+                      <div class="pace-day-cell">
+                        <span class="p-day-label">Day 2</span>
+                        <div class="p-progress-track"><div class="p-bar-fill" style="width: 0%;"></div></div>
+                        <span class="p-sub-stat">45m scheduled</span>
+                      </div>
+                      <div class="pace-day-cell">
+                        <span class="p-day-label">Day 3</span>
+                        <div class="p-progress-track"><div class="p-bar-fill" style="width: 0%;"></div></div>
+                        <span class="p-sub-stat">40m scheduled</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SUPPORTING SECTION: THE INTERACTIVE LEARNING JOURNEY -->
+    <section class="deliberate-learning-section" id="deliberate-learning">
+      <div class="living-container">
+        
+        <div class="section-lead-block">
+          <span class="section-kicker-label">DELIBERATE LEARNING ARCHITECTURE</span>
+          <h2 class="section-display-headline">
+            Four mechanisms that replace passive video streaming.
+          </h2>
+          <p class="section-lead-paragraph">
+            Most self-taught learners drop out after three videos because passive streaming creates an illusion of competence. Outline replaces video fatigue with four verified cognitive milestones.
+          </p>
+        </div>
+
+        <!-- 4-Phase Interactive Showcase -->
+        <div class="journey-interactive-stage">
+          
+          <!-- Phase Switcher Tabs -->
+          <div class="journey-tabs-grid" role="tablist">
+            <button type="button" class="journey-tab-card is-active" data-phase="1" role="tab" aria-selected="true">
+              <span class="jt-num">01</span>
+              <div class="jt-info">
+                <h3 class="jt-title">Speech-to-Concept Ingestion</h3>
+                <p class="jt-desc">Audio is transcribed and parsed into natural mathematical &amp; code topic boundaries.</p>
+              </div>
+            </button>
+
+            <button type="button" class="journey-tab-card" data-phase="2" role="tab" aria-selected="false">
+              <span class="jt-num">02</span>
+              <div class="jt-info">
+                <h3 class="jt-title">Timestamp-Anchored Notes</h3>
+                <p class="jt-desc">Notes are locked to exact seconds. Clicking any concept seeks the lecture instantly.</p>
+              </div>
+            </button>
+
+            <button type="button" class="journey-tab-card" data-phase="3" role="tab" aria-selected="false">
+              <span class="jt-num">03</span>
+              <div class="jt-info">
+                <h3 class="jt-title">Active Recall Checkpoints</h3>
+                <p class="jt-desc">Retrieval questions test key concepts before you advance to new material.</p>
+              </div>
+            </button>
+
+            <button type="button" class="journey-tab-card" data-phase="4" role="tab" aria-selected="false">
+              <span class="jt-num">04</span>
+              <div class="jt-info">
+                <h3 class="jt-title">Adaptive Daily Pacing</h3>
+                <p class="jt-desc">Set your daily study budget to prevent binge burnout and sustain learning streaks.</p>
+              </div>
+            </button>
+          </div>
+
+          <!-- Dynamic Phase Display Window -->
+          <div class="journey-display-window" id="journey-display-window">
+            
+            <!-- Phase 1 Content -->
+            <div class="phase-view is-active" id="phase-view-1">
+              <div class="phase-content-split">
+                <div class="phase-left-prose">
+                  <span class="phase-tag">STAGE 1: SPEECH &amp; TRANSCRIPT ANALYSIS</span>
+                  <h4 class="phase-title">From Unstructured Audio to Semantic Knowledge Units</h4>
+                  <p class="phase-body">
+                    A 2-hour lecture contains topic transitions, side remarks, and code walkthroughs. Outline's synthesis engine analyzes speech cadence and code blocks to partition the video into coherent, bite-sized lessons of 8–15 minutes.
+                  </p>
+                  <ul class="phase-checklist">
+                    <li><span class="check-ico">✓</span> Eliminates rambling intros and repetitive filler footage.</li>
+                    <li><span class="check-ico">✓</span> Identifies formula definitions and algorithmic invariants automatically.</li>
+                    <li><span class="check-ico">✓</span> Works on single multi-hour lectures or 100+ video university playlists.</li>
+                  </ul>
+                </div>
+                <div class="phase-right-graphic">
+                  <div class="transcript-visual-card">
+                    <div class="tv-head">TRANSCRIPT INGESTION LEDGER · TIMESTAMP 04:12</div>
+                    <div class="tv-transcript-line">
+                      <span class="tv-timestamp">04:12</span>
+                      <span class="tv-text">"Now let's examine what happens when low and high are near the 2GB limit..."</span>
+                    </div>
+                    <div class="tv-detection-banner">
+                      <span class="detect-pill">Topic Boundary Detected</span>
+                      <span class="detect-msg">Lesson 02: Monotonic Predicates &amp; Space Reduction</span>
+                    </div>
+                    <div class="tv-transcript-line">
+                      <span class="tv-timestamp">04:28</span>
+                      <span class="tv-text">"If we write low plus high, we trigger an immediate signed integer overflow."</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phase 2 Content -->
+            <div class="phase-view" id="phase-view-2">
+              <div class="phase-content-split">
+                <div class="phase-left-prose">
+                  <span class="phase-tag">STAGE 2: PRECISION ANCHORING</span>
+                  <h4 class="phase-title">Never Scrub Video Scrubbers Looking for That One Formula</h4>
+                  <p class="phase-body">
+                    Every key takeaway, invariant, and code sample generated by Outline retains a direct millisecond link back to the exact video frame where the instructor explained it.
+                  </p>
+                  <ul class="phase-checklist">
+                    <li><span class="check-ico">✓</span> Click any note to jump playback to that exact second.</li>
+                    <li><span class="check-ico">✓</span> High-fidelity Markdown notes with syntax-highlighted code.</li>
+                    <li><span class="check-ico">✓</span> Add your own custom timestamped annotations during playback.</li>
+                  </ul>
+                </div>
+                <div class="phase-right-graphic">
+                  <div class="note-interactive-preview">
+                    <div class="nip-header">
+                      <span>STUDY NOTE PREVIEW</span>
+                      <span class="nip-chip">Anchored: 04:12</span>
+                    </div>
+                    <h5 class="nip-h">Monotonic Predicate Rule</h5>
+                    <p class="nip-p">
+                      Binary search operates on boolean monotonicity. If f(mid) is true, then for all x &gt; mid, f(x) is true.
+                    </p>
+                    <div class="nip-btn-demo">
+                      <span class="play-mini">▶</span>
+                      <span>Click to seek lecture to 04:12</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phase 3 Content -->
+            <div class="phase-view" id="phase-view-3">
+              <div class="phase-content-split">
+                <div class="phase-left-prose">
+                  <span class="phase-tag">STAGE 3: RETRIEVAL PRACTICE</span>
+                  <h4 class="phase-title">Active Recall Quizzes Before You Advance</h4>
+                  <p class="phase-body">
+                    Reading notes feels productive, but research shows that passive reading results in an 80% retention drop within 48 hours. Outline synthesizes targeted retrieval questions at each checkpoint to lock concepts in long-term memory.
+                  </p>
+                  <ul class="phase-checklist">
+                    <li><span class="check-ico">✓</span> Instant feedback explanations with exact reasoning.</li>
+                    <li><span class="check-ico">✓</span> "Review Timestamp" button jumps directly to the source explanation.</li>
+                    <li><span class="check-ico">✓</span> Re-testing options ensure genuine mastery before course completion.</li>
+                  </ul>
+                </div>
+                <div class="phase-right-graphic">
+                  <div class="quiz-interactive-card">
+                    <div class="qic-head">ACTIVE RETRIEVAL CHECKPOINT</div>
+                    <p class="qic-question">What is the space complexity of iterative binary search?</p>
+                    <div class="qic-options">
+                      <div class="qic-opt is-correct">
+                        <span class="k">✓</span>
+                        <span>O(1) auxiliary space — only two pointer indices are stored.</span>
+                      </div>
+                      <div class="qic-opt">
+                        <span class="k">×</span>
+                        <span>O(log N) auxiliary space due to call stack recursion.</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phase 4 Content -->
+            <div class="phase-view" id="phase-view-4">
+              <div class="phase-content-split">
+                <div class="phase-left-prose">
+                  <span class="phase-tag">STAGE 4: SUSTAINABLE HABIT FORMATION</span>
+                  <h4 class="phase-title">Adaptive Pacing to Prevent Cognitive Fatigue</h4>
+                  <p class="phase-body">
+                    Binging 5 hours of programming videos on Saturday leads to burnout by Tuesday. Outline calculates your custom daily study budget (30, 45, or 90 mins) and distributes lessons evenly across days.
+                  </p>
+                  <ul class="phase-checklist">
+                    <li><span class="check-ico">✓</span> Paced completion forecast (e.g. "Complete 24 hours in 14 days").</li>
+                    <li><span class="check-ico">✓</span> Streak preservation and missed day catch-up adjustments.</li>
+                    <li><span class="check-ico">✓</span> Daily milestone notifications when your study window opens.</li>
+                  </ul>
+                </div>
+                <div class="phase-right-graphic">
+                  <div class="pacing-interactive-card">
+                    <div class="pic-head">ADAPTIVE STUDY PLAN · 45 MIN / DAY</div>
+                    <div class="pic-days-list">
+                      <div class="pic-day-item is-passed">
+                        <span class="d-n">Day 1</span>
+                        <span class="d-m">Setup &amp; Monotonicity Invariants</span>
+                        <span class="d-s">42 mins · Completed</span>
+                      </div>
+                      <div class="pic-day-item is-current">
+                        <span class="d-n">Day 2 (Today)</span>
+                        <span class="d-m">Boundary Predicates &amp; Overflow</span>
+                        <span class="d-s">40 mins · In Progress</span>
+                      </div>
+                      <div class="pic-day-item">
+                        <span class="d-n">Day 3</span>
+                        <span class="d-m">Mountain Peak Binary Search</span>
+                        <span class="d-s">45 mins · Scheduled</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Clean Bottom Action Bar -->
+  <footer class="living-footer">
+    <div class="living-container footer-inner">
+      <div class="footer-brand">
+        <span class="f-crest">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+            <path d="M6 6h10"/>
+            <path d="M6 10h7"/>
+          </svg>
+        </span>
+        <span class="f-name">Outline</span>
+        <span class="f-copy">· Turn YouTube into courses you actually finish.</span>
+      </div>
+      <div class="footer-links">
+        <a href="/login" class="f-link">Sign In</a>
+        <a href="/community" class="f-link">Community Library</a>
+        <a href="/new" class="btn-create-course">Start Learning Free →</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
