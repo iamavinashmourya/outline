@@ -1,0 +1,52 @@
+groups:
+  - name: outline_production_slas
+    rules:
+      - alert: ServiceDown
+        expr: up{job="outline-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          tier: platform
+        annotations:
+          summary: "Outline production instance is unreachable"
+          description: "Service has been down for > 1 minute on {{ $labels.instance }}."
+
+      - alert: HighErrorRate
+        expr: (sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))) * 100 > 1
+        for: 3m
+        labels:
+          severity: critical
+          tier: application
+        annotations:
+          summary: "HTTP 5xx error rate exceeds 1% SLA threshold"
+          description: "Current error rate is {{ $value | printf \"%.2f\" }}% over the last 5 minutes."
+
+      - alert: HighLatencyP95
+        expr: (sum(rate(http_request_duration_seconds_sum[5m])) / sum(rate(http_request_duration_seconds_count[5m]))) > 1.0
+        for: 5m
+        labels:
+          severity: warning
+          tier: performance
+        annotations:
+          summary: "Average HTTP request latency exceeds 1.0s"
+          description: "Average latency is {{ $value | printf \"%.3f\" }}s over 5m window."
+
+      - alert: HighHeapUsage
+        expr: nodejs_heap_bytes{type="used"} > 1200000000 # 1.2GB threshold
+        for: 5m
+        labels:
+          severity: warning
+          tier: resources
+        annotations:
+          summary: "Node.js process heap memory approaching limit"
+          description: "Heap memory usage is {{ $value | humanizeBytes }} (limit: 1.5GB)."
+
+      - alert: DatabaseUnavailable
+        expr: http_requests_total{path="/api/health",status="503"} > 0
+        for: 1m
+        labels:
+          severity: critical
+          tier: storage
+        annotations:
+          summary: "SQLite database health check failing"
+          description: "SQLite health ping returned 503 Service Unavailable."

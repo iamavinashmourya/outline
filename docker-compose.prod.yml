@@ -1,0 +1,109 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: outline-app:latest
+    container_name: outline-app
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 4174
+      TRUST_PROXY: "true"
+      SECURE_COOKIES: "true"
+      ALLOW_DEMO_AUTH: "false"
+      DATABASE_PATH: /app/data/outline.sqlite
+    volumes:
+      - outline-data:/app/data
+      - outline-backups:/app/backups
+    networks:
+      - outline-internal
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2048M
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "5"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4174/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: outline-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - outline-internal
+    depends_on:
+      app:
+        condition: service_healthy
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  backup:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: outline-backup
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_PATH: /app/data/outline.sqlite
+      BACKUP_DIR: /app/backups
+      BACKUP_INTERVAL_HOURS: 24
+      BACKUP_RETENTION_DAYS: 14
+    volumes:
+      - outline-data:/app/data:ro
+      - outline-backups:/app/backups
+    entrypoint: ["/usr/bin/dumb-init", "--"]
+    command: ["node", "scripts/backup_daemon.mjs"]
+    networks:
+      - outline-internal
+    depends_on:
+      app:
+        condition: service_healthy
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  outline-internal:
+    driver: bridge
+
+volumes:
+  outline-data:
+    name: outline-data
+  outline-backups:
+    name: outline-backups
+  caddy-data:
+    name: outline-caddy-data
+  caddy-config:
+    name: outline-caddy-config

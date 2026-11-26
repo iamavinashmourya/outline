@@ -1,0 +1,46 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: outline-zero-trust-netpol
+  namespace: outline-production
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: outline
+  policyTypes:
+    - Ingress
+    - Egress
+  # Ingress: Only accept traffic from Kubernetes Ingress Controller on port 4174
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 4174
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring # Prometheus scraping
+      ports:
+        - protocol: TCP
+          port: 4174
+
+  # Egress: Strictly allow DNS + HTTPS external provider endpoints (YouTube, Nvidia, Resend, Supadata, Tavily)
+  egress:
+    # 1. Cluster DNS resolution
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # 2. Outbound HTTPS (Port 443) for AI APIs and OAuth identity providers
+    - ports:
+        - protocol: TCP
+          port: 443

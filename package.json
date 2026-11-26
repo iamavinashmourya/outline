@@ -8,6 +8,9 @@
   },
   "scripts": {
     "dev": "node --watch bootstrap.mjs",
-    "start": "node bootstrap.mjs"
+    "start": "node bootstrap.mjs",
+    "test": "node scripts/test_runner.mjs",
+    "backup": "node scripts/backup_db.mjs",
+    "restore": "node scripts/restore_db.mjs"
   }
 }

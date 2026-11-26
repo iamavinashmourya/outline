@@ -1,0 +1,41 @@
+{
+	# Caddy global configuration
+	email {$ACME_EMAIL:admin@example.com}
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+{$APP_DOMAIN:localhost} {
+	# High-performance compression
+	encode zstd gzip
+
+	# Production HTTP Security & Hardening Headers
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		-Server
+	}
+
+	# Reverse proxy to application container
+	reverse_proxy app:4174 {
+		header_up Host {host}
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+
+		# Dynamic health check
+		health_uri /api/health
+		health_interval 15s
+		health_timeout 5s
+	}
+
+	# Structured JSON logging for production monitoring
+	log {
+		output stdout
+		format json
+	}
+}

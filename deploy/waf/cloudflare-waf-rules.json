@@ -1,0 +1,47 @@
+{
+  "description": "Production Cloudflare WAF & Edge Security Ruleset for Outline",
+  "rules": [
+    {
+      "name": "Enforce OWASP Core Ruleset (CRS)",
+      "action": "block",
+      "expression": "(cf.threat_score >= 15 or cf.waf.score < 50)",
+      "enabled": true
+    },
+    {
+      "name": "Rate Limit Course Synthesis Builds",
+      "action": "rate_limit",
+      "expression": "(http.request.method eq \"POST\" and http.request.uri.path eq \"/api/courses\")",
+      "rate_limit": {
+        "characteristics": ["ip.src"],
+        "period": 60,
+        "requests_per_period": 10,
+        "mitigation_timeout": 300
+      },
+      "enabled": true
+    },
+    {
+      "name": "Rate Limit Contact & Support Submissions",
+      "action": "rate_limit",
+      "expression": "(http.request.method eq \"POST\" and http.request.uri.path eq \"/api/contact\")",
+      "rate_limit": {
+        "characteristics": ["ip.src"],
+        "period": 300,
+        "requests_per_period": 5,
+        "mitigation_timeout": 600
+      },
+      "enabled": true
+    },
+    {
+      "name": "Block Malicious Bots and Scraping Crawlers",
+      "action": "managed_challenge",
+      "expression": "(cf.client.bot or cf.verified_bot eq false and cf.threat_score > 20)",
+      "enabled": true
+    },
+    {
+      "name": "Restrict Sensitive Endpoints to Internal IP Ranges",
+      "action": "block",
+      "expression": "(http.request.uri.path in {\"/metrics\", \"/api/health/ready\"} and not ip.src in {10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16})",
+      "enabled": true
+    }
+  ]
+}

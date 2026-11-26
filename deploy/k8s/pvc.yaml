@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: outline-sqlite-pvc
+  namespace: outline-production
+  labels:
+    app.kubernetes.io/name: outline
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: standard-rwo # Fast SSD/NVMe block storage class (e.g. gp3 on AWS, pd-ssd on GCP)
+  resources:
+    requests:
+      storage: 20Gi

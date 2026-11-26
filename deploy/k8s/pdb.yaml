@@ -1,0 +1,10 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: outline-pdb
+  namespace: outline-production
+spec:
+  minAvailable: 0 # During scheduled node drain, permit graceful shutdown
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: outline

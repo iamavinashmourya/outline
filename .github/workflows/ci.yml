@@ -1,0 +1,81 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Syntax, Security & Functional Regression
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: npm
+
+      - name: Verify JavaScript Syntax & Parsing
+        run: |
+          node -c server.mjs
+          node -c bootstrap.mjs
+          node -c src/db.mjs
+          node -c src/config.mjs
+          node -c src/auth.mjs
+          node -c src/oauth.mjs
+          node -c src/course-pipeline.mjs
+          node -c src/providers.mjs
+
+      - name: Run Full Project Regression Suite
+        run: node scripts/test_runner.mjs
+
+      - name: Run Security Verification Tests
+        run: node scratch/test_security_fixes.mjs
+
+  docker-build:
+    name: Build & Verify Production Container
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Production Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: Dockerfile
+          push: false
+          tags: outline:latest
+          load: true
+
+      - name: Run Container Smoke Test
+        run: |
+          docker run -d --name outline-test -p 4174:4174 \
+            -e NODE_ENV=development \
+            -e HOST=0.0.0.0 \
+            -e PORT=4174 \
+            outline:latest
+
+          # Wait for container startup
+          sleep 5
+
+          # Verify healthcheck endpoint
+          curl --fail --silent http://127.0.0.1:4174/api/health | grep -q '"ok":true'
+
+          docker stop outline-test
+          docker rm outline-test
