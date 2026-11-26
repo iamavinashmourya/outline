@@ -54,6 +54,7 @@ export function readConfig() {
     sessionSecret: value("SESSION_SECRET", production ? "" : "local-development-only-session-secret"),
     secureCookies: boolean("SECURE_COOKIES", production),
     allowDemoAuth: boolean("ALLOW_DEMO_AUTH", !production),
+    trustProxy: boolean("TRUST_PROXY", false),
     maxBodyBytes: int("MAX_BODY_BYTES", 1_048_576, 1024, 10_485_760),
     requestTimeoutMs: int("PROVIDER_TIMEOUT_MS", 180_000, 5_000, 300_000),
     maxPlaylistVideos: int("MAX_PLAYLIST_VIDEOS", 50, 1, 500),
@@ -108,7 +109,7 @@ export function assertProductionConfig(settings = config) {
   if (!settings.production) return;
   const errors = [];
   if (settings.allowDemoAuth) errors.push("ALLOW_DEMO_AUTH must be false in production.");
-  if (!settings.sessionSecret || settings.sessionSecret.length < 32 || /replace-with|placeholder|example/i.test(settings.sessionSecret)) errors.push("SESSION_SECRET must be a unique secret with at least 32 characters in production.");
+  if (!settings.sessionSecret || settings.sessionSecret.length < 32 || /replace-with|placeholder|example|local-development-only/i.test(settings.sessionSecret)) errors.push("SESSION_SECRET must be a unique, cryptographically secure secret with at least 32 characters in production.");
   if (!settings.secureCookies) errors.push("SECURE_COOKIES must be true in production.");
   try {
     const appUrl = new URL(settings.appBaseUrl);

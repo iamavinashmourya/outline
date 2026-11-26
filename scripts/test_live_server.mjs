@@ -111,7 +111,9 @@ async function run() {
   const rootRes = await request("/");
   assert.equal(rootRes.headers["x-content-type-options"], "nosniff");
   assert.equal(rootRes.headers["x-frame-options"], "DENY");
-  console.log("  ✓ Security headers verified (nosniff, DENY)");
+  assert.equal(rootRes.headers["cross-origin-opener-policy"], "same-origin");
+  assert.equal(rootRes.headers["cross-origin-resource-policy"], "same-origin");
+  console.log("  ✓ Security headers verified (nosniff, DENY, COOP, CORP)");
 
   console.log("\n[3] Testing Unauthenticated Session");
   const sessRes = await request("/api/session");
@@ -119,6 +121,22 @@ async function run() {
   assert.equal(sessRes.json.authenticated, false);
   assert.equal(sessRes.json.user, null);
   console.log("  ✓ Unauthenticated session state is null");
+
+  // Verify protected routes redirect unauthenticated users to login
+  const myCoursesGuestRes = await request("/my-courses");
+  assert.equal(myCoursesGuestRes.status, 302);
+  assert.equal(myCoursesGuestRes.headers.location, "/login?callbackUrl=%2Fmy-courses");
+  console.log("  ✓ Unauthenticated GET /my-courses redirects (302) to /login?callbackUrl=%2Fmy-courses");
+
+  const dashGuestRes = await request("/dashboard");
+  assert.equal(dashGuestRes.status, 302);
+  assert.equal(dashGuestRes.headers.location, "/login?callbackUrl=%2Fdashboard");
+  console.log("  ✓ Unauthenticated GET /dashboard redirects (302) to /login?callbackUrl=%2Fdashboard");
+
+  const dashSlashGuestRes = await request("/dashboard/");
+  assert.equal(dashSlashGuestRes.status, 302);
+  assert.equal(dashSlashGuestRes.headers.location, "/login?callbackUrl=%2Fdashboard%2F");
+  console.log("  ✓ Unauthenticated GET /dashboard/ (with trailing slash) redirects (302) to /login?callbackUrl=%2Fdashboard%2F");
 
   console.log("\n[4] Testing Demo Authentication & Cookie Management");
   const authRes = await request("/api/auth/demo", {
@@ -133,10 +151,26 @@ async function run() {
   assert.ok(authRes.json.user, "User created in demo auth");
   const setCookie = authRes.headers["set-cookie"];
   assert.ok(setCookie && setCookie.length > 0, "Set-Cookie header present");
-  cookie = setCookie[0].split(";")[0];
+  const cookieHeaders = Array.isArray(setCookie) ? setCookie : [setCookie];
+  cookie = cookieHeaders.map(c => c.split(";")[0]).join("; ");
+  const csrfToken = authRes.json.csrfToken;
+  assert.ok(csrfToken, "CSRF token returned in demo response");
   console.log(`  ✓ Demo authenticated as ${authRes.json.user.displayName} (${authRes.json.user.email})`);
 
-  console.log("\n[5] Testing Authenticated API Endpoints");
+  console.log("\n[5] Testing CSRF Double-Submit Protection");
+  const unverifiedMutation = await request("/api/account/preferences", {
+    method: "PUT",
+    headers: {
+      Cookie: cookie,
+      "Content-Type": "application/json",
+      "Origin": BASE_URL
+    },
+    body: { dailyMinutes: 60 }
+  });
+  assert.equal(unverifiedMutation.status, 403, "Mutating request without X-CSRF-Token returns 403 Forbidden");
+  console.log("  ✓ CSRF Protection verified: mutating request without X-CSRF-Token correctly rejected (403)");
+
+  console.log("\n[6] Testing Authenticated API Endpoints");
   
   // Verify session with cookie
   const authSess = await request("/api/session", {
@@ -164,6 +198,31 @@ async function run() {
   assert.ok(Array.isArray(coursesRes.json.courses));
   console.log(`  ✓ GET /api/courses returned ${coursesRes.json.courses.length} courses`);
 
+  // Course status endpoint
+  if (coursesRes.json.courses.length > 0) {
+    const testSlug = coursesRes.json.courses[0].slug;
+    const statusRes = await request(`/api/courses/${encodeURIComponent(testSlug)}/status`, {
+      headers: { Cookie: cookie }
+    });
+    assert.equal(statusRes.status, 200);
+    assert.ok(statusRes.json.buildStatus);
+    console.log(`  ✓ GET /api/courses/${testSlug}/status returned buildStatus: ${statusRes.json.buildStatus}`);
+
+    const prioRes = await request(`/api/courses/${encodeURIComponent(testSlug)}/prioritize-video`, {
+      method: "POST",
+      headers: { Cookie: cookie, "X-CSRF-Token": csrfToken, "Content-Type": "application/json" },
+      body: JSON.stringify({ videoId: "sample_vid" })
+    });
+    if (statusRes.json.buildStatus === "completed") {
+      assert.equal(prioRes.status, 404, "Completed course with no active build job returns 404");
+      console.log(`  ✓ POST /api/courses/${testSlug}/prioritize-video correctly returned 404 for completed course`);
+    } else {
+      assert.equal(prioRes.status, 200);
+      assert.equal(prioRes.json.prioritized, true);
+      console.log(`  ✓ POST /api/courses/${testSlug}/prioritize-video accepted priority promotion`);
+    }
+  }
+
   // Inbox endpoint
   const inboxRes = await request("/api/inbox", {
     headers: { Cookie: cookie }
@@ -171,6 +230,23 @@ async function run() {
   assert.equal(inboxRes.status, 200);
   assert.ok(Array.isArray(inboxRes.json.items));
   console.log(`  ✓ GET /api/inbox returned ${inboxRes.json.items.length} build jobs`);
+
+  // Inbox lifecycle endpoints: clear-failed and delete-job
+  const clearFailedRes = await request("/api/inbox/clear-failed", {
+    method: "POST",
+    headers: { Cookie: cookie, "X-CSRF-Token": csrfToken }
+  });
+  assert.equal(clearFailedRes.status, 200);
+  assert.equal(clearFailedRes.json.ok, true);
+  assert.equal(typeof clearFailedRes.json.clearedCount, "number");
+  console.log(`  ✓ POST /api/inbox/clear-failed cleared ${clearFailedRes.json.clearedCount} failed jobs`);
+
+  const deleteNonexistentJobRes = await request("/api/generation-jobs/nonexistent-job-xyz", {
+    method: "DELETE",
+    headers: { Cookie: cookie, "X-CSRF-Token": csrfToken }
+  });
+  assert.equal(deleteNonexistentJobRes.status, 404);
+  console.log("  ✓ DELETE /api/generation-jobs/:id returned 404 for nonexistent job");
 
   // Notes endpoint
   const notesRes = await request("/api/notes", {
@@ -188,13 +264,14 @@ async function run() {
   assert.ok(Array.isArray(roadmapsRes.json.roadmaps));
   console.log(`  ✓ GET /api/roadmaps returned ${roadmapsRes.json.roadmaps.length} roadmaps`);
 
-  console.log("\n[6] Testing Interactive State Mutation: Daily Cadence & Roadmaps");
+  console.log("\n[7] Testing Interactive State Mutation: Daily Cadence & Roadmaps");
 
   // Update Daily Minutes
   const prefRes = await request("/api/account/preferences", {
     method: "PUT",
     headers: {
       Cookie: cookie,
+      "X-CSRF-Token": csrfToken,
       "Content-Type": "application/json",
       "Origin": BASE_URL
     },
@@ -209,6 +286,7 @@ async function run() {
     method: "POST",
     headers: {
       Cookie: cookie,
+      "X-CSRF-Token": csrfToken,
       "Content-Type": "application/json",
       "Origin": BASE_URL
     },
@@ -224,6 +302,7 @@ async function run() {
     method: "DELETE",
     headers: {
       Cookie: cookie,
+      "X-CSRF-Token": csrfToken,
       "Content-Type": "application/json",
       "Origin": BASE_URL
     },
@@ -236,11 +315,12 @@ async function run() {
   assert.equal(delRmRes.json.deleted, true);
   console.log(`  ✓ DELETE /api/roadmaps/${createdRoadmap.id} cleanly removed roadmap`);
 
-  console.log("\n[7] Testing Logout");
+  console.log("\n[8] Testing Logout");
   const logoutRes = await request("/api/auth/logout", {
     method: "POST",
     headers: {
       Cookie: cookie,
+      "X-CSRF-Token": csrfToken,
       "Content-Type": "application/json",
       "Origin": BASE_URL
     },
@@ -249,6 +329,13 @@ async function run() {
   assert.equal(logoutRes.status, 200);
   assert.equal(logoutRes.json.authenticated, false);
   console.log("  ✓ POST /api/auth/logout successfully cleared session");
+
+  console.log("\n[9] Testing Path Traversal Protections");
+  const traversalBlocked = await request("/..%2fpackage.json");
+  assert.ok(traversalBlocked.status === 400 || traversalBlocked.status === 403 || traversalBlocked.status === 404, "Traversal ..%2f blocked");
+  const nullByteBlocked = await request("/tokens.css%00.html");
+  assert.equal(nullByteBlocked.status, 400, "Null byte traversal blocked with 400");
+  console.log("  ✓ Path traversal protection verified (.. and null byte attacks rejected)");
 
   console.log("\n==============================================");
   console.log("ALL LIVE SERVER INTEGRATION TESTS PASSED 100%!");

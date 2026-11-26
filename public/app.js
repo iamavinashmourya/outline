@@ -1,3 +1,5 @@
+import { renderCourseItHome, mountCourseItHome } from "./courseit-studio/home.js";
+import { renderStudioPage, mountStudioPages, renderStudioAuth, topNav, bottom } from "./courseit-studio/pages.js";
 import { resolveAvatarSrc, PRESET_ARCHETYPES, AVATAR_CATEGORIES, getPresetArchetype } from "./avatar.js";
 
 const app = document.getElementById("app");
@@ -482,6 +484,11 @@ const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, character =>
   "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
 }[character]));
 
+const safeHref = value => {
+  const str = String(value ?? "").trim();
+  return /^https?:\/\//i.test(str) ? escapeHTML(str) : "#";
+};
+
 const iconCap = '<svg viewBox="0 0 32 24" aria-hidden="true"><path d="M2 8.2 16 2l14 6.2L16 14.5 2 8.2Z" fill="currentColor"/><path d="M7 11.1v6.1c4.8 3.4 13.2 3.4 18 0v-6.1l-9 4-9-4Z" fill="currentColor"/><path d="M29 9v7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const iconMoon = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"/></svg>';
 
@@ -634,7 +641,7 @@ function heroLandscapeSvg() {
       '<polygon points="1385,445 1400,380 1415,445" fill="var(--color-forest-pine)"/>' +
     '</svg>' +
     '<div class="hero-preview-frame">' +
-      '<div class="hero-preview-bar"><span class="preview-dot"></span><span class="preview-dot"></span><span class="preview-dot"></span><span class="hero-preview-url">courseit.xyz/live</span></div>' +
+      '<div class="hero-preview-bar"><span class="preview-dot"></span><span class="preview-dot"></span><span class="preview-dot"></span><span class="hero-preview-url">outline.app/live</span></div>' +
       '<div class="hero-preview-screen"><div class="hero-preview-chip"><span class="preview-chip-title">Python for AI · 2h 40m</span><span class="preview-status-pill">Interactive course</span></div></div>' +
     '</div>' +
   '</div>';
@@ -699,9 +706,29 @@ function getCourseBackNavigation() {
   }
   return { href: "/#courses", label: "Back to courses" };
 }
+function getCsrfToken() {
+  if (typeof document === "undefined") return state.csrfToken || "";
+  const match = document.cookie.match(/(?:^|;\s*)courseit_csrf=([^;]+)/);
+  return match ? decodeURIComponent(match[1]) : (state.csrfToken || "");
+}
+
 async function api(path, options = {}) {
-  const response = await fetch(path, { credentials: "same-origin", ...options, headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) } });
+  const isMutating = ["POST", "PUT", "DELETE", "PATCH"].includes((options.method || "GET").toUpperCase());
+  const csrf = isMutating ? getCsrfToken() : null;
+  const response = await fetch(path, {
+    credentials: "same-origin",
+    ...options,
+    headers: {
+      ...(isMutating ? { "X-Requested-With": "XMLHttpRequest" } : {}),
+      ...(csrf ? { "X-CSRF-Token": csrf } : {}),
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...(options.headers || {})
+    }
+  });
   const payload = await response.json().catch(() => ({}));
+  if (payload && payload.csrfToken) {
+    state.csrfToken = payload.csrfToken;
+  }
   if (!response.ok) throw new Error(payload.error || "The request failed.");
   return payload;
 }
@@ -765,164 +792,15 @@ function rememberRecent(slug) {
     try { localStorage.setItem(key, JSON.stringify(state.recentCourses)); } catch {}
   }
 }
-const brand = () => '<a class="brand header-brand" href="/" aria-label="CourseIt home"><span class="brand-crest" aria-hidden="true">' + iconCap + '<span class="crest-glow"></span></span><span class="brand-wordmark">CourseIt</span><span class="brand-sub-badge">v2.4</span></a>';
+const brand = () => '<a class="ci-logo" href="/" aria-label="Outline homepage"><img src="/assets/outline-logo.png" alt="Outline" class="ci-logo-img ci-logo-light" width="122" height="35" /><img src="/assets/outline-logo-dark.png" alt="Outline" class="ci-logo-img ci-logo-dark" width="122" height="35" /></a>';
 
 function header() {
   const currentPath = typeof window !== "undefined" ? window.location.pathname : "/";
-  const isAuth = Boolean(state.session);
-  const accountName = state.dashboard?.account?.displayName || state.session?.displayName || "Learner";
-
-  return '<header class="site-header architectural-header" role="banner">' +
-    '<div class="header-container container">' +
-      '<div class="header-brand-group">' +
-        brand() +
-      '</div>' +
-      '<nav class="main-nav architectural-nav" aria-label="Main navigation">' +
-        '<a class="nav-link' + (currentPath === '/' ? ' is-active' : '') + '" href="/#features">Features</a>' +
-        '<a class="nav-link" href="/#how-it-works">How It Works</a>' +
-        '<a class="nav-link" href="/#courses">Courses</a>' +
-        '<a class="nav-link' + (currentPath === '/pricing' ? ' is-active' : '') + '" href="/pricing">Pricing</a>' +
-        '<a class="nav-link' + (currentPath === '/community' ? ' is-active' : '') + '" href="/community">Community</a>' +
-      '</nav>' +
-      '<div class="header-right-actions">' +
-        '<div class="header-telemetry-pill" title="NVIDIA Nemotron 70B Orchestration Active" aria-hidden="true">' +
-          '<span class="telemetry-dot live-radar"><span class="radar-ping"></span></span>' +
-          '<span class="telemetry-text">Nemotron 70B</span>' +
-        '</div>' +
-        '<button class="header-icon-button theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">' +
-          '<svg class="theme-icon-light" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>' +
-          '<svg class="theme-icon-dark" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' +
-        '</button>' +
-        (isAuth
-          ? '<a class="header-avatar-btn" href="/dashboard" aria-label="Go to Workspace">' +
-              renderAvatarMarkup(state.dashboard?.account || state.session?.user || state.session, "sm", "header-avatar-inner") +
-              '<span class="header-user-name">' + escapeHTML(accountName.split(' ')[0]) + '</span>' +
-            '</a>'
-          : '<a class="header-nav-ghost-btn" href="/login">Sign In</a>' +
-            '<a class="button button-primary header-cta-btn" href="/login?callbackUrl=/new">Start Learning Free</a>'
-        ) +
-        '<button class="header-icon-button mobile-nav-toggle" id="mobile-nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">' +
-          '<svg class="hamburger-open-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/></svg>' +
-          '<svg class="hamburger-close-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" hidden><line x1="4" y1="4" x2="16" y2="16"/><line x1="16" y1="4" x2="4" y2="16"/></svg>' +
-        '</button>' +
-      '</div>' +
-    '</div>' +
-    '<div class="mobile-nav-drawer" id="mobile-nav-drawer" hidden aria-hidden="true">' +
-      '<div class="mobile-nav-backdrop" id="mobile-nav-backdrop"></div>' +
-      '<div class="mobile-nav-content">' +
-        '<div class="mobile-nav-header">' +
-          '<div class="mobile-nav-brand">' +
-            '<span class="brand-crest" aria-hidden="true">' + iconCap + '</span>' +
-            '<span class="brand-wordmark">CourseIt</span>' +
-          '</div>' +
-          '<button class="mobile-nav-close-btn" id="mobile-nav-close" type="button" aria-label="Close navigation">' +
-            '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="4" x2="16" y2="16"/><line x1="16" y1="4" x2="4" y2="16"/></svg>' +
-          '</button>' +
-        '</div>' +
-        '<nav class="mobile-nav-links" aria-label="Mobile main navigation">' +
-          '<a class="mobile-nav-link" href="/#features">Features</a>' +
-          '<a class="mobile-nav-link" href="/#how-it-works">How It Works</a>' +
-          '<a class="mobile-nav-link" href="/#courses">Courses</a>' +
-          '<a class="mobile-nav-link" href="/pricing">Pricing</a>' +
-          '<a class="mobile-nav-link" href="/community">Community</a>' +
-          '<a class="mobile-nav-link" href="/about">About CourseIt</a>' +
-        '</nav>' +
-        '<div class="mobile-nav-footer">' +
-          (isAuth
-            ? '<a class="button button-primary button-full" href="/dashboard">Open Workspace</a>'
-            : '<a class="button button-quiet button-full" href="/login">Sign In</a>' +
-              '<a class="button button-primary button-full" href="/login?callbackUrl=/new">Start Learning Free</a>'
-          ) +
-        '</div>' +
-      '</div>' +
-    '</div>' +
-  '</header>';
+  return topNav(currentPath, state.session);
 }
 
 function footer() {
-  const currentYear = new Date().getFullYear();
-  const privacyLink = policyHref("privacy", "/privacy");
-  const termsLink = policyHref("terms", "/terms");
-  const privacyTarget = state.config?.legalPolicies?.privacy ? ' target="_blank" rel="noreferrer"' : '';
-  const termsTarget = state.config?.legalPolicies?.terms ? ' target="_blank" rel="noreferrer"' : '';
-  const supportEmail = state.config?.supportEmail ? escapeHTML(state.config.supportEmail) : null;
-
-  return '<footer class="site-footer editorial-footer" role="contentinfo">' +
-    '<div class="footer-bg-motion" aria-hidden="true">' +
-      '<div class="footer-aurora-glow footer-aurora-1"></div>' +
-      '<div class="footer-aurora-glow footer-aurora-2"></div>' +
-      '<div class="footer-aurora-glow footer-aurora-3"></div>' +
-      '<div class="footer-kinetic-mesh">' +
-        '<svg class="footer-motion-wave-svg" viewBox="0 0 1440 220" fill="none" preserveAspectRatio="none">' +
-          '<path class="footer-wave-drift-1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,154.7C1248,149,1344,107,1392,85.3L1440,64L1440,220L1392,220C1344,220,1248,220,1152,220C1056,220,960,220,864,220C768,220,672,220,576,220C480,220,384,220,288,220C192,220,96,220,48,220L0,220Z"/>' +
-          '<path class="footer-wave-drift-2" d="M0,160L48,149.3C96,139,192,117,288,122.7C384,128,480,160,576,165.3C672,171,768,149,864,138.7C960,128,1056,128,1152,138.7C1248,149,1344,171,1392,181.3L1440,192L1440,220L1392,220C1344,220,1248,220,1152,220C1056,220,960,220,864,220C768,220,672,220,576,220C480,220,384,220,288,220C192,220,96,220,48,220L0,220Z"/>' +
-        '</svg>' +
-      '</div>' +
-      '<div class="footer-ambient-particles">' +
-        '<span class="footer-particle p-1"></span>' +
-        '<span class="footer-particle p-2"></span>' +
-        '<span class="footer-particle p-3"></span>' +
-        '<span class="footer-particle p-4"></span>' +
-        '<span class="footer-particle p-5"></span>' +
-      '</div>' +
-    '</div>' +
-    '<div class="footer-top-grid container">' +
-      '<div class="footer-brand-col">' +
-        '<a class="footer-brand" href="/" aria-label="CourseIt home">' +
-          '<span class="brand-crest" aria-hidden="true">' + iconCap + '<span class="crest-glow"></span></span>' +
-          '<span class="brand-wordmark">CourseIt</span>' +
-        '</a>' +
-        '<p class="footer-mission-statement">' +
-          'The autonomous video-to-mastery workspace. CourseIt transforms public YouTube videos and lectures into structured curriculums, active-recall quizzes, and habit-forming daily study passes.' +
-        '</p>' +
-        '<div class="footer-telemetry-pill" aria-label="System status">' +
-          '<span class="telemetry-dot live-radar"><span class="radar-ping"></span></span>' +
-          '<span class="telemetry-label">Nemotron 70B Engine Online</span>' +
-        '</div>' +
-      '</div>' +
-      '<div class="footer-nav-col">' +
-        '<h4 class="footer-col-title">Product</h4>' +
-        '<ul class="footer-nav-list">' +
-          '<li><a href="/#features"><span class="nav-link-text">Curriculum Builder</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
-          '<li><a href="/#features"><span class="nav-link-text">Adaptive Placement</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
-          '<li><a href="/#features"><span class="nav-link-text">Timestamp Quizzes</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
-          '<li><a href="/#courses"><span class="nav-link-text">Course Library</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
-          '<li><a href="/pricing"><span class="nav-link-text">Free Access Plan</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
-        '</ul>' +
-      '</div>' +
-      '<div class="footer-nav-col">' +
-        '<h4 class="footer-col-title">Platform &amp; Legal</h4>' +
-        '<ul class="footer-nav-list">' +
-          '<li><a href="' + privacyLink + '"' + privacyTarget + '><span class="nav-link-text">Privacy Policy</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
-          '<li><a href="' + termsLink + '"' + termsTarget + '><span class="nav-link-text">Terms of Service</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
-          '<li><a href="/about"><span class="nav-link-text">Security Architecture</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
-          '<li><a href="/community"><span class="nav-link-text">Open Community</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
-        '</ul>' +
-      '</div>' +
-      '<div class="footer-nav-col">' +
-        '<h4 class="footer-col-title">Connect</h4>' +
-        '<ul class="footer-nav-list">' +
-          '<li><a href="/about"><span class="nav-link-text">About CourseIt</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
-          (supportEmail ? '<li><a href="mailto:' + supportEmail + '"><span class="nav-link-text">Contact Support</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' : '') +
-          '<li><a href="/community"><span class="nav-link-text">Community Roadmaps</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
-          '<li><a href="https://github.com" target="_blank" rel="noreferrer"><span class="nav-link-text">GitHub Repository</span><span class="link-arrow" aria-hidden="true">→</span></a></li>' +
-        '</ul>' +
-      '</div>' +
-    '</div>' +
-    '<div class="footer-bottom-bar container">' +
-      '<div class="footer-bottom-inner">' +
-        '<p class="footer-copyright">© ' + currentYear + ' CourseIt Learning Workspace. Built for autonomous lifelong mastery.</p>' +
-        '<div class="footer-disclaimer-badges">' +
-          '<span class="footer-disclaimer-pill">Videos play via YouTube Embedded Player API. Creators retain all views &amp; monetization.</span>' +
-          '<span class="footer-disclaimer-pill highlight">Zero tracking cookies · Local SQLite data sovereignty</span>' +
-          '<button class="footer-back-to-top-btn" id="footer-back-to-top" type="button" aria-label="Scroll back to top">' +
-            '<span class="btn-text">Back to top</span>' +
-            '<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4 10l6-6 6 6"/></svg>' +
-          '</button>' +
-        '</div>' +
-      '</div>' +
-    '</div>' +
-  '</footer>';
+  return bottom(state.session);
 }
 
 function getCourseCategory(slug) {
@@ -978,410 +856,24 @@ function clearHomeTimers() {
   }
 }
 
-function homePage() {
-  const cards = courses.map(course => courseCard(course, false)).join("");
-  return header() +
-  '<main id="main" class="special-home-page">' +
-    // Section 1: Hero & Interactive Course Launcher
-    '<section class="special-hero">' +
-      '<div class="special-hero-glow" aria-hidden="true"></div>' +
-      '<div class="container special-hero-inner">' +
-        '<div class="hero-kicker">' +
-          '<span class="nemotron-badge">' +
-            '<span class="nemotron-dot" aria-hidden="true"></span>' +
-            'Autonomous Video-to-Mastery · Powered by NVIDIA Nemotron' +
-          '</span>' +
-        '</div>' +
-        '<h1 class="special-hero-title">' +
-          'Turn any YouTube video into<br>' +
-          'a course you <span class="hero-serif-highlight">actually finish.</span>' +
-        '</h1>' +
-        '<p class="special-hero-subtitle">' +
-          'Paste any YouTube link or playlist. CourseIt generates structured lessons, AI study notes, diagnostic placement tests, and a daily pace that fits your real schedule.' +
-        '</p>' +
-        '<div class="special-launcher-card studio-command-console">' +
-        '<div class="launcher-mode-tabs" role="tablist" aria-label="Course generation mode">' +
-        '<button class="launcher-mode-tab is-active" data-launcher-mode="full" type="button" role="tab" aria-selected="true">' +
-        '<span class="mode-tab-icon">⚡</span>' +
-        '<span class="mode-tab-text">Full Curriculum</span>' +
-        '<span class="mode-tab-badge">Comprehensive</span>' +
-        '</button>' +
-        '<button class="launcher-mode-tab" data-launcher-mode="placement" type="button" role="tab" aria-selected="false">' +
-        '<span class="mode-tab-icon">🎯</span>' +
-        '<span class="mode-tab-text">Diagnostic Skip</span>' +
-        '<span class="mode-tab-badge save">Save 50%+</span>' +
-        '</button>' +
-        '<button class="launcher-mode-tab" data-launcher-mode="paced" type="button" role="tab" aria-selected="false">' +
-        '<span class="mode-tab-icon">⏱️</span>' +
-        '<span class="mode-tab-text">Daily Paced Habit</span>' +
-        '<span class="mode-tab-badge">15-30m/day</span>' +
-        '</button>' +
-        '</div>' +
-        '<form class="special-launcher-form studio-command-form" id="special-launcher-form">' +
-        '<div class="studio-command-bar">' +
-        '<div class="studio-command-prefix" aria-hidden="true">' +
-        '<svg class="special-yt-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">' +
-        '<path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>' +
-        '</svg>' +
-        '<span class="prefix-label">YouTube URL</span>' +
-        '</div>' +
-        '<input id="special-launcher-input" class="studio-command-input" type="url" placeholder="Paste YouTube video or playlist URL (e.g. https://www.youtube.com/playlist?list=...)" required autocomplete="off" spellcheck="false" />' +
-        '<button class="studio-command-clear" id="special-launcher-clear" type="button" aria-label="Clear URL" hidden>✕</button>' +
-        '<button class="button button-primary studio-command-submit" id="special-launcher-submit" type="submit">' +
-        '<span class="submit-text">Build My Course</span>' +
-        '<svg class="submit-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
-        '</button>' +
-        '</div>' +
-        '</form>' +
-        '<div class="special-launcher-starters-deck">' +
-        '<span class="starter-label">Or explore curated masterclasses:</span>' +
-        '<div class="starter-chips-cluster">' +
-        '<button class="starter-chip" data-url="https://www.youtube.com/playlist?list=PLu0W_9lII9agwh1XjRt242xIpHhPT2llg" type="button">' +
-        '<span class="starter-chip-icon python">🐍</span>' +
-        '<span class="starter-chip-title">Python 3 Masterclass</span>' +
-        '<span class="starter-chip-tag">100 Days</span>' +
-        '</button>' +
-        '<button class="starter-chip" data-url="https://www.youtube.com/playlist?list=PLlasXeu85E9cQ32gLCvAvr9vNaUccPVNP" type="button">' +
-        '<span class="starter-chip-icon react">⚛️</span>' +
-        '<span class="starter-chip-title">React &amp; Next.js 15</span>' +
-        '<span class="starter-chip-tag">Modern</span>' +
-        '</button>' +
-        '<button class="starter-chip" data-url="https://www.youtube.com/playlist?list=PL9ooVrP1hQOEfIeKk8ehnpDgnr_mvg_pB" type="button">' +
-        '<span class="starter-chip-icon docker">🐳</span>' +
-        '<span class="starter-chip-title">Docker &amp; Kubernetes</span>' +
-        '<span class="starter-chip-tag">DevOps</span>' +
-        '</button>' +
-        '</div>' +
-        '</div>' +
-        '</div>' +
-      '</div>' +
-    '</section>' +
-
-    // Section 2: Stageshow Interactive Showcase Triad (id="features")
-    '<section class="section special-stageshow-section" id="features">' +
-      '<div class="container">' +
-        '<div class="section-head text-center">' +
-          '<p class="eyebrow">Stageshow Interactive Preview</p>' +
-          '<h2 class="section-title">The three superpowers that make you <span class="hero-serif-highlight">actually finish.</span></h2>' +
-          '<p class="section-copy">Click through CourseIt\'s signature learning innovations in real time.</p>' +
-        '</div>' +
-        '<div class="stageshow-switcher-deck" role="tablist" aria-label="CourseIt signature learning superpowers">' +
-          '<button class="stageshow-tile is-active" data-stage-tab="placement" type="button" role="tab" aria-selected="true" id="tab-stage-placement" aria-controls="stage-view-placement">' +
-            '<div class="stageshow-tile-header">' +
-              '<span class="stageshow-tile-num">01</span>' +
-              '<span class="stageshow-tile-badge save">SAVE 50%</span>' +
-            '</div>' +
-            '<div class="stageshow-tile-content">' +
-              '<strong class="stageshow-tile-title">Adaptive Placement</strong>' +
-              '<span class="stageshow-tile-benefit">Skip what you already know</span>' +
-            '</div>' +
-            '<div class="stageshow-tile-indicator"></div>' +
-          '</button>' +
-          '<button class="stageshow-tile" data-stage-tab="player" type="button" role="tab" aria-selected="false" id="tab-stage-player" aria-controls="stage-view-player">' +
-            '<div class="stageshow-tile-header">' +
-              '<span class="stageshow-tile-num">02</span>' +
-              '<span class="stageshow-tile-badge focus">AD-FREE</span>' +
-            '</div>' +
-            '<div class="stageshow-tile-content">' +
-              '<strong class="stageshow-tile-title">Bounded Video Player</strong>' +
-              '<span class="stageshow-tile-benefit">Zero algorithmic rabbit holes</span>' +
-            '</div>' +
-            '<div class="stageshow-tile-indicator"></div>' +
-          '</button>' +
-          '<button class="stageshow-tile" data-stage-tab="quiz" type="button" role="tab" aria-selected="false" id="tab-stage-quiz" aria-controls="stage-view-quiz">' +
-            '<div class="stageshow-tile-header">' +
-              '<span class="stageshow-tile-num">03</span>' +
-              '<span class="stageshow-tile-badge recall">RETENTION</span>' +
-            '</div>' +
-            '<div class="stageshow-tile-content">' +
-              '<strong class="stageshow-tile-title">Timestamp Replay Quiz</strong>' +
-              '<span class="stageshow-tile-benefit">Active recall with 1-click jump</span>' +
-            '</div>' +
-            '<div class="stageshow-tile-indicator"></div>' +
-          '</button>' +
-        '</div>' +
-        '<div class="stageshow-stage-window" id="stageshow-stage-window">' +
-          '<div class="stage-browser-chrome">' +
-            '<div class="stage-chrome-dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>' +
-            '<div class="stage-chrome-pill">' +
-              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>' +
-              '<span id="stage-chrome-url">courseit.xyz/courses/react-mastery/placement</span>' +
-            '</div>' +
-            '<div class="stage-telemetry-pill">' +
-              '<span class="stage-live-dot"></span>' +
-              '<span>1080p · Synchronized</span>' +
-            '</div>' +
-          '</div>' +
-          '<div class="stage-canvas-wrap" id="stage-canvas-wrap">' +
-            // View 1: Placement Test
-            '<div class="stage-view stage-view-placement is-active" id="stage-view-placement">' +
-              '<div class="stage-placement-grid">' +
-                '<div class="stage-syllabus-rail">' +
-                  '<div class="stage-syllabus-delta">' +
-                    '<del class="tour-strike-time">6h 02m</del>' +
-                    '<strong class="tour-fast-time" id="stage-fast-time">2h 40m for you</strong>' +
-                  '</div>' +
-                  '<div class="stage-syllabus-items">' +
-                    '<div class="stage-syl-item is-known" id="stage-syl-item-1"><span>JSX Fundamentals</span><span class="status-pill status-known">● Known</span></div>' +
-                    '<div class="stage-syl-item is-known" id="stage-syl-item-2"><span>Components &amp; Props</span><span class="status-pill status-known">● Known</span></div>' +
-                    '<div class="stage-syl-item is-tolearn" id="stage-syl-item-3"><span>State with useState</span><span class="status-pill status-tolearn">● To Learn</span></div>' +
-                    '<div class="stage-syl-item is-skeleton"><span class="stage-bar stage-bar-lg"></span><span class="stage-bar stage-bar-sm"></span></div>' +
-                  '</div>' +
-                '</div>' +
-                '<div class="stage-placement-card">' +
-                  '<span class="stage-card-eyebrow">DIAGNOSTIC TEST · QUESTION 2 OF 3</span>' +
-                  '<h3 class="stage-placement-question">Which keyword pauses execution until the promise settles?</h3>' +
-                  '<div class="stage-placement-options">' +
-                    '<button class="stage-opt-btn" data-correct="false" type="button"><span class="opt-key">A</span><span>defer</span></button>' +
-                    '<button class="stage-opt-btn is-correct" data-correct="true" type="button"><span class="opt-key">B</span><span>await</span><span class="opt-tag" id="stage-saved-tag">✓ SAVED 45m</span></button>' +
-                    '<button class="stage-opt-btn" data-correct="false" type="button"><span class="opt-key">C</span><span>yield</span></button>' +
-                  '</div>' +
-                  '<p class="stage-placement-footnote">Takes those lessons out of your syllabus so you skip straight to what you need.</p>' +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-
-            // View 2: Bounded Player
-            '<div class="stage-view stage-view-player" id="stage-view-player">' +
-              '<div class="stage-player-surface">' +
-                '<div class="stage-player-hud">' +
-                  '<span class="stage-hud-badge">Lesson 4 · State &amp; Lifecycle</span>' +
-                  '<span class="stage-hud-time" id="stage-player-hud-time">04:18 / 12:45</span>' +
-                '</div>' +
-                '<div class="stage-player-captions" id="stage-player-captions">' +
-                  '<div class="speech-waveform-bars" aria-hidden="true">' +
-                    '<span class="s-bar s-1"></span><span class="s-bar s-2"></span><span class="s-bar s-3"></span><span class="s-bar s-4"></span>' +
-                  '</div>' +
-                  '<span class="caption-text-content">"React schedules a re-render whenever you invoke the state setter function..."</span>' +
-                '</div>' +
-                '<div class="stage-player-controls-bar">' +
-                  '<button class="stage-player-btn-play" id="stage-player-play-btn" type="button" aria-label="Play/Pause">▶</button>' +
-                  '<div class="stage-player-track"><div class="stage-player-fill" id="stage-player-track-fill" style="width: 38%"><span class="stage-player-playhead"></span></div></div>' +
-                  '<span class="stage-player-speed">1.25x</span>' +
-                  '<div class="stage-player-format-toggle">' +
-                    '<button class="format-btn is-active" id="format-btn-video" type="button">Video</button>' +
-                    '<button class="format-btn" id="format-btn-notes" type="button">AI Notes</button>' +
-                  '</div>' +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-
-            // View 3: Timestamp Replay Checkpoint Quiz
-            '<div class="stage-view stage-view-quiz" id="stage-view-quiz">' +
-              '<div class="stage-quiz-workspace">' +
-                '<div class="stage-quiz-card">' +
-                  '<span class="stage-card-eyebrow">CHECKPOINT QUIZ · LESSON 4</span>' +
-                  '<h3 class="stage-quiz-question">Why does the same prompt give different answers?</h3>' +
-                  '<div class="stage-quiz-choices">' +
-                    '<div class="stage-quiz-choice is-wrong" id="stage-quiz-choice-1">' +
-                      '<span class="choice-marker">✕</span>' +
-                      '<span>The model forgets earlier tokens in the context window</span>' +
-                    '</div>' +
-                    '<div class="stage-quiz-choice" id="stage-quiz-choice-2">' +
-                      '<span class="choice-marker">○</span>' +
-                      '<span>Non-zero temperature introduces probabilistic sampling</span>' +
-                    '</div>' +
-                  '</div>' +
-                  '<div class="stage-replay-banner">' +
-                    '<p class="replay-copy">Missed it? Jump directly to the exact lesson moment:</p>' +
-                    '<button class="button button-primary button-small stage-replay-action-btn" id="stage-replay-jump-btn" type="button">' +
-                      '<span aria-hidden="true">▶</span> Replay 03:12 that explains it' +
-                    '</button>' +
-                  '</div>' +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-      '</div>' +
-    '</section>' +
-
-    // Section 3: Tactile Daily Pace & Streak Simulator
-    '<section class="section special-pace-section">' +
-      '<div class="container">' +
-        '<div class="special-pace-box">' +
-          '<div class="special-pace-info">' +
-            '<span class="special-kicker"><svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" class="kicker-icon" aria-hidden="true"><circle cx="10" cy="10" r="7"/><polyline points="10 6 10 10 13 12"/></svg> HABIT TELEMETRY</span>' +
-            '<h2 class="special-title">A plan tailored to <span class="hero-serif-highlight">your available time.</span></h2>' +
-            '<p class="special-copy">Choose how much you want to study each day. CourseIt schedules the exact lessons you need.</p>' +
-          '</div>' +
-          '<div class="special-pace-interactive">' +
-            '<div class="pace-control" role="group" aria-label="Minutes per day">' +
-              '<span class="pace-label">Minutes per day</span>' +
-              '<button class="pace-button" data-pace="15" type="button" aria-pressed="false">15m</button>' +
-              '<button class="pace-button" data-pace="30" type="button" aria-pressed="false">30m</button>' +
-              '<button class="pace-button is-selected" data-pace="45" type="button" aria-pressed="true">45m</button>' +
-              '<button class="pace-button" data-pace="60" type="button" aria-pressed="false">60m</button>' +
-              '<button class="pace-button" data-pace="90" type="button" aria-pressed="false">90m</button>' +
-            '</div>' +
-            '<div class="special-pace-summary" id="demo-summary" aria-live="polite">' +
-              '<span class="summary-highlight" id="pace-preview-calc">4h course · finished in 5 days</span>' +
-              '<span class="summary-streak" id="pace-preview-streak">🔥 5-day active study streak</span>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-      '</div>' +
-    '</section>' +
-
-    // Section 4: The 4 Pillars Bento Grid (id="how-it-works")
-    '<section class="section special-bento-section" id="how-it-works">' +
-      '<div class="container">' +
-        '<div class="section-head text-center">' +
-          '<p class="eyebrow">The 4 Pillars</p>' +
-          '<h2 class="section-title">Built entirely around how humans <span class="hero-serif-highlight">actually learn.</span></h2>' +
-        '</div>' +
-        '<div class="special-bento-grid">' +
-          '<article class="special-bento-card special-span-7">' +
-            '<div class="card-kicker">DISTRACTION-FREE FOCUS</div>' +
-            '<h3>Bounded Custom Player with AI Notes</h3>' +
-            '<p>No comment sections, no recommended video traps, no banner advertisements. Watch the lecture, follow along with synchronized notes Nemotron writes from the spoken audio, and stay in flow.</p>' +
-            '<div class="bento-badge-strip">' +
-              '<span class="bento-chip">Zero YouTube Ads</span>' +
-              '<span class="bento-chip">Frosted Controls</span>' +
-              '<span class="bento-chip">Synchronized Transcripts</span>' +
-            '</div>' +
-          '</article>' +
-          '<article class="special-bento-card special-span-5">' +
-            '<div class="card-kicker">ACTIVE RECALL</div>' +
-            '<h3>Miss One, Replay the Exact Moment</h3>' +
-            '<p>End-of-lesson checkpoint quizzes test your core understanding. If you get a question wrong, one click jumps the video straight to the exact 10 seconds that explains it.</p>' +
-            '<div class="bento-badge-strip">' +
-              '<span class="bento-chip">Instant Video Jump</span>' +
-              '<span class="bento-chip">Verifiable Mastery</span>' +
-            '</div>' +
-          '</article>' +
-          '<article class="special-bento-card special-span-5">' +
-            '<div class="card-kicker">TIME SOVEREIGNTY</div>' +
-            '<h3>Skip What You Already Know</h3>' +
-            '<p>Don\'t re-watch JavaScript syntax if you already know it. A 2-minute diagnostic test strikes mastered concepts off your plan, slashing a 6-hour playlist down to 2.5 hours.</p>' +
-            '<div class="bento-badge-strip">' +
-              '<span class="bento-chip">50%+ Time Saved</span>' +
-              '<span class="bento-chip">Adaptive Syllabus</span>' +
-            '</div>' +
-          '</article>' +
-          '<article class="special-bento-card special-span-7">' +
-            '<div class="card-kicker">DATA SOVEREIGNTY</div>' +
-            '<h3>100% Private, Local-First &amp; Exportable</h3>' +
-            '<p>Your notes, quizzes, roadmaps, and progress are stored in your own local SQLite database. No tracking cookies, no monetization algorithms, and 1-click full JSON export anytime.</p>' +
-            '<div class="bento-badge-strip">' +
-              '<span class="bento-chip">SQLite Architecture</span>' +
-              '<span class="bento-chip">1-Click JSON Export</span>' +
-              '<span class="bento-chip">Zero Tracking</span>' +
-            '</div>' +
-          '</article>' +
-        '</div>' +
-      '</div>' +
-    '</section>' +
-
-    // Section 5: Filterable Starter Catalog (id="courses")
-    '<section class="section special-catalog-section" id="courses">' +
-      '<div class="container">' +
-        '<div class="section-head text-center">' +
-          '<p class="eyebrow">Curated Curriculums</p>' +
-          '<h2 class="section-title">Jump into a ready-to-learn masterclass.</h2>' +
-          '<p class="section-copy">Handcrafted playlists with lessons, quizzes, and AI study notes already built.</p>' +
-        '</div>' +
-        '<div class="special-catalog-filters" role="tablist" aria-label="Curriculum categories">' +
-          '<button class="special-cat-filter is-active" data-cat-filter="all" type="button">All Curriculums</button>' +
-          '<button class="special-cat-filter" data-cat-filter="ai" type="button">AI &amp; LLMs</button>' +
-          '<button class="special-cat-filter" data-cat-filter="web" type="button">Web &amp; Full-Stack</button>' +
-          '<button class="special-cat-filter" data-cat-filter="cs" type="button">CS &amp; Systems</button>' +
-          '<button class="special-cat-filter" data-cat-filter="productivity" type="button">Productivity</button>' +
-        '</div>' +
-        '<div class="course-grid" id="special-course-grid">' +
-          cards +
-        '</div>' +
-      '</div>' +
-    '</section>' +
-
-    // Section 6: CourseIt vs Passive YouTube Comparison Matrix
-    '<section class="section special-comparison-section">' +
-      '<div class="container">' +
-        '<div class="section-head text-center">' +
-          '<p class="eyebrow">The Difference</p>' +
-          '<h2 class="section-title">Why video learners switch to <span class="hero-serif-highlight">CourseIt.</span></h2>' +
-        '</div>' +
-        '<div class="special-matrix-wrapper">' +
-          '<table class="special-matrix-table">' +
-            '<thead>' +
-              '<tr>' +
-                '<th>Learning Dimension</th>' +
-                '<th>Passive YouTube</th>' +
-                '<th>Traditional MOOCs</th>' +
-                '<th class="matrix-highlight-col">CourseIt</th>' +
-              '</tr>' +
-            '</thead>' +
-            '<tbody>' +
-              '<tr>' +
-                '<td><strong>Focus Environment</strong></td>' +
-                '<td>Sidebar algorithmic rabbit holes &amp; ads</td>' +
-                '<td>Clunky forums, rigid lockouts</td>' +
-                '<td class="matrix-highlight-col"><strong>Bounded player, zero ads, frosted UI</strong></td>' +
-              '</tr>' +
-              '<tr>' +
-                '<td><strong>Diagnostic Skips</strong></td>' +
-                '<td>Manual scrubbing through hours of video</td>' +
-                '<td>Locked behind weekly drip releases</td>' +
-                '<td class="matrix-highlight-col"><strong>Adaptive test cuts duration 50%+</strong></td>' +
-              '</tr>' +
-              '<tr>' +
-                '<td><strong>Active Recall</strong></td>' +
-                '<td>None (passive binge watching)</td>' +
-                '<td>Generic quizzes with zero video context</td>' +
-                '<td class="matrix-highlight-col"><strong>Miss a quiz → 1-click video replay jump</strong></td>' +
-              '</tr>' +
-              '<tr>' +
-                '<td><strong>Study Notes</strong></td>' +
-                '<td>Manual pen &amp; paper or fragmented apps</td>' +
-                '<td>Static downloadable PDFs</td>' +
-                '<td class="matrix-highlight-col"><strong>AI synchronized notes from spoken words</strong></td>' +
-              '</tr>' +
-              '<tr>' +
-                '<td><strong>Data Sovereignty</strong></td>' +
-                '<td>Tracked &amp; monetized via ad profile</td>' +
-                '<td>Trapped behind subscription paywalls</td>' +
-                '<td class="matrix-highlight-col"><strong>100% Local SQLite + full JSON export</strong></td>' +
-              '</tr>' +
-            '</tbody>' +
-          '</table>' +
-        '</div>' +
-      '</div>' +
-    '</section>' +
-
-    // Section 7: Editorial Closing Invitation Hero
-    '<section class="section special-closing-section">' +
-      '<div class="container special-closing-box">' +
-        '<div class="special-closing-content">' +
-          '<h2 class="closing-title">Your next course starts today.</h2>' +
-          '<p class="closing-copy">Paste any YouTube video or playlist and start lesson 1 while the rest of the course builds in the background.</p>' +
-        '</div>' +
-        '<div class="special-closing-action">' +
-          '<a class="button button-primary button-large special-closing-btn" href="' + (state.session ? '/new' : '/login?callbackUrl=/new') + '">' +
-            '<span>Start Learning Free</span>' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
-          '</a>' +
-          '<span class="closing-subtext">Free tier · Instant local setup · No credit card</span>' +
-        '</div>' +
-      '</div>' +
-    '</section>' +
-  '</main>' + footer() + '<div class="toast" id="toast" role="status" hidden></div>';
+function publicPacePreview() {
+  return `<section class="pace-preview" aria-labelledby="pace-preview-title">
+    <h3 id="pace-preview-title" style="font: 700 1.25rem/1.3 var(--ed-display); color: var(--ed-ink);">Calculate your daily pace</h3>
+    <div class="pace-estimate" style="margin: 1rem 0;"><output id="pace-estimate" for="preview-length preview-pace" style="font: 700 2.2rem/1.2 var(--ed-display); color: oklch(54% 0.185 42);">4 days</output><span style="margin-left: 0.5rem; color: var(--ed-muted); font-size: 0.88rem;">to complete at this rhythm</span></div>
+    <div class="pace-fields" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+      <label for="preview-length" style="font-size: 0.82rem; font-weight: 500; color: var(--ed-ink);">Total video length (mins)<input id="preview-length" type="number" min="1" step="1" value="120" inputmode="numeric" required style="display:block; width:100%; min-height:42px; padding:0.5rem 0.75rem; margin-top:0.35rem; border:1px solid var(--ed-border); border-radius:8px; background:var(--ed-white);"></label>
+      <label for="preview-pace" style="font-size: 0.82rem; font-weight: 500; color: var(--ed-ink);">Daily study time (mins)<select id="preview-pace" style="display:block; width:100%; min-height:42px; padding:0.5rem 0.75rem; margin-top:0.35rem; border:1px solid var(--ed-border); border-radius:8px; background:var(--ed-white);"><option value="15">15 min / day</option><option value="30" selected>30 min / day</option><option value="45">45 min / day</option><option value="60">60 min / day</option><option value="90">90 min / day</option></select></label>
+    </div>
+    <meter class="pace-meter" min="0" max="120" value="30" aria-label="Share of video watched on the first day" style="width:100%; height:8px; margin:1rem 0 0.5rem; display:block;">30 of 120 minutes</meter>
+    <p style="font-size:0.8rem; color:var(--ed-muted); margin-top:0.5rem;">Calculated using AI segment lengths. Shorter daily sessions yield higher long-term retention.</p>
+  </section>`;
 }
 
-
+function homePage() {
+  return renderCourseItHome({courses,session:state.session,limits:state.config?.freeLimits});
+}
 function pricingPage() {
-  const limits = state.config?.freeLimits || { builds: 5, monthlyHours: 30, courseHours: 10 };
-  const startLink = state.session ? "/dashboard" : "/login";
-  const questions = [
-    ["What is included?", "Course building, generated courses, the public catalog, notes, quizzes, roadmaps, and progress are available without a subscription."],
-    ["Are there fair-use limits?", "To protect the app's provider quota, each account can start " + limits.builds + " builds and use " + limits.monthlyHours + " video hours in a rolling 30-day period. One source can be up to " + limits.courseHours + " hours."],
-    ["Do I need to enter a payment method?", "No. This app has no checkout, paid plans, or payment collection. The app operator may separately pay for its AI, transcript, and video API accounts."]
-  ];
-  const content = '<main id="main" class="workspace-page">' +
-    '<section class="container page-intro"><p class="eyebrow">Free access</p><h1>Learn and build courses. <span class="accent">No payment required.</span></h1><p>Every learner feature is included at no charge. Sign in to build a course, join the starter catalog, take notes, and track your progress.</p></section>' +
-    '<section class="container section-tight"><article class="price-card is-featured free-plan-card"><p class="eyebrow">For every learner</p><h2>Free</h2><div class="price">$0 <small>always</small></div><div class="price-limit">Fair use: ' + limits.builds + ' builds · ' + limits.monthlyHours + ' video hours per rolling 30 days · up to ' + limits.courseHours + ' hours per source</div><ul class="check-list"><li>Build private courses from YouTube links</li><li>Join public courses and share courses you create</li><li>Lessons, quizzes, notes, placement tests and roadmaps</li></ul><a class="button button-primary" href="' + startLink + '">' + (state.session ? 'Go to my learning' : 'Start learning free') + '</a></article></section>' +
-    '<section class="section faq-section"><div class="container"><div class="section-head"><p class="eyebrow">Questions</p><h2 class="section-title">Free access details.</h2></div><div class="faq-list">' + questions.map(item => '<article class="faq-item"><h3>' + item[0] + '</h3><p>' + item[1] + '</p></article>').join("") + '</div></div></section>' +
-  '</main>' + footer();
-  return content;
+  return renderStudioPage("/pricing", {session:state.session, limits:state.config?.freeLimits});
 }
 
 function authPage() {
@@ -1392,17 +884,13 @@ function authPage() {
     : authError === "cancelled" ? "Sign-in was cancelled. You can try again."
       : authError ? "Sign-in could not be completed. Check the provider callback settings and try again." : "";
   const providerButton = (name, provider, icon) => state.config?.oauth?.[provider]
-    ? '<a class="button button-quiet auth-provider" href="/auth/' + provider + '?returnTo=' + encodeURIComponent(returnTo) + '"><span class="provider-icon" aria-hidden="true">' + icon + '</span>Continue with ' + name + '</a>'
-    : '<button class="button button-quiet auth-provider" type="button" disabled title="Configure ' + name + ' OAuth in the server .env file"><span class="provider-icon" aria-hidden="true">' + icon + '</span>Continue with ' + name + '</button>';
-  return header() + '<main id="main" class="auth-stage"><section class="auth-card">' +
-    '<p class="eyebrow">No distraction between your studies</p><h1>Pick up where you <em>left off.</em></h1><p>Your streak, your plan and your notes are waiting.</p>' +
-    (errorText ? '<p class="notice" role="alert">' + escapeHTML(errorText) + '</p>' : '') +
-    providerButton("Google", "google", "G") + providerButton("GitHub", "github", "◉") + providerButton("X", "x", "X") +
-    (state.config?.allowDemoAuth ? '<div class="local-auth-divider"><span>Development only</span></div><button class="button button-primary auth-demo" type="button">Continue with demo learner</button><p class="local-auth-note">Demo accounts are disabled in production.</p>' : '') +
-    '<p class="auth-legal">By continuing you agree to our <a href="' + policyHref("terms", "/terms") + '"' + (state.config?.legalPolicies?.terms ? ' target="_blank" rel="noreferrer"' : '') + '>Terms and Conditions</a> and <a href="' + policyHref("privacy", "/privacy") + '"' + (state.config?.legalPolicies?.privacy ? ' target="_blank" rel="noreferrer"' : '') + '>Privacy policy</a>.</p>' +
-    (callback ? '<p class="callback-note">Requested page: ' + escapeHTML(callback) + '</p>' : "") +
-    '<p class="notice" id="auth-notice" role="status" hidden></p>' +
-  '</section></main>' + footer();
+    ? '<a class="mx-auth-provider auth-provider" href="/auth/' + provider + '?returnTo=' + encodeURIComponent(returnTo) + '"><span class="provider-icon" aria-hidden="true">' + icon + '</span>Continue with ' + name + '</a>'
+    : '<button class="mx-auth-provider auth-provider" type="button" disabled title="Configure ' + name + ' OAuth in the server .env file"><span class="provider-icon" aria-hidden="true">' + icon + '</span>Continue with ' + name + '</button>';
+  return renderStudioAuth({
+    providerHtml: providerButton("Google", "google", "G") + providerButton("GitHub", "github", "◉") + providerButton("X", "x", "X"),
+    demoEnabled: Boolean(state.config?.allowDemoAuth), error:errorText, returnTo,
+    terms:state.config?.legalPolicies?.terms || "/terms", privacy:state.config?.legalPolicies?.privacy || "/privacy"
+  });
 }
 
 const sidebarIcons = {
@@ -1581,11 +1069,11 @@ function appSidebar(active) {
 
   return '<aside class="app-sidebar">' +
     '<div class="sidebar-header">' +
-      '<a class="sidebar-brand" href="/dashboard" aria-label="CourseIt workspace">' +
+      '<a class="sidebar-brand" href="/dashboard" aria-label="Outline workspace">' +
         '<span class="sidebar-brand-tile">' +
-          '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>' +
+          '<img src="/assets/outline-logo-mark.png" alt="" width="20" height="23" style="display:block;object-fit:contain;" />' +
         '</span>' +
-        '<span class="sidebar-wordmark">CourseIt</span>' +
+        '<span class="sidebar-wordmark">Outline</span>' +
       '</a>' +
       '<button class="sidebar-collapse" type="button" data-sidebar-toggle aria-expanded="' + String(!state.sidebarCollapsed) + '" aria-label="Toggle sidebar (Ctrl+B)" title="Toggle sidebar (Ctrl+B)">' +
         '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M8 3v14"/></svg>' +
@@ -1803,7 +1291,7 @@ function createCoursePage() {
         '<div class="studio-hero-content">' +
           '<span class="welcome-pill">Alpine Course Studio</span>' +
           '<h1>Turn any playlist into an <em>intentional study sanctuary.</em></h1>' +
-          '<p class="studio-hero-desc">Paste a public YouTube video, lecture, or multi-part series. CourseIt analyzes transcripts, structures daily study passes, and generates active recall quizzes.</p>' +
+          '<p class="studio-hero-desc">Paste a public YouTube video, lecture, or multi-part series. Outline analyzes transcripts, structures daily study passes, and generates active recall quizzes.</p>' +
           buildCourseForm(true) +
           '<div class="studio-inspiration-bar">' +
             '<span class="inspiration-label">Try a starter series:</span>' +
@@ -1816,7 +1304,7 @@ function createCoursePage() {
         '</div>' +
       '</section>' +
       '<section class="studio-pillars-section">' +
-        '<h2 class="visually-hidden">How CourseIt Structures Learning</h2>' +
+        '<h2 class="visually-hidden">How Outline Structures Learning</h2>' +
         '<div class="studio-pillars-grid">' +
           '<article class="studio-pillar-card">' +
             '<span class="pillar-step">01 · DISTILL</span>' +
@@ -2448,7 +1936,7 @@ function communityCourseCard(course) {
   const image = thumbnail
     ? '<img src="' + escapeHTML(thumbnail) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
     : '<span class="community-card-placeholder">' + escapeHTML((course.title || 'C').slice(0, 1).toUpperCase()) + '</span>';
-  const creator = course.sharedBy || (course.isGenerated ? course.creator : 'CourseIt');
+  const creator = course.sharedBy || (course.isGenerated ? course.creator : 'Outline');
   const durationBadge = course.duration ? '<span class="community-badge-duration">' + escapeHTML(course.duration) + '</span>' : '';
   const lessonsBadge = course.lessonCount ? '<span class="community-badge-lessons">' + course.lessonCount + ' lessons</span>' : '';
   const action = course.isEnrolled
@@ -2479,33 +1967,66 @@ function communityCourseCard(course) {
 
 function communityRoadmapCard(roadmap) {
   const coursesInRoadmap = roadmap.courses || [];
-  const thumbs = coursesInRoadmap.slice(0, 4).map(course => {
-    const source = course.thumbnailUrl || (course.videoId ? 'https://i.ytimg.com/vi/' + encodeURIComponent(course.videoId) + '/hqdefault.jpg' : '');
-    return source ? '<img src="' + escapeHTML(source) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span>' + escapeHTML((course.title || 'C').slice(0, 1)) + '</span>';
-  }).join('');
-  const completed = coursesInRoadmap.filter(course => (course.progressPercent || 0) >= 100).length;
-  const progress = roadmap.isEnrolled ? Math.round(completed / Math.max(1, coursesInRoadmap.length) * 100) : 0;
+  const stageCount = roadmap.stages?.length || 0;
+  const courseCount = coursesInRoadmap.length;
   const learnerCount = Number(roadmap.learnerCount || 0);
 
-  return '<article class="community-roadmap-card' + (roadmap.isEnrolled ? ' is-enrolled' : '') + '" data-community-card data-search-text="' + escapeHTML([roadmap.name, roadmap.ownerName, ...coursesInRoadmap.map(course => course.title)].join(' ').toLowerCase()) + '">' +
+  const thumbs = coursesInRoadmap.filter(c => c.thumbnailUrl || c.videoId).slice(0, 3);
+  let mediaHtml = '';
+  if (thumbs.length === 0) {
+    mediaHtml = '<div class="community-roadmap-empty-banner">' +
+      '<span class="roadmap-empty-icon">' + mapPinIconSvg(28) + '</span>' +
+      '<span>Curated Learning Path</span>' +
+    '</div>';
+  } else if (thumbs.length === 1) {
+    const src = thumbs[0].thumbnailUrl || ('https://i.ytimg.com/vi/' + encodeURIComponent(thumbs[0].videoId) + '/hqdefault.jpg');
+    mediaHtml = '<div class="community-roadmap-single-cover">' +
+      '<img src="' + escapeHTML(src) + '" alt="' + escapeHTML(thumbs[0].title || '') + '" loading="lazy" referrerpolicy="no-referrer">' +
+    '</div>';
+  } else if (thumbs.length === 2) {
+    const src1 = thumbs[0].thumbnailUrl || ('https://i.ytimg.com/vi/' + encodeURIComponent(thumbs[0].videoId) + '/hqdefault.jpg');
+    const src2 = thumbs[1].thumbnailUrl || ('https://i.ytimg.com/vi/' + encodeURIComponent(thumbs[1].videoId) + '/hqdefault.jpg');
+    mediaHtml = '<div class="community-roadmap-deck deck-2">' +
+      '<div class="roadmap-deck-card deck-card-back"><img src="' + escapeHTML(src1) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></div>' +
+      '<div class="roadmap-deck-card deck-card-front"><img src="' + escapeHTML(src2) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></div>' +
+    '</div>';
+  } else {
+    const src1 = thumbs[0].thumbnailUrl || ('https://i.ytimg.com/vi/' + encodeURIComponent(thumbs[0].videoId) + '/hqdefault.jpg');
+    const src2 = thumbs[1].thumbnailUrl || ('https://i.ytimg.com/vi/' + encodeURIComponent(thumbs[1].videoId) + '/hqdefault.jpg');
+    const src3 = thumbs[2].thumbnailUrl || ('https://i.ytimg.com/vi/' + encodeURIComponent(thumbs[2].videoId) + '/hqdefault.jpg');
+    mediaHtml = '<div class="community-roadmap-deck deck-3">' +
+      '<div class="roadmap-deck-card deck-card-1"><img src="' + escapeHTML(src1) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></div>' +
+      '<div class="roadmap-deck-card deck-card-2"><img src="' + escapeHTML(src2) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></div>' +
+      '<div class="roadmap-deck-card deck-card-3"><img src="' + escapeHTML(src3) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></div>' +
+    '</div>';
+  }
+
+  const searchText = [roadmap.name, roadmap.ownerName, ...coursesInRoadmap.map(course => course.title)].join(' ').toLowerCase();
+
+  return '<article class="community-roadmap-card' + (roadmap.isEnrolled ? ' is-enrolled' : '') + '" data-community-card data-search-text="' + escapeHTML(searchText) + '">' +
     '<a class="community-roadmap-media" href="/roadmaps/' + encodeURIComponent(roadmap.id) + '">' +
-      '<div class="community-roadmap-collage">' + (thumbs || '<span class="community-roadmap-empty">▱</span>') + '</div>' +
-      '<div class="community-media-badges">' +
-        '<span class="community-badge-lessons">' + roadmap.stages.length + (roadmap.stages.length === 1 ? ' stage' : ' stages') + '</span>' +
-        '<span class="community-badge-duration">' + coursesInRoadmap.length + (coursesInRoadmap.length === 1 ? ' course' : ' courses') + '</span>' +
+      '<span class="community-roadmap-path-pill">Learning Path</span>' +
+      '<div class="community-media-badges community-media-badges-top">' +
+        '<span class="community-badge-lessons">' + stageCount + (stageCount === 1 ? ' stage' : ' stages') + '</span>' +
+        '<span class="community-badge-duration">' + courseCount + (courseCount === 1 ? ' course' : ' courses') + '</span>' +
       '</div>' +
+      mediaHtml +
     '</a>' +
     '<div class="community-roadmap-body">' +
       '<div class="community-roadmap-header">' +
         '<a class="community-roadmap-title-link" href="/roadmaps/' + encodeURIComponent(roadmap.id) + '">' +
           '<h3>' + escapeHTML(roadmap.name) + '</h3>' +
         '</a>' +
-        '<p class="community-roadmap-creator">Curated by ' + escapeHTML(roadmap.ownerName || 'CourseIt learner') + '</p>' +
+        '<p class="community-roadmap-creator">Curated by <strong>' + escapeHTML(roadmap.ownerName || 'Outline learner') + '</strong></p>' +
       '</div>' +
-      (roadmap.isEnrolled ? '<div class="community-roadmap-progress"><span>Your progress</span><strong>' + progress + '%</strong><i><span style="width:' + progress + '%"></span></i></div>' : '') +
       '<div class="community-ticket-footer">' +
-        '<span class="community-ticket-kicker">' + learnerCount + (learnerCount === 1 ? ' learner following' : ' learners following') + '</span>' +
-        '<a class="button button-quiet button-small" href="/roadmaps/' + encodeURIComponent(roadmap.id) + '">' + (roadmap.isEnrolled ? 'Continue →' : 'Explore →') + '</a>' +
+        '<span class="community-ticket-kicker">' + (roadmap.isEnrolled ? 'Enrolled' : 'Curated Path') + '</span>' +
+        '<span class="community-ticket-learners">' + learnerCount + (learnerCount === 1 ? ' learner following' : ' learners following') + '</span>' +
+      '</div>' +
+      '<div class="community-card-action">' +
+        '<a class="button button-primary button-small community-card-btn" href="/roadmaps/' + encodeURIComponent(roadmap.id) + '">' +
+          (roadmap.isEnrolled ? 'Continue path →' : 'Explore roadmap →') +
+        '</a>' +
       '</div>' +
     '</div>' +
   '</article>';
@@ -2514,11 +2035,11 @@ function communityRoadmapCard(roadmap) {
 function roadmapDetailPage(roadmap, error = "") {
   if (state.roadmapLoading) {
     const loading = '<main id="main" class="roadmap-detail-page"><p class="empty-state">Opening roadmap…</p></main>';
-    return state.session ? appShell(loading, "/roadmaps") : header() + loading + footer();
+    return state.session ? appShell(loading, "/roadmaps") : '<div class="ci mx mx-roadmap-page" id="ci-top">' + header() + loading + footer() + '</div>';
   }
   if (!roadmap) {
     const missing = '<main id="main" class="roadmap-detail-page"><a class="roadmap-back-link" href="' + (state.session ? '/roadmaps' : '/community?tab=roadmaps') + '">← ' + (state.session ? 'All roadmaps' : 'Community roadmaps') + '</a><section class="empty-state"><h1>Roadmap unavailable</h1><p>' + escapeHTML(error || "This roadmap is private or could not be found.") + '</p>' + (!state.session ? '<a class="button button-primary" href="/login?callbackUrl=' + encodeURIComponent(location.pathname + location.search) + '">Sign in</a>' : '') + '</section></main>';
-    return state.session ? appShell(missing, "/roadmaps") : header() + missing + footer();
+    return state.session ? appShell(missing, "/roadmaps") : '<div class="ci mx mx-roadmap-page" id="ci-top">' + header() + missing + footer() + '</div>';
   }
   const owner = roadmap.isOwner;
   const editing = owner && state.roadmapEditing;
@@ -2761,7 +2282,7 @@ function roadmapDetailPage(roadmap, error = "") {
     { label: "Roadmaps", href: "/roadmaps" },
     { label: roadmap.name, href: "/roadmaps/" + roadmap.id }
   ];
-  return state.session ? appShell(detail, "/roadmaps", breadcrumbs) : header() + detail + footer();
+  return state.session ? appShell(detail, "/roadmaps", breadcrumbs) : '<div class="ci mx mx-roadmap-page" id="ci-top">' + header() + detail + footer() + '</div>';
 }
 
 function notesPage() {
@@ -3205,7 +2726,7 @@ function profilePage() {
 
   const name = account.displayName || account.name || "Learner";
   const initial = name.charAt(0).toUpperCase();
-  const email = account.email || "learner@courseit.app";
+  const email = account.email || "learner@outline.app";
   const joinDate = account.createdAt ? new Date(account.createdAt).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "Nov 2026";
   const dailyMins = currentDailyMinutes();
 
@@ -3288,7 +2809,7 @@ function profilePage() {
         '<div class="consistency-header-right">' +
           '<div class="consistency-platform-badge">' +
             '<span class="pulse-dot" aria-hidden="true"></span>' +
-            '<span>CourseIt Studio Connected</span>' +
+            '<span>Outline Studio Connected</span>' +
           '</div>' +
           '<select class="consistency-select" id="consistency-range-select" aria-label="Select consistency timeframe">' +
             '<option value="52" selected>12 Months</option>' +
@@ -3300,8 +2821,8 @@ function profilePage() {
 
       '<div class="consistency-filters">' +
         '<button type="button" class="consistency-chip is-active" data-consistency-filter="all">All Activity</button>' +
-        '<button type="button" class="consistency-chip" data-consistency-filter="courseit">' +
-          '<span class="chip-platform-dot"></span>CourseIt Studio' +
+        '<button type="button" class="consistency-chip" data-consistency-filter="outline">' +
+          '<span class="chip-platform-dot"></span>Outline Studio' +
         '</button>' +
       '</div>' +
 
@@ -3552,7 +3073,7 @@ function settingsPage() {
     '</div>' +
     quotaContent +
     '<div class="plan-footer-note">' +
-      '<small>CourseIt is free software. No payments, invoices, or subscriptions required.</small>' +
+      '<small>Outline is free software. No payments, invoices, or subscriptions required.</small>' +
     '</div>' +
   '</section>';
 
@@ -3637,7 +3158,7 @@ function settingsPage() {
     '<div class="settings-card-head">' +
       '<span class="settings-card-kicker">PERSONALIZATION</span>' +
       '<h2>Avatar Studio</h2>' +
-      '<p>Choose a curated archetype, roll a fresh procedural vector, or customize your avatar identity across CourseIt.</p>' +
+      '<p>Choose a curated archetype, roll a fresh procedural vector, or customize your avatar identity across Outline.</p>' +
     '</div>' +
     '<div class="avatar-studio-layout">' +
       '<div class="avatar-studio-showcase">' +
@@ -3705,7 +3226,7 @@ function settingsPage() {
   '</section>';
 
   // Deletion Dialog
-  const deleteDialog = '<dialog id="delete-account-dialog" class="settings-delete-dialog"><form id="delete-account-form"><p class="eyebrow">ACCOUNT</p><h2>Delete your account?</h2><p>This permanently removes your account, courses you built, progress, notes, and roadmaps.</p><label for="delete-reason">Why are you leaving?</label><select id="delete-reason" name="reasonCode" required><option value="">Choose a reason</option><option value="not_using">I’m not using CourseIt</option><option value="found_alternative">I found another learning tool</option><option value="technical_issues">I had technical problems</option><option value="privacy">I have privacy concerns</option><option value="too_many_emails">I don’t want these emails</option><option value="other">Other reason</option></select><small>Your reason is stored without your account identity to help improve the service.</small><label class="delete-confirm-check"><input type="checkbox" name="confirmDelete" required><span>I understand this cannot be undone.</span></label><div class="settings-actions"><button class="button button-quiet" type="button" data-close-delete>Cancel</button><button class="button button-danger" type="submit">Delete account and data</button></div></form></dialog>';
+  const deleteDialog = '<dialog id="delete-account-dialog" class="settings-delete-dialog"><form id="delete-account-form"><p class="eyebrow">ACCOUNT</p><h2>Delete your account?</h2><p>This permanently removes your account, courses you built, progress, notes, and roadmaps.</p><label for="delete-reason">Why are you leaving?</label><select id="delete-reason" name="reasonCode" required><option value="">Choose a reason</option><option value="not_using">I’m not using Outline</option><option value="found_alternative">I found another learning tool</option><option value="technical_issues">I had technical problems</option><option value="privacy">I have privacy concerns</option><option value="too_many_emails">I don’t want these emails</option><option value="other">Other reason</option></select><small>Your reason is stored without your account identity to help improve the service.</small><label class="delete-confirm-check"><input type="checkbox" name="confirmDelete" required><span>I understand this cannot be undone.</span></label><div class="settings-actions"><button class="button button-quiet" type="button" data-close-delete>Cancel</button><button class="button button-danger" type="submit">Delete account and data</button></div></form></dialog>';
 
   const content = '<main id="main" class="workspace-page settings-page">' +
     appPageIntro("Settings", 'Learn at <em>your pace.</em>', "Manage your daily learning pace, studio fair-use quota, and account security.") +
@@ -3724,16 +3245,16 @@ function settingsPage() {
 }
 
 function communityPage() {
-  const tab = new URLSearchParams(location.search).get('tab') === 'roadmaps' ? 'roadmaps' : 'courses';
+  const tab = new URLSearchParams(location.search).get("tab") === "roadmaps" ? "roadmaps" : "courses";
   const publicCoursesBySource = new Map();
-  for (const course of courses.filter(item => item.visibility === 'public' && item.isGenerated && item.inCommunity)) {
-    let identity = '';
+  for (const course of courses.filter(item => item.visibility === "public" && item.isGenerated && item.inCommunity)) {
+    let identity = "";
     try {
-      const source = new URL(course.sourceUrl || '', location.origin);
-      const playlistId = source.searchParams.get('list');
-      identity = playlistId && course.sourceKind !== 'video' ? 'playlist:' + playlistId : '';
+      const source = new URL(course.sourceUrl || "", location.origin);
+      const playlistId = source.searchParams.get("list");
+      identity = playlistId && course.sourceKind !== "video" ? "playlist:" + playlistId : "";
     } catch {}
-    if (!identity) identity = course.videoId ? 'video:' + course.videoId : 'course:' + course.slug;
+    if (!identity) identity = course.videoId ? "video:" + course.videoId : "course:" + course.slug;
     const previous = publicCoursesBySource.get(identity);
     if (!previous || Number(course.lessonCount) > Number(previous.lessonCount) || (Number(course.lessonCount) === Number(previous.lessonCount) && course.isGenerated && !previous.isGenerated)) {
       publicCoursesBySource.set(identity, course);
@@ -3741,15 +3262,18 @@ function communityPage() {
   }
   const publicCourses = [...publicCoursesBySource.values()];
   const publicRoadmaps = state.communityRoadmaps || [];
+
+  if (!state.session) {
+    return renderStudioPage("/community", {session:state.session, courses:publicCourses, roadmaps:publicRoadmaps, tab});
+  }
+
   const courseTab = '<a class="community-tab' + (tab === 'courses' ? ' is-active' : '') + '" href="/community">Courses <span>' + publicCourses.length + '</span></a>';
   const roadmapTab = '<a class="community-tab' + (tab === 'roadmaps' ? ' is-active' : '') + '" href="/community?tab=roadmaps">Roadmaps <span>' + publicRoadmaps.length + '</span></a>';
   const cards = tab === 'courses' ? publicCourses.map(communityCourseCard).join('') : publicRoadmaps.map(communityRoadmapCard).join('');
   const emptyText = tab === 'courses' ? 'No public courses have been shared yet.' : 'No public roadmaps have been shared yet.';
-  const grid = '<div class="community-grid" data-community-grid>' + (cards || '<p class="empty-state community-no-results">' + emptyText + '</p>') + '</div>';
+  const grid = '<div class="community-grid' + (tab === 'roadmaps' ? ' is-roadmaps' : '') + '" data-community-grid>' + (cards || '<p class="empty-state community-no-results">' + emptyText + '</p>') + '</div>';
 
-  const heroActions = state.session
-    ? '<a class="button button-primary" href="/new">＋ Share a course</a><a class="button button-quiet" href="/roadmaps">＋ New roadmap</a>'
-    : '<a class="button button-primary" href="/login?callbackUrl=/new">Sign in to share</a><a class="button button-quiet" href="/login?callbackUrl=/community">Sign in</a>';
+  const heroActions = '<a class="button button-primary" href="/new">＋ Share a course</a><a class="button button-quiet" href="/roadmaps">＋ New roadmap</a>';
 
   const topicStrip = tab === 'courses' ? '<div class="community-topic-strip" role="group" aria-label="Filter courses by topic">' +
     '<button type="button" class="community-topic-chip is-active" data-topic-chip data-topic-query="">All</button>' +
@@ -3785,7 +3309,7 @@ function communityPage() {
     grid +
   '</main>';
 
-  return state.session ? appShell(content, "/community") : header() + content + footer();
+  return appShell(content, "/community");
 }
 
 function courseProgressRows(slug) {
@@ -3890,8 +3414,11 @@ function setProgressState(progress) {
 function renderCustomVideoPlayer(lesson, course, videoId, next) {
   if (!videoId) return '<p class="preview-note">No video player is available for this lesson.</p>';
   const start = Math.max(0, Number(lesson.startSeconds) || 0);
-  const end = Math.max(0, Number(lesson.endSeconds) || 0);
-  const duration = Math.max(1, Number(lesson.durationSeconds) || (end > start ? end - start : 60));
+  const rawEnd = Math.max(0, Number(lesson.endSeconds) || 0);
+  const rawDuration = Math.max(0, Number(lesson.durationSeconds) || 0);
+  const effectiveEnd = rawEnd > start ? Math.max(rawEnd, start + rawDuration) : (rawDuration > 0 ? start + rawDuration : 0);
+  const duration = Math.max(1, effectiveEnd > start ? effectiveEnd - start : (rawDuration || 60));
+  const end = effectiveEnd;
   const nextHref = next ? '/courses/' + encodeURIComponent(course.slug) + '/' + next.number : '';
   const initialCc = (typeof localStorage !== "undefined" && localStorage.getItem("courseit-player-cc") === "true");
 
@@ -4106,7 +3633,7 @@ function lessonPage(course, lessonNumber) {
   const lessonReadingHtml = lessonReading.length ?
     '<div class="lesson-reading-card">' +
       '<h4><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> Recommended Documentation & Reading</h4>' +
-      '<ul>' + lessonReading.map(item => '<li><a href="' + escapeHTML(item.url) + '" target="_blank" rel="noreferrer">' + escapeHTML(item.title) + ' ↗</a>' + (item.snippet ? '<span>' + escapeHTML(item.snippet) + '</span>' : '') + '</li>').join('') + '</ul>' +
+      '<ul>' + lessonReading.map(item => '<li><a href="' + safeHref(item.url) + '" target="_blank" rel="noreferrer">' + escapeHTML(item.title) + ' ↗</a>' + (item.snippet ? '<span>' + escapeHTML(item.snippet) + '</span>' : '') + '</li>').join('') + '</ul>' +
     '</div>' : '';
 
   const content = '<main id="main" class="workspace-page lesson-page">' +
@@ -4132,7 +3659,7 @@ function lessonPage(course, lessonNumber) {
         '<div class="lesson-instructor">' +
           '<span class="instructor-avatar">' + escapeHTML(creatorInitial) + '</span>' +
           '<div><strong>' + escapeHTML(course.creator || 'Course creator') + '</strong><small>Video creator</small></div>' +
-          '<a class="button button-quiet button-small" href="' + escapeHTML(videoUrl) + '" target="_blank" rel="noreferrer">Open YouTube ↗</a>' +
+          '<a class="button button-quiet button-small" href="' + safeHref(videoUrl) + '" target="_blank" rel="noreferrer">Open YouTube ↗</a>' +
         '</div>' +
         '<div class="lesson-content-tabs" role="tablist" aria-label="Lesson notes">' +
           '<button type="button" role="tab" data-lesson-tab="my-notes" aria-selected="' + notePaneActive + '">My notes</button>' +
@@ -4475,8 +4002,8 @@ function placementPage(course, attempt = state.placement, error = state.placemen
 
 const legalContent = {
   about: {
-    title: "About this CourseIt workspace",
-    intro: "This is an independent learning workspace based on publicly observable CourseIt product pages. It is not connected to the original service.",
+    title: "About this Outline workspace",
+    intro: "This is an independent learning workspace based on Outline product design.",
     sections: [
       ["The idea", "Long videos are easy to save and hard to finish. This workspace groups source video into lessons, schedules them around a learner’s day, and saves progress."],
       ["How it works", "The app owner configures YouTube, transcript and AI providers. The server uses those providers to build private courses from public videos."],
@@ -4513,10 +4040,10 @@ function legalPage(kind) {
   const configuredUrl = state.config?.legalPolicies?.[kind];
   if (configuredUrl && kind !== "about") {
     const label = kind === "privacy" ? "Privacy policy" : "Terms of service";
-    return header() + '<main id="main" class="section"><article class="container legal-copy"><p class="eyebrow">Operator policy</p><h1>' + label + '</h1><p>The policy for this deployment is published at the link below.</p><p><a class="button button-primary" href="' + escapeHTML(configuredUrl) + '" target="_blank" rel="noreferrer">Read the ' + label.toLowerCase() + '</a></p></article></main>' + footer();
+    return '<div class="ci mx mx-legal-page" id="ci-top">' + header() + '<main id="main" class="section"><article class="container legal-copy"><p class="eyebrow">Operator policy</p><h1>' + label + '</h1><p>The policy for this deployment is published at the link below.</p><p><a class="button button-primary" href="' + escapeHTML(configuredUrl) + '" target="_blank" rel="noreferrer">Read the ' + label.toLowerCase() + '</a></p></article></main>' + footer() + '</div>';
   }
   const sections = content.sections.map(section => '<section><h2>' + section[0] + '</h2><p>' + section[1] + '</p></section>').join("");
-  return header() + '<main id="main" class="section"><article class="container legal-copy"><p class="eyebrow">Independent recreation</p><h1>' + content.title + '</h1><p class="legal-date">Informational overview · replace with operator policy before production</p><p>' + content.intro + '</p>' + sections + '</article></main>' + footer();
+  return '<div class="ci mx mx-legal-page" id="ci-top">' + header() + '<main id="main" class="section"><article class="container legal-copy"><p class="eyebrow">Independent recreation</p><h1>' + content.title + '</h1><p class="legal-date">Informational overview · replace with operator policy before production</p><p>' + content.intro + '</p>' + sections + '</article></main>' + footer() + '</div>';
 }
 
 function lessonRows(course, day) {
@@ -4750,16 +4277,16 @@ function coursePage(course) {
     { label: course.title, href: courseHref }
   ];
   if (course.furtherReading?.length) {
-    const resources = course.furtherReading.map(item => '<li><a href="' + escapeHTML(item.url) + '" target="_blank" rel="noreferrer">' + escapeHTML(item.title) + '</a><span>' + escapeHTML(item.snippet) + '</span></li>').join("");
-    return state.session ? appShell(content.replace('</main>', '<section class="workspace-page workspace-lower-section further-reading"><h2>Further reading</h2><ul>' + resources + '</ul></section></main>'), "/my-courses", breadcrumbs) : header() + content + footer();
+    const resources = course.furtherReading.map(item => '<li><a href="' + safeHref(item.url) + '" target="_blank" rel="noreferrer">' + escapeHTML(item.title) + '</a><span>' + escapeHTML(item.snippet) + '</span></li>').join("");
+    return state.session ? appShell(content.replace('</main>', '<section class="workspace-page workspace-lower-section further-reading"><h2>Further reading</h2><ul>' + resources + '</ul></section></main>'), "/my-courses", breadcrumbs) : '<div class="ci mx mx-course-page" id="ci-top">' + header() + content + footer() + '</div>';
   }
-  return state.session ? appShell(content, "/my-courses", breadcrumbs) : header() + content + footer();
+  return state.session ? appShell(content, "/my-courses", breadcrumbs) : '<div class="ci mx mx-course-page" id="ci-top">' + header() + content + footer() + '</div>';
 }
 
 function courseAccessPage(course) {
   const destination = '/courses/' + encodeURIComponent(course.slug);
   const markup = '<main id="main" class="course-access-page"><a class="roadmap-back-link" href="' + destination + '">← Back to course overview</a><section class="course-access-panel"><p class="eyebrow">COURSE ACCESS</p><h1>Join this course to start learning.</h1><p>Enrollment adds this shared course to your learning shelf and unlocks its lessons, notes, quizzes, and progress tracking.</p>' + (state.session ? '<button class="button button-primary" type="button" data-enroll-course="' + escapeHTML(course.slug) + '">Enroll in this course</button>' : '<a class="button button-primary" href="/login?callbackUrl=' + encodeURIComponent(destination) + '">Sign in to enroll</a>') + '</section></main>';
-  return state.session ? appShell(markup, '/my-courses') : header() + markup + footer();
+  return state.session ? appShell(markup, '/my-courses') : '<div class="ci mx mx-course-page" id="ci-top">' + header() + markup + footer() + '</div>';
 }
 
 function buildCompletionPage(course) {
@@ -4781,7 +4308,7 @@ function buildCompletionPage(course) {
 }
 
 function notFoundPage() {
-  return header() + '<main id="main" class="container not-found"><div><p class="eyebrow">CourseIt</p><h1>That page is not in this preview.</h1><a class="button button-primary" href="/">Back to the homepage</a></div></main>' + footer();
+  return '<div class="ci mx mx-notfound-page" id="ci-top">' + header() + '<main id="main" class="container not-found"><div><p class="eyebrow">Outline</p><h1>That page is not in this preview.</h1><a class="button button-primary" href="/">Back to the homepage</a></div></main>' + footer() + '</div>';
 }
 
 function applyTheme() {
@@ -4818,62 +4345,77 @@ function showToast(message) {
 function updatePageMetaAndFocus() {
   const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
   const pathParts = pathname.split("/").filter(Boolean);
-  let title = "CourseIt · Alpine Study Sanctuary";
+  let title = "Outline · From play to progress";
   let announcement = "Navigated to home page";
 
   if (pathname === "/") {
-    title = "CourseIt · Learn at your pace";
+    title = "Outline · From play to progress";
     announcement = "Navigated to home page";
+  } else if (["/features", "/how-it-works", "/placement-test", "/learning-paths", "/about", "/contact", "/faq", "/changelog", "/terms", "/privacy"].includes(pathname)) {
+    const names = {
+      "/features": "Features",
+      "/how-it-works": "How It Works",
+      "/placement-test": "Placement Test",
+      "/learning-paths": "Learning Roadmaps",
+      "/about": "About Us",
+      "/contact": "Contact Us",
+      "/faq": "Help & FAQ",
+      "/changelog": "Changelog",
+      "/terms": "Terms of Service",
+      "/privacy": "Privacy Policy"
+    };
+    title = names[pathname] + " · Outline";
+    announcement = "Navigated to " + names[pathname];
   } else if (pathname === "/login") {
-    title = "Sign In · CourseIt";
+    title = "Sign In · Outline";
     announcement = "Navigated to sign in";
   } else if (pathname === "/pricing") {
-    title = "Free Access · CourseIt";
+    title = "Pricing · Outline";
     announcement = "Navigated to pricing and access";
   } else if (pathname === "/dashboard") {
-    title = "Dashboard · CourseIt";
+    title = "Dashboard · Outline";
     announcement = "Navigated to workspace dashboard";
   } else if (pathname === "/my-courses") {
-    title = "My Courses · CourseIt";
+    title = "My Courses · Outline";
     announcement = "Navigated to my courses";
   } else if (pathname === "/new") {
-    title = "Course Studio · CourseIt";
+    title = "Course Studio · Outline";
     announcement = "Navigated to course studio";
   } else if (pathname === "/roadmaps") {
-    title = "Roadmaps · CourseIt";
+    title = "Roadmaps · Outline";
     announcement = "Navigated to learning roadmaps";
   } else if (pathname === "/notes") {
-    title = "Study Notes · CourseIt";
+    title = "Study Notes · Outline";
     announcement = "Navigated to study notes";
   } else if (pathname === "/inbox") {
-    title = "Studio Ledger · CourseIt";
+    title = "Studio Ledger · Outline";
     announcement = "Navigated to studio ledger inbox";
   } else if (pathname === "/settings") {
-    title = "Settings · CourseIt";
+    title = "Settings · Outline";
     announcement = "Navigated to settings";
   } else if (pathname === "/profile") {
-    title = "Profile · CourseIt";
+    title = "Profile · Outline";
     announcement = "Navigated to learner profile";
   } else if (pathname === "/community") {
-    title = "The Commons · CourseIt";
+    title = "The Commons · Outline";
     announcement = "Navigated to community courses and roadmaps";
   } else if (pathParts[0] === "courses" && pathParts.length >= 2) {
     const course = bySlug(pathParts[1]);
     if (course) {
       if (pathParts.length >= 3 && state.lesson) {
-        title = "Lesson " + state.lesson.number + ": " + state.lesson.title + " · " + course.title + " · CourseIt";
+        title = "Lesson " + state.lesson.number + ": " + state.lesson.title + " · " + course.title + " · Outline";
         announcement = "Navigated to lesson " + state.lesson.number + ": " + state.lesson.title;
       } else {
-        title = course.title + " · CourseIt";
+        title = course.title + " · Outline";
         announcement = "Navigated to course " + course.title;
       }
     }
   } else if (pathParts[0] === "build" && pathParts.length >= 2) {
     const course = bySlug(pathParts[1]);
-    title = "Build Course: " + (course ? course.title : "Ready") + " · CourseIt";
+    title = "Build Course: " + (course ? course.title : "Ready") + " · Outline";
     announcement = "Navigated to course build summary";
   } else if (pathParts[0] === "roadmaps" && pathParts.length === 2 && state.roadmapView) {
-    title = state.roadmapView.name + " · Roadmaps · CourseIt";
+    title = state.roadmapView.name + " · Roadmaps · Outline";
     announcement = "Navigated to roadmap " + state.roadmapView.name;
   }
 
@@ -4931,7 +4473,9 @@ function render() {
   if (state.session && pathParts[0] === "courses" && pathParts[1]) rememberRecent(pathParts[1]);
   let markup = "";
   if (pathname === "/") markup = homePage();
-  else if (pathname === "/pricing") markup = pricingPage();
+  else if (["/placement-test", "/about", "/contact", "/faq", "/changelog", "/terms", "/privacy"].includes(pathname)) {
+    markup = renderStudioPage(pathname, { session: state.session, config: state.config, courses, roadmaps: state.communityRoadmaps, limits: state.config?.freeLimits });
+  }
   else if (pathname === "/login") markup = authPage();
   else if (pathname === "/new") markup = createCoursePage();
   else if (pathname === "/dashboard") markup = dashboardPage();
@@ -4943,9 +4487,6 @@ function render() {
   else if (pathname === "/profile") markup = profilePage();
   else if (pathname === "/settings") markup = settingsPage();
   else if (pathname === "/community") markup = communityPage();
-  else if (pathname === "/about") markup = legalPage("about");
-  else if (pathname === "/privacy") markup = legalPage("privacy");
-  else if (pathname === "/terms") markup = legalPage("terms");
   else if (pathname.startsWith("/build/") && pathname.endsWith("/test")) {
     const course = bySlug(pathname.split("/").filter(Boolean)[1]);
     markup = course ? (course.isOwner || course.isEnrolled ? placementPage(course, state.placement, state.placementError) : courseAccessPage(course)) : notFoundPage();
@@ -4976,7 +4517,14 @@ function render() {
   initializeYouTubePlayer();
   updatePageMetaAndFocus();
   bindInteractions();
-  if (window.location.hash) requestAnimationFrame(() => document.querySelector(window.location.hash)?.scrollIntoView());
+  if (window.location.hash) {
+    const hashId = window.location.hash.slice(1);
+    requestAnimationFrame(() => {
+      try {
+        (document.getElementById(hashId) || (window.CSS?.escape ? document.querySelector('#' + CSS.escape(hashId)) : null))?.scrollIntoView();
+      } catch {}
+    });
+  }
 }
 
 function updateCourseInState(updated) {
@@ -5177,8 +4725,10 @@ class CustomPlayerController {
     this.iframe = iframe;
     this.container = document.getElementById("custom-player-container");
     this.startSeconds = Math.max(0, Number(iframe.dataset.startSeconds) || 0);
-    this.endSeconds = Math.max(0, Number(iframe.dataset.endSeconds) || 0);
-    this.moduleDuration = Math.max(1, Number(iframe.dataset.watchSeconds) || (this.endSeconds > this.startSeconds ? this.endSeconds - this.startSeconds : 60));
+    const rawEnd = Math.max(0, Number(iframe.dataset.endSeconds) || 0);
+    const rawWatch = Math.max(1, Number(iframe.dataset.watchSeconds) || 60);
+    this.endSeconds = rawEnd > this.startSeconds ? Math.max(rawEnd, this.startSeconds + rawWatch) : (this.startSeconds + rawWatch);
+    this.moduleDuration = Math.max(1, this.endSeconds - this.startSeconds);
     this.requiredSeconds = Math.min(this.moduleDuration, Math.max(5, this.moduleDuration * 0.8));
 
     this.isDragging = false;
@@ -6032,259 +5582,174 @@ function seekYouTube(seconds) {
 }
 
 function bindHomeInteractions() {
-  clearHomeTimers();
-
-  // 1. Hero Launcher Mode Pills & Form
-  const modePills = document.querySelectorAll("[data-launcher-mode]");
-  const launcherInput = document.getElementById("special-launcher-input");
-  let activeLauncherMode = "full";
-
-  const modePlaceholders = {
-    full: "Paste YouTube video or playlist URL (e.g. https://www.youtube.com/playlist?list=...)",
-    placement: "Paste YouTube URL to generate diagnostic test & skip what you know...",
-    paced: "Paste YouTube URL to build a personalized daily study habit..."
+  if (document.querySelector(".ci")) { mountCourseItHome({session:state.session,navigate:navigateTo}); return; }
+  const launcherForm = document.getElementById('special-launcher-form');
+  const launcherInput = document.getElementById('special-launcher-input');
+  const clearButton = document.getElementById('special-launcher-clear');
+  const launcherError = document.getElementById('public-launcher-error');
+  const setLauncherError = message => {
+    if (launcherError) {
+      launcherError.textContent = message;
+      launcherError.hidden = !message;
+    }
+    launcherInput?.setAttribute('aria-invalid', message ? 'true' : 'false');
   };
 
-  modePills.forEach(btn => {
-    btn.onclick = () => {
-      modePills.forEach(b => b.classList.remove("is-active"));
-      btn.classList.add("is-active");
-      activeLauncherMode = btn.getAttribute("data-launcher-mode") || "full";
-      if (launcherInput && modePlaceholders[activeLauncherMode]) {
-        launcherInput.placeholder = modePlaceholders[activeLauncherMode];
-        launcherInput.focus();
-      }
-    };
+  if (launcherInput) {
+    const updateClearButton = () => { if (clearButton) clearButton.hidden = !launcherInput.value; };
+    launcherInput.addEventListener('input', () => {
+      if (launcherInput.validity.valid) setLauncherError('');
+      updateClearButton();
+    });
+    updateClearButton();
+  }
+  clearButton?.addEventListener('click', () => {
+    if (!launcherInput) return;
+    launcherInput.value = '';
+    setLauncherError('');
+    clearButton.hidden = true;
+    launcherInput.focus();
   });
 
-  const launcherForm = document.getElementById("special-launcher-form");
-  if (launcherForm && launcherInput) {
-    launcherForm.onsubmit = (e) => {
-      e.preventDefault();
-      const val = launcherInput.value.trim();
-      if (!val) {
-        launcherInput.focus();
-        launcherInput.classList.add("is-invalid");
-        const t = setTimeout(() => launcherInput.classList.remove("is-invalid"), 1200);
-        homeTimers.push(t);
-        return;
-      }
-      const targetPath = "/new?url=" + encodeURIComponent(val) + (activeLauncherMode !== "full" ? "&mode=" + encodeURIComponent(activeLauncherMode) : "");
-      if (!state.session) {
-        window.history.pushState(null, "", "/login?callbackUrl=" + encodeURIComponent(targetPath));
-      } else {
-        window.history.pushState(null, "", targetPath);
-      }
-      render();
-    };
-  }
-
-  // Clear button support
-  const clearBtn = document.getElementById("special-launcher-clear");
-  if (clearBtn && launcherInput) {
-    const updateClear = () => { clearBtn.hidden = !launcherInput.value; };
-    launcherInput.addEventListener("input", updateClear);
-    clearBtn.onclick = () => {
-      launcherInput.value = "";
-      updateClear();
+  launcherForm?.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!launcherInput) return;
+    const value = launcherInput.value.trim();
+    if (!value || !launcherInput.validity.valid) {
+      setLauncherError('Enter a valid YouTube video or playlist URL.');
       launcherInput.focus();
-    };
-    updateClear();
-  }
-
-  // Starter Pills & Chips
-  const starterPills = document.querySelectorAll(".starter-pill, .starter-chip");
-  starterPills.forEach(btn => {
-    btn.onclick = () => {
-      const url = btn.getAttribute("data-url");
-      if (launcherInput && url) {
-        launcherInput.value = url;
-        if (clearBtn) clearBtn.hidden = false;
-        launcherInput.focus();
-      }
-    };
+      return;
+    }
+    setLauncherError('');
+    const destination = '/new?url=' + encodeURIComponent(value);
+    if (!state.session) {
+      history.pushState(null, '', '/login?callbackUrl=' + encodeURIComponent(destination));
+    } else {
+      history.pushState(null, '', destination);
+    }
+    render();
   });
 
-  // 2. Stageshow Triad Tabs Switcher
-  const stageTabs = document.querySelectorAll("[data-stage-tab]");
-  const stageViews = {
-    placement: document.getElementById("stage-view-placement"),
-    player: document.getElementById("stage-view-player"),
-    quiz: document.getElementById("stage-view-quiz")
-  };
-  const chromeUrl = document.getElementById("stage-chrome-url");
-  const chromeUrls = {
-    placement: "courseit.xyz/courses/react-mastery/placement",
-    player: "courseit.xyz/courses/react-mastery/4",
-    quiz: "courseit.xyz/courses/react-mastery/4/quiz"
-  };
-
-  stageTabs.forEach(btn => {
-    btn.onclick = () => {
-      stageTabs.forEach(b => {
-        b.classList.remove("is-active");
-        b.setAttribute("aria-selected", "false");
-      });
-      btn.classList.add("is-active");
-      btn.setAttribute("aria-selected", "true");
-      const target = btn.getAttribute("data-stage-tab");
-      Object.keys(stageViews).forEach(k => {
-        if (stageViews[k]) stageViews[k].classList.toggle("is-active", k === target);
-      });
-      if (chromeUrl && chromeUrls[target]) {
-        chromeUrl.textContent = chromeUrls[target];
-      }
-    };
+  document.querySelectorAll('.starter-chip[data-url]').forEach(button => {
+    button.addEventListener('click', () => {
+      if (!launcherInput) return;
+      launcherInput.value = button.getAttribute('data-url') || '';
+      setLauncherError('');
+      launcherInput.dispatchEvent(new Event('input', { bubbles: true }));
+      launcherInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      launcherInput.focus();
+    });
   });
 
-  // Stageshow Diagnostic Question Option Buttons
-  const stageOptBtns = document.querySelectorAll(".stage-opt-btn");
-  const stageFastTime = document.getElementById("stage-fast-time");
-  stageOptBtns.forEach(btn => {
-    btn.onclick = () => {
-      const isCorrect = btn.getAttribute("data-correct") === "true";
-      stageOptBtns.forEach(b => b.classList.remove("is-selected-wrong"));
-      if (isCorrect) {
-        btn.classList.add("is-correct");
-        if (stageFastTime) stageFastTime.textContent = "2h 40m for you (-45m!)";
-        const syl3 = document.getElementById("stage-syl-item-3");
-        if (syl3) {
-          syl3.classList.remove("is-tolearn");
-          syl3.classList.add("is-known");
-          syl3.innerHTML = '<span>State with useState</span><span class="status-pill status-known">● Known</span>';
+  /* Scroll-Triggered Reveal System */
+  if (typeof IntersectionObserver !== 'undefined') {
+    const revealEls = document.querySelectorAll('[data-reveal], .reveal, .reveal-scale, .reveal-left, .reveal-right');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
         }
-      } else {
-        btn.classList.add("is-selected-wrong");
-        const t = setTimeout(() => btn.classList.remove("is-selected-wrong"), 1200);
-        homeTimers.push(t);
-      }
-    };
-  });
-
-  // Stageshow Video Player Controls
-  const stagePlayBtn = document.getElementById("stage-player-play-btn");
-  const stagePlayerFill = document.getElementById("stage-player-track-fill");
-  const stagePlayerTime = document.getElementById("stage-player-hud-time");
-  const stageCaptions = document.getElementById("stage-player-captions");
-  let isPlayerPlaying = false;
-
-  if (stagePlayBtn) {
-    stagePlayBtn.onclick = () => {
-      isPlayerPlaying = !isPlayerPlaying;
-      stagePlayBtn.textContent = isPlayerPlaying ? "⏸" : "▶";
-      const capContent = stageCaptions?.querySelector(".caption-text-content");
-      if (isPlayerPlaying) {
-        if (stagePlayerFill) stagePlayerFill.style.width = "65%";
-        if (stagePlayerTime) stagePlayerTime.textContent = "08:14 / 12:45";
-        const newTxt = '"Notice how the cleanup function runs before the effect re-executes on re-render."';
-        if (capContent) capContent.textContent = newTxt;
-        else if (stageCaptions) stageCaptions.textContent = newTxt;
-      } else {
-        if (stagePlayerFill) stagePlayerFill.style.width = "38%";
-        if (stagePlayerTime) stagePlayerTime.textContent = "04:18 / 12:45";
-        const newTxt = '"React schedules a re-render whenever you invoke the state setter function..."';
-        if (capContent) capContent.textContent = newTxt;
-        else if (stageCaptions) stageCaptions.textContent = newTxt;
-      }
-    };
-  }
-
-  // Format Toggle
-  const btnVid = document.getElementById("format-btn-video");
-  const btnNotes = document.getElementById("format-btn-notes");
-  if (btnVid && btnNotes) {
-    btnVid.onclick = () => {
-      btnVid.classList.add("is-active");
-      btnNotes.classList.remove("is-active");
-      const capContent = stageCaptions?.querySelector(".caption-text-content");
-      const newTxt = '"React schedules a re-render whenever you invoke the state setter function..."';
-      if (capContent) capContent.textContent = newTxt;
-      else if (stageCaptions) stageCaptions.textContent = newTxt;
-    };
-    btnNotes.onclick = () => {
-      btnNotes.classList.add("is-active");
-      btnVid.classList.remove("is-active");
-      const capContent = stageCaptions?.querySelector(".caption-text-content");
-      const newTxt = "📝 AI Notes: State setters enqueue asynchronous re-renders rather than mutating local variables immediately.";
-      if (capContent) capContent.textContent = newTxt;
-      else if (stageCaptions) stageCaptions.textContent = newTxt;
-    };
-  }
-
-  // Stageshow Replay Jump Button
-  const replayJumpBtn = document.getElementById("stage-replay-jump-btn");
-  if (replayJumpBtn) {
-    replayJumpBtn.onclick = () => {
-      const playerTab = document.querySelector('[data-stage-tab="player"]');
-      if (playerTab) playerTab.click();
-
-      if (stagePlayerFill) stagePlayerFill.style.width = "25%";
-      if (stagePlayerTime) stagePlayerTime.textContent = "03:12 / 12:45";
-      const capContent = stageCaptions?.querySelector(".caption-text-content");
-      const newTxt = '"Temperature controls randomness: at 0, the model is greedy deterministic; at 0.7+, it samples probabilistically."';
-      if (capContent) capContent.textContent = newTxt;
-      else if (stageCaptions) stageCaptions.textContent = newTxt;
-      if (stagePlayBtn) stagePlayBtn.textContent = "⏸";
-      isPlayerPlaying = true;
-    };
-  }
-
-  // 3. Daily Pace Selector
-  const paceButtons = document.querySelectorAll(".special-pace-section .pace-button");
-  const paceSummary = document.getElementById("demo-summary");
-  const paceProfiles = {
-    "15": { highlight: "4h course · finished in 16 days", streak: "🔥 16-day steady streak" },
-    "30": { highlight: "4h course · finished in 8 days", streak: "🔥 8-day consistent streak" },
-    "45": { highlight: "4h course · finished in 5 days", streak: "🔥 5-day active study streak" },
-    "60": { highlight: "4h course · finished in 4 days", streak: "🔥 4-day accelerated streak" },
-    "90": { highlight: "4h course · finished in 3 days", streak: "🔥 3-day deep dive streak" }
-  };
-
-  paceButtons.forEach(btn => {
-    btn.onclick = () => {
-      paceButtons.forEach(b => {
-        b.classList.remove("is-selected");
-        b.setAttribute("aria-pressed", "false");
       });
-      btn.classList.add("is-selected");
-      btn.setAttribute("aria-pressed", "true");
-      const paceVal = btn.getAttribute("data-pace") || "45";
-      const profile = paceProfiles[paceVal];
-      if (paceSummary && profile) {
-        paceSummary.classList.remove("pace-pop");
-        void paceSummary.offsetWidth;
-        paceSummary.innerHTML =
-          '<span class="summary-highlight" id="pace-preview-calc">' + profile.highlight + '</span>' +
-          '<span class="summary-streak" id="pace-preview-streak">' + profile.streak + '</span>';
-        paceSummary.classList.add("pace-pop");
-      }
-    };
-  });
+    }, { rootMargin: '0px 0px -40px 0px', threshold: 0.1 });
+    revealEls.forEach(el => observer.observe(el));
+  } else {
+    document.querySelectorAll('.reveal, .reveal-scale, .reveal-left, .reveal-right').forEach(el => el.classList.add('is-visible'));
+  }
 
-  // 4. Starter Catalog Category Filter
-  const catFilters = document.querySelectorAll(".special-cat-filter");
-  const catalogCards = document.querySelectorAll("#special-course-grid .course-card");
+  /* Interactive 3D Perspective Tilt on Hero */
+  const stage = document.getElementById('hero-interactive-stage');
+  const card = document.getElementById('hero-tilt-card');
+  if (stage && card && window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+    let ticking = false;
+    stage.addEventListener('mousemove', (e) => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const rect = stage.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `rotateY(${x * 12}deg) rotateX(${-y * 10}deg)`;
+        ticking = false;
+      });
+    });
+    stage.addEventListener('mouseleave', () => {
+      card.style.transform = 'none';
+      card.style.transition = 'transform 0.5s ease-out';
+      setTimeout(() => { card.style.transition = ''; }, 500);
+    });
+  }
 
-  catFilters.forEach(btn => {
-    btn.onclick = () => {
-      catFilters.forEach(b => b.classList.remove("is-active"));
-      btn.classList.add("is-active");
-      const targetCat = btn.getAttribute("data-cat-filter") || "all";
-      catalogCards.forEach(card => {
-        const cardCat = card.getAttribute("data-category") || "all";
-        if (targetCat === "all" || cardCat === targetCat) {
-          card.style.display = "";
-          card.classList.remove("is-hidden-category");
+  /* Product Showcase Tabs */
+  document.querySelectorAll('.showcase-tab[data-tab-target]').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const targetId = tab.getAttribute('data-tab-target');
+      document.querySelectorAll('.showcase-tab').forEach(t => t.setAttribute('aria-selected', 'false'));
+      tab.setAttribute('aria-selected', 'true');
+      document.querySelectorAll('.showcase-view-panel').forEach(panel => {
+        if (panel.id === targetId) {
+          panel.hidden = false;
+          panel.classList.add('is-active');
         } else {
-          card.style.display = "none";
-          card.classList.add("is-hidden-category");
+          panel.hidden = true;
+          panel.classList.remove('is-active');
         }
       });
-    };
+    });
   });
+
+  /* Interactive Quiz Demo */
+  const quizDemo = document.getElementById('interactive-quiz-demo');
+  if (quizDemo) {
+    const feedback = document.getElementById('interactive-quiz-feedback');
+    quizDemo.querySelectorAll('[data-quiz-choice]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const choice = btn.getAttribute('data-quiz-choice');
+        quizDemo.querySelectorAll('.quiz-mockup-option').forEach(b => {
+          b.classList.remove('is-selected', 'is-correct', 'is-wrong');
+        });
+        if (choice === '1') {
+          btn.classList.add('is-correct');
+          if (feedback) {
+            feedback.hidden = false;
+            feedback.style.color = 'var(--ed-success)';
+            feedback.innerHTML = tickIconSvg(12, 2.4) + ' Correct! Because the search space halves at every step, binary search completes in O(log N) iterations.';
+          }
+        } else {
+          btn.classList.add('is-selected', 'is-wrong');
+          if (feedback) {
+            feedback.hidden = false;
+            feedback.style.color = 'oklch(54% 0.185 42)';
+            feedback.innerHTML = 'Not quite! Remember that with each comparison, half of the elements are eliminated from consideration. Try option B!';
+          }
+        }
+      });
+    });
+  }
+
+  /* Pace Calculator */
+  const length = document.getElementById('preview-length');
+  const pace = document.getElementById('preview-pace');
+  const estimate = document.getElementById('pace-estimate');
+  const meter = document.querySelector('.pace-meter');
+  if (length && pace && estimate && meter) {
+    const updateEstimate = () => {
+      const minutes = length.valueAsNumber;
+      const valid = length.validity.valid && Number.isSafeInteger(minutes);
+      const days = Math.ceil(minutes / Number(pace.value));
+      estimate.value = valid ? days.toLocaleString() + (days === 1 ? ' day' : ' days') : '—';
+      length.setAttribute('aria-invalid', String(!valid));
+      meter.max = valid ? minutes : 1;
+      meter.value = valid ? Math.min(minutes, Number(pace.value)) : 0;
+      meter.textContent = valid ? meter.value + ' of ' + minutes + ' minutes' : '';
+    };
+    length.addEventListener('input', updateEstimate);
+    pace.addEventListener('change', updateEstimate);
+  }
 }
 
 function bindInteractions() {
+  mountStudioPages();
   if (window.location.pathname === "/" || window.location.pathname === "") bindHomeInteractions();
   const rangeSelect = document.getElementById("consistency-range-select");
   if (rangeSelect) {
@@ -6342,7 +5807,7 @@ function bindInteractions() {
         '<div class="heatmap-tooltip-header">' +
           '<div class="heatmap-tooltip-brand">' +
             '<span class="heatmap-tooltip-dot"></span>' +
-            '<span>CourseIt Studio</span>' +
+            '<span>Outline Studio</span>' +
           '</div>' +
           '<span class="heatmap-tooltip-pill ' + (count === 0 ? 'is-zero' : '') + '">' + escapeHTML(countLabel) + '</span>' +
         '</div>' +
@@ -6561,7 +6026,7 @@ function bindInteractions() {
     trackActiveBuild(activeBuildJobId, activeBuildOptions);
   }
   const communitySearchInput = document.querySelector("[data-community-search]");
-  if (communitySearchInput) {
+  if (communitySearchInput && !document.querySelector(".mx")) {
     communitySearchInput.addEventListener("input", event => {
       const raw = event.currentTarget.value.trim().toLowerCase();
       const tokens = raw.split(/\s+/).filter(Boolean);
@@ -7091,7 +6556,7 @@ function bindInteractions() {
   });
   document.querySelectorAll("[data-native-share]").forEach(button => {
     button.addEventListener("click", async event => {
-      const title = event.currentTarget.dataset.title || "Course on CourseIt";
+      const title = event.currentTarget.dataset.title || "Course on Outline";
       const url = event.currentTarget.dataset.url || window.location.href;
       if (navigator.share) {
         try {
@@ -7938,6 +7403,26 @@ function bindInteractions() {
 
 async function loadCurrentRoute() {
   const pathname = location.pathname.replace(/\/+$/, "") || "/";
+  const legalAliases = {
+    '/cookies': '/privacy#cookies',
+    '/security': '/privacy#security',
+    '/acceptable-use': '/terms#acceptable-use'
+  };
+  if (legalAliases[pathname]) {
+    history.replaceState(null, '', legalAliases[pathname]);
+    return loadCurrentRoute();
+  }
+  // Former marketing routes are section anchors on the consolidated homepage.
+  const sectionAliases = {
+    '/features': '#ci-experience',
+    '/how-it-works': '#ci-how',
+    '/learning-paths': '#ci-roadmaps',
+    '/pricing': '#ci-access'
+  };
+  if (sectionAliases[pathname]) {
+    history.replaceState(null, '', '/' + sectionAliases[pathname]);
+    return loadCurrentRoute();
+  }
   if (state.sessionResolved && !state.session && isProtectedRoute(pathname)) {
     const callbackUrl = location.pathname + location.search + location.hash;
     const loginUrl = "/login?callbackUrl=" + encodeURIComponent(callbackUrl);

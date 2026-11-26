@@ -37,7 +37,8 @@ export function startOAuth(provider, requestedReturnTo) {
   if (provider === "google") {
     authorize = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     authorize.search = new URLSearchParams({ client_id: credentials.clientId, redirect_uri: redirect,
-      response_type: "code", scope: "openid email profile", state, prompt: "select_account" }).toString();
+      response_type: "code", scope: "openid email profile", state, prompt: "select_account",
+      code_challenge: codeChallenge(verifier), code_challenge_method: "S256" }).toString();
   } else if (provider === "github") {
     authorize = new URL("https://github.com/login/oauth/authorize");
     authorize.search = new URLSearchParams({ client_id: credentials.clientId, redirect_uri: redirect,
@@ -73,7 +74,11 @@ async function exchangeCode(provider, code, verifier) {
   const form = new URLSearchParams({ grant_type: "authorization_code", code,
     redirect_uri: callbackUrl(provider), client_id: credentials.clientId });
   const headers = { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" };
-  if (provider === "google" || provider === "github") form.set("client_secret", credentials.clientSecret);
+  if (provider === "google") {
+    form.set("client_secret", credentials.clientSecret);
+    form.set("code_verifier", verifier);
+  }
+  if (provider === "github") form.set("client_secret", credentials.clientSecret);
   if (provider === "x") {
     form.set("code_verifier", verifier);
     headers.Authorization = "Basic " + Buffer.from(credentials.clientId + ":" + credentials.clientSecret).toString("base64");
@@ -93,9 +98,9 @@ async function loadIdentity(provider, accessToken) {
   }
   if (provider === "github") {
     const user = await providerFetch("https://api.github.com/user", { headers: { ...headers,
-      "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "CourseIt" } });
+      "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Outline" } });
     const emailRows = await providerFetch("https://api.github.com/user/emails", { headers: { ...headers,
-      "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "CourseIt" } });
+      "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Outline" } });
     const primary = Array.isArray(emailRows) ? emailRows.find(item => item.primary && item.verified) : null;
     const email = primary?.email || "";
     return { providerUserId: String(user.id), displayName: user.name || user.login || "Learner", email,
@@ -104,7 +109,7 @@ async function loadIdentity(provider, accessToken) {
   const response = await providerFetch("https://api.x.com/2/users/me?user.fields=profile_image_url", { headers });
   const user = response.data || {};
   return { providerUserId: user.id, displayName: user.name || user.username || "Learner", email: user.email || "",
-    emailVerified: Boolean(user.email), avatarUrl: user.profile_image_url || null };
+    emailVerified: false, avatarUrl: user.profile_image_url || null };
 }
 
 export async function finishOAuth(provider, { code, state, providerError }) {
