@@ -17,13 +17,12 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: 22.x
-          cache: npm
 
       - name: Verify JavaScript Syntax & Parsing
         run: |
@@ -40,7 +39,7 @@ jobs:
         run: node scripts/test_runner.mjs
 
       - name: Run Security Verification Tests
-        run: node scratch/test_security_fixes.mjs
+        run: node tests/security_fixes.test.mjs
 
   docker-build:
     name: Build & Verify Production Container
@@ -49,7 +48,7 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3

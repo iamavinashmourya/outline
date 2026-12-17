@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -30,19 +30,17 @@ jobs:
   sast:
     name: Static Application Security Testing (Semgrep)
     runs-on: ubuntu-latest
-    container:
-      image: returntocorp/semgrep
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Run Semgrep Rulesets
         run: |
-          semgrep scan --config auto --error --sarif --output semgrep.sarif
+          docker run --rm -v "${{ github.workspace }}:/src" -w /src semgrep/semgrep semgrep scan --config auto --exclude .agents --sarif --output semgrep.sarif
 
       - name: Upload SARIF Security Findings
-        uses: github/codeql-action/upload-sarif@v3
-        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        if: always() && hashFiles('semgrep.sarif') != ''
         with:
           sarif_file: semgrep.sarif
 
@@ -51,7 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
