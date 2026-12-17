@@ -4,3 +4,12 @@ npm-debug.log*
 .env
 .env.*
 !.env.example
+backups/
+*.sqlite
+*.sqlite-*
+debug.log
+scratch/
+strix_runs/
+graphify-out/cache/
+.agents/skills/stageshow/playground/dist/
+.agents/skills/stageshow/shots/
