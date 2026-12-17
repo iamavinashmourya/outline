@@ -7,6 +7,7 @@ import { renderCourseItHome, mountCourseItHome } from "../public/courseit-studio
 import { renderStudioPage, mountStudioPages, renderStudioAuth, topNav, bottom } from "../public/courseit-studio/pages.js";
 import { validateCsrfToken, generateCsrfToken, CSRF_COOKIE } from "../src/auth.mjs";
 import { checkRateLimit, db, createDemoSession } from "../src/db.mjs";
+import { config } from "../src/config.mjs";
 import { startOAuth } from "../src/oauth.mjs";
 
 console.log("==================================================");
@@ -523,10 +524,19 @@ report("Persistent rate limiting stores windows in SQLite and blocks over-limit 
 });
 
 report("Google OAuth flow enforces PKCE (RFC 7636)", () => {
-  const authUrl = startOAuth("google", "/dashboard");
-  assert.ok(authUrl.includes("code_challenge="), "OAuth URL includes code_challenge");
-  assert.ok(authUrl.includes("code_challenge_method=S256"), "OAuth URL specifies code_challenge_method=S256");
-  assert.ok(authUrl.includes("state="), "OAuth URL includes state parameter");
+  const prevId = config.oauth.google.clientId;
+  const prevSecret = config.oauth.google.clientSecret;
+  config.oauth.google.clientId = prevId || "ci-test-google-client-id";
+  config.oauth.google.clientSecret = prevSecret || "ci-test-google-client-secret";
+  try {
+    const authUrl = startOAuth("google", "/dashboard");
+    assert.ok(authUrl.includes("code_challenge="), "OAuth URL includes code_challenge");
+    assert.ok(authUrl.includes("code_challenge_method=S256"), "OAuth URL specifies code_challenge_method=S256");
+    assert.ok(authUrl.includes("state="), "OAuth URL includes state parameter");
+  } finally {
+    config.oauth.google.clientId = prevId;
+    config.oauth.google.clientSecret = prevSecret;
+  }
 });
 
 report("Demo authentication generates cryptographically random identifiers", () => {
